@@ -1,0 +1,61 @@
+.User_Dash {
+    margin: 15px;
+    padding: 7px;
+}
+.User_Dash h1{text-align: center; margin: 25px auto;}
+.info_sec {
+    background-color: var(--textColor);
+    border-radius: 15px;
+    padding: 15px;
+}
+.self_sec, .coll_sec, .team_sec {
+    margin: 15px 7px;
+    padding: 7px;
+}
+.self_sec div, .coll_sec ul li, .team_sec ul li {
+    margin: 7px;
+    padding: 15px 7px;
+    border: 2px solid var(--darkColor);
+    border-radius: 5px;
+    /* setting for responsiveness */
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+}
+.self_sec div{justify-content: center;}
+.self_sec h3, .coll_sec h3, .team_sec h3{
+    color: var(--primaryColor);
+    margin-bottom: 7px;
+    text-transform: capitalize;
+    font-family: Verdana, Geneva, Tahoma, sans-serif ;
+}
+.coll_sec p:nth-child(1), .team_sec p:nth-child(1) {
+    font-weight: 600;
+    font-family:'Times New Roman', Times, serif;
+}
+.self_sec button, .coll_sec button, .team_sec button{
+    cursor: pointer;
+    padding: 7px;
+    width: 125px;
+    font-weight: bold;  
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    background-color: var(--primaryColor);
+    color: var(--textColor);
+    border: none;
+    border-radius: 7px;
+    text-align: center;
+}
+.comp_but {
+    cursor:not-allowed !important;
+    opacity: 0.5 !important;
+}
+/* responsiveness for tablet and mobile */
+@media screen and (max-width: 524px)  {
+    .coll_sec ul li, .team_sec ul li {
+        display: block;
+        text-align: center;
+        padding: 7px;
+    }
+    .coll_sec p, .team_sec p {margin: 7px;}
+}

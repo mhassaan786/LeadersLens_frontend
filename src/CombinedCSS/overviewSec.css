@@ -1,0 +1,80 @@
+h1 {
+    color: var(--primaryColor);
+    margin: 15px 25px;
+}
+.ovBody {
+    background-color: var(--highlightColor);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 25px;
+    justify-content: space-between;
+    align-items: center;
+    font-family: sans-serif;
+    margin: 0px 15px 25px;
+    padding: 15px 50px;
+    border-radius: 25px;
+}
+.ovBody h3 {
+    color: var(--darkColor);
+    letter-spacing: 1.2px;
+}
+#tray {
+display: flex;
+flex-direction: column;
+padding: 5px;
+}
+.cardov {
+    text-align: center;
+    background-color: var(--lightColor);
+    margin-top: 15px;
+    border-radius: 25px;
+    box-shadow: 5px 3px 2px var(--primaryColor);
+}
+.cardov:hover {
+    background-color: #8bb39e;
+    cursor: pointer;
+}
+.cardov h4 {
+    margin: 15px 5px;
+    color: #1e1b1b;
+}
+.cardov p {
+    color: var(--primaryColor);
+    font-weight: bold;
+    padding-bottom: 7px;
+}
+#graphSt {
+    height: 300px;
+    aspect-ratio: 1/1;
+    margin: 15px 5px;
+}
+/* responsive */
+@media screen and (max-width: 875px) and (min-width: 526px) {
+    .cardov {
+        width: 85%;
+        margin: 5px auto;
+    }
+    .ovBody {
+        display: block;
+        padding: auto;
+    }
+    #graphSt {
+        margin: 50px auto 15px;
+    }   
+}
+@media screen and (max-width: 525px) and (min-width: 310px) {
+    .cardov {
+        width: 100%;
+        margin: 5px auto;
+    }
+    .ovBody {
+        display: block;
+        width: 95%;
+        margin: 25px auto 50px;
+        padding: 15px;
+    }
+    #graphSt {
+        margin: 50px auto 15px;
+        max-width: 90%;
+    }  
+}

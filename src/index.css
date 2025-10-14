@@ -1,0 +1,50 @@
+* {
+margin: 0%;
+padding: 0%;
+box-sizing: border-box;
+}
+
+:root {
+  --primaryColor: #1C4B5E;
+  --secondaryColor: #00AFB9;
+  --lightColor: #EEFFEE;
+  --darkColor: #0c303e;
+  --highlightColor: #b5cedd;
+  --textColor: #fff;
+  --backgroundColor: #eee;
+  --success: #28A745;
+  --danger: #DC3545;
+  --warning: #FCA311;
+
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.nav_btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--primaryColor);
+    color: var(--lightColor);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 7px 25px;
+    margin: 15px;
+    border: none;
+    border-radius: 15px;
+}
+.warn, .comp, .alert {font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;}
+.alert {color: var(--danger);}
+.comp {color: var(--success);}
+.warn {color: var(--warning);}
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}

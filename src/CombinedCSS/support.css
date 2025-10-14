@@ -1,0 +1,113 @@
+.super {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    padding: 5px;
+}
+.super header {
+    background-color: var(--primaryColor);
+    color: var(--lightColor);
+    font-family: poppins;
+    font-weight: bold;
+    font-size: 22px;
+    padding: 10px;
+    border-radius: 25px;
+}
+.super main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-content: center;
+    min-width: 90vw;
+    min-height: 100vh;
+}
+.super .customized {
+    text-align: center;
+    background-color: var(--highlightColor);
+    border-radius: 25px;
+    padding: 25px;
+}
+.super main form {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 90vh;
+    gap: 15px;
+    padding: 5px;
+}
+.super main h3 {
+    color: var(--primaryColor);
+    font-family: "Roboto flex";
+    font-size: 22px;
+    font-weight: bold;
+}
+.super main textarea {
+    height: 250px;
+    resize: none;
+    width: 100%;
+    padding: 15px;
+    margin: 0px;
+    font: 300;
+    border: none;
+    border-radius: 15px;
+}
+.super input.local {
+    background-color: var(--primaryColor);
+    color: var(--lightColor);
+    font-weight: 800;
+    padding: 10px;
+    border: none;
+    border-radius: 15px;
+    width: 50%;
+}
+
+.super footer {
+    color: var(--lightColor);
+    background-color: var(--primaryColor);
+    opacity: 100%;
+    width: 100%;
+    margin: 0;
+}
+.super div.local {
+    position: relative;
+    width: 100%;
+    padding: 25px;
+    margin-bottom: 15px;
+}
+.super button.local {
+    padding: 7px 15px;
+    position: absolute;
+    right: 10%;
+    font-weight: 700;
+    border: 3px solid var(--primaryColor);
+    color: var(--primaryColor);
+    background-color: none;
+    border-radius: 25px;
+} 
+
+/* mobile */
+@media only screen and (max-width: 850px){
+    .super main {
+        width: 100%;
+        min-height: 85vh;
+    }
+    .super main textarea {
+        width: 100%;
+        font: 300;
+        border: none;
+        border-radius: 15px;
+    }
+    .super main form {
+        padding: 0px;
+        width: 100%;
+    }
+    .super button.local {
+        right: 25%;
+        padding: 7px 5px;
+        width: 50%;
+    } 
+} 

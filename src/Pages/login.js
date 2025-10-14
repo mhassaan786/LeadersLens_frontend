@@ -1,0 +1,86 @@
+import "../CombinedCSS/login.css"
+
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { ToastContainer, toast } from "react-toastify";
+// import { fetchValidResponse } from "../validate-response.js";
+import {isEmail} from 'validator';
+
+export default function Login({setTargetEmail}) {
+    const nav = useNavigate();
+    const [username, setname] = useState('');
+    const [password, setpass] = useState('');
+
+    const handleForgetPassword = ()=>{
+        if(!isEmail(username)){
+            toast.warn('Enter valid email address to reset its password!');
+            return;
+        }
+        setTargetEmail(username);
+        nav('/forgotPwd');
+    }
+    
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        // const response = await fetchValidResponse('/backend/login.php', {
+        //     post: { email: username, pass: password }
+        // });
+        // Checking for server issues
+        // if (!response) return;
+        // switch (response) {
+        //     case 'founder_logged_in':
+        //         toast.success("Successfully Logged In")
+        //         setTimeout(() => {
+        //             nav("/founder/notifications", { replace: true })
+        //         }, 2000);
+        //         break;
+
+        //     case 'user_logged_in':
+        //         toast.success("Successfully login")
+        //         setTimeout(() => {
+        //             nav("/user/self", { replace: true })
+        //         }, 2000)
+        //         break;
+
+        //     case 'admin_logged_in':
+        //         toast.success("Successfully Logged In")
+        //         setTimeout(() => {
+        //             nav("/admin", { replace: true })
+        //         }, 2000)
+        //         break;
+
+        //     case 'wrong_information':
+        //         toast.warn('Wrong information entered!');
+        //         break;
+        //     default:
+        //         toast.error('Server error occured contact developers!');
+        //         break;
+        // }
+
+    }
+    return (
+        <div className="login">
+            <header>LeaderLens 360°</header>
+            <ToastContainer />
+            <main>
+                <p>WELCOME BACK</p>
+                <form onSubmit={handleLogin}>
+                    <div>
+                        <label htmlFor="email">Enter Email</label>
+                        <input required id="email" type="email" value={username} onInput={(e) => { setname(e.target.value) }} />
+                    </div>
+                    <div>
+                        <label htmlFor="password">Enter Password</label>
+                        <input required id="password" type="password" value={password} onInput={(e) => { setpass(e.target.value) }} />
+                        <a style={{cursor:"pointer"}} onClick={handleForgetPassword}>forgot password?</a>
+                    </div>
+                    <input className="submit" type="submit" value='SIGN IN' />
+                </form>
+            </main>
+            <footer className="ftr">© 2025 AH Consulting LLC. All rights reserved</footer>
+            {
+
+            }
+        </div>
+    )
+}

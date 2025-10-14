@@ -1,0 +1,116 @@
+/* Desktop */
+.login {
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #eee;
+    font-family: poppins;
+    min-height: 100vh;
+}
+.login header {
+color: #1C4B5E;
+text-align: center;
+margin: 5px;
+font-weight: bold;
+font-size: 48px;
+}
+
+.login main {
+    width: max-content;
+    background-color: #fff;
+    padding: 25px;
+    text-align: center;
+    border-radius: 25px;
+}
+.login main div {
+margin: 5px;
+padding: 5px;
+}
+.login main p {
+    font-size: 22px;
+    font-weight: 100;
+}
+.login main div {
+    display: flex;
+    flex-flow: column;
+    gap: 5px;
+    align-items: flex-start;
+    margin: 25px 0px;
+    font-weight: 400;
+}
+.login main div input{
+    padding: 3px;
+    border: 1px solid black;
+    border-radius: 5px;
+    font-weight: 600;
+    font-family: 'Times New Roman', Times, serif;
+    color: #000000ce;
+    width: 250px;
+}
+.login main div a {
+    text-decoration: none;
+    color: #1C4B5E;
+    margin: 3px;
+}
+.submit {
+    padding: 10px;
+    color: #fff;
+    background-color: #1C4B5E;
+    border-radius: 15px;
+    border: none;
+    width: 100%;
+    font-weight: bold;
+}
+
+/* forgotPassword */
+.forgotPassword {
+    text-transform: capitalize;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-width: 50%;
+    padding: 25px 15px;
+}
+h1 {
+    text-transform: uppercase;
+}
+.forgotPassword form {
+    padding: 5px 25px;
+}
+.forgotPassword form label {
+    text-transform: capitalize;
+    color: #1C4B5E;
+}
+.forgotPassword form div {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 15px auto;
+    padding: 15px;
+}
+.forgotPassword form input {
+    width: 35px;
+    aspect-ratio: 1/2;
+    outline: none;
+    border: 1px solid #1C4B5E;
+    border-radius: 5px;
+    text-align: center;
+}
+.forgotPassword form input:focus {
+    transition: 0.5s;
+    box-shadow: 2px 3px 3px #1C4B5E;
+}
+.forgotPassword form button {
+    padding: 15px 25px;
+    background-color: #1C4B5E;
+    color: #eee;
+    font-weight: bold;
+    border: none;
+    border-radius: 7px;
+}
+
+/* Mobile */

@@ -1,0 +1,53 @@
+/* header */
+.navHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 15px;
+    margin: 0px 7px;
+    background-color: var(--primaryColor);
+    border-radius: 25px;
+}
+.logo {
+    background-color: var(--textColor);
+    color: var(--primaryColor);
+    font-weight: bold;
+    font-size: large;
+    border-radius: 15px;
+    padding: 5px;
+}
+#user_iconify {
+    position: relative;
+    font-size: 25px;
+    color: var(--textColor);
+    cursor: pointer;
+}
+.navs {
+    position: absolute;
+    opacity: 0;
+    right: 0;
+    margin: 7px 15px;
+    background-color: var(--textColor);
+    color: var(--primaryColor);
+    padding: 7px 15px;
+    border: 2px solid var(--darkColor);
+    border-radius: 15px;
+    list-style-type: none;
+    transition: opacity 0.5s ease-in-out;
+}
+.navs button {
+    background-color: transparent;
+    border: none;
+    color: var(--primaryColor);
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.uniqueFooter {
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    opacity: 100%;
+    background-color: var(--primaryColor);
+    color: var(--textColor);
+}
