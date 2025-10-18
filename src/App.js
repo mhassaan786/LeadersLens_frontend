@@ -24,9 +24,8 @@
 
 // export default App;
 import './App.css';
-import logo from "./Assets/Logo.png";
+import logo from "./Assets/Logo.webp";
 import { useNavigate } from "react-router-dom";
-import "bootstrap";
 
 function App() {
 let nav = useNavigate()
@@ -37,7 +36,7 @@ let nav = useNavigate()
   return (
     <div className='con'>
     <div className='con_row'>
-    <aside className='' >
+    <aside>
       <img src={logo} alt='Logo'/>
     </aside>
 
@@ -56,7 +55,7 @@ let nav = useNavigate()
 <footer className='ftr'>
 © 2025 AH Consulting LLC. All rights reserved
 </footer>
-</div>
+    </div>
   );
 }
 

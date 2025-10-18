@@ -50,6 +50,12 @@
     cursor:not-allowed !important;
     opacity: 0.5 !important;
 }
+.statusShown {
+    font-size: 14px;
+    color: var(--darkColor);
+    font-weight: 400;
+    margin: 25px 0px 7px;
+}
 /* responsiveness for tablet and mobile */
 @media screen and (max-width: 524px)  {
     .coll_sec ul li, .team_sec ul li {

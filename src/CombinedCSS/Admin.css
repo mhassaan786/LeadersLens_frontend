@@ -1,0 +1,102 @@
+.dashboard_admin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px 7px;
+}
+.dashboard_admin i, .dashboard_admin img {
+    font-size: 28px;
+    margin: 15px auto;
+    color: var(--darkColor);
+}
+.dashboard_admin > h2 {
+    align-self: flex-start;
+    margin: 7px 15px;
+    color: var(--darkColor);
+}
+.formality_check {
+    display: flex;
+    flex-direction: column;
+    margin-top: 25px;
+    background-color: var(--warning);
+    padding: 15px;
+    border-radius: 15px;
+    /* width: calc(100% - 25px); */
+    width: 475px;
+    text-align: center;
+    color: var(--textColor);
+}
+.formality_check > h3 {
+    margin: 15px auto 50px;
+    font-size: 24px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif ;
+}
+.formality_check > div {
+    display: grid;
+    gap: 7px;
+    width: calc(100% - 25px);
+    margin: 15px auto;
+}
+.formality_check label {text-align: left; text-transform: uppercase; font-family:Verdana, Geneva, Tahoma, sans-serif;}
+.formality_check > div > .put {position: relative;}
+.formality_check > div input {
+    position: relative;
+    cursor: pointer;
+    padding: 7px;
+    border: none;
+    border-radius: 7px;
+    outline: none;
+    /* max-width: calc(100% - 50px); */
+    transition: all 0.5s ease;
+}
+.formality_check > div > ul {
+    color: var(--darkColor);
+    margin: -5px;
+}
+.formality_check > div > ul li {
+    text-overflow: ellipsis;
+    background-color: var(--backgroundColor);
+    border: 1px solid grey;
+    border-radius: 7px;
+    padding: 3px 7px;
+    list-style-type: none;
+    text-align: left;
+    cursor: pointer;
+}
+.formality_check > div > ul li:hover {
+    background-color: gray;
+    color: white;
+    transition: all .5s ease;
+}
+.logoPic {
+    background-color: var(--backgroundColor);
+    color: black;
+    border: 3px solid black;
+    padding: 7px;
+    margin: 15px auto;
+    cursor: pointer;
+}
+.formality_check button {
+    width: fit-content;
+    margin: 25px auto;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 7px 15px;
+    border-radius: 15px;
+    border: none;
+    color: var(--warning);
+    background-color: var(--textColor);
+    font-weight: bold;
+    transition: transform .5s ease;
+}
+.formality_check button:hover {
+    transform: scaleX(1.25);
+}
+.formality_check i {font-size: 14px; margin: 0;}
+.logoPic input {display: none;}
+/* mobile enhacement */
+@media screen and (max-width: 474px){
+    .formality_check {width: 100%;}
+    .formality_check > div > select {width: calc(100% - 25px);}
+}

@@ -6,12 +6,14 @@ import Footer from "../Components/Footer";
 
 // pages
 import Dashboard from "./dashboard";
+import { ToastContainer } from "react-toastify";
 
 export default function AdminRouter(){
 
     return(
-                <main style={{backgroundColor:"var(--backgroundColor)", paddingTop: "7px"}}>
+                <main style={{paddingTop: "7px"}}>
                 <Header role="admin"/>
+                <ToastContainer />
                 <div style={{minHeight: "100vh"}}>            
                 <Routes>
                     <Route path="/" element={<Dashboard />}/>

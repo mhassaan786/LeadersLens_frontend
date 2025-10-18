@@ -64,7 +64,7 @@ export default function Login({setTargetEmail}) {
             <ToastContainer />
             <main>
                 <p>WELCOME BACK</p>
-                <form onSubmit={handleLogin}>
+                <form id="formlogin" onSubmit={handleLogin}>
                     <div>
                         <label htmlFor="email">Enter Email</label>
                         <input required id="email" type="email" value={username} onInput={(e) => { setname(e.target.value) }} />
@@ -74,13 +74,10 @@ export default function Login({setTargetEmail}) {
                         <input required id="password" type="password" value={password} onInput={(e) => { setpass(e.target.value) }} />
                         <a style={{cursor:"pointer"}} onClick={handleForgetPassword}>forgot password?</a>
                     </div>
-                    <input className="submit" type="submit" value='SIGN IN' />
                 </form>
+                    <input onClick={()=>document.querySelector("#formlogin").requestSubmit()} className="submit" type="submit" value='SIGN IN' />
             </main>
             <footer className="ftr">© 2025 AH Consulting LLC. All rights reserved</footer>
-            {
-
-            }
         </div>
     )
 }
