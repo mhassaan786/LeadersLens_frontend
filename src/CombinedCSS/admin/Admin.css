@@ -21,8 +21,7 @@
     margin-top: 25px;
     background-color: var(--warning);
     padding: 15px;
-    border-radius: 15px;
-    /* width: calc(100% - 25px); */
+    border-radius: 15px;    
     width: 475px;
     text-align: center;
     color: var(--textColor);

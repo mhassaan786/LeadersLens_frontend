@@ -1,4 +1,4 @@
-import "../CombinedCSS/Dashboard_User.css"
+import "../CombinedCSS/users/Dashboard_User.css"
 
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom";

@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import "../CombinedCSS/userSec.css"
+import "../CombinedCSS/users/userSec.css"
 import { useState, useEffect, useRef } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";

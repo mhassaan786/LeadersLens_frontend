@@ -1,10 +1,12 @@
-import "../CombinedCSS/Admin.css"
+import "../CombinedCSS/admin/Admin.css"
 import { useEffect, useState } from "react";
 import { FaBuilding, FaPlaceOfWorship } from "react-icons/fa";
 import { FaGear } from "react-icons/fa6";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
+    const nav = useNavigate();
 // for styling & convienent
     const [drop, setdrop] = useState(false);
     const [indexOpen, setOpenByIndex] = useState(-1);
@@ -125,6 +127,13 @@ const handleChange = (e) => {
             }));
         }
     }
+
+// for redirection
+const Redirect = (val) => {
+    if(val==="viewuser") {nav("./view-users")}
+    else if(val==="addnow") {nav("./add-feedbacks")}
+    else {alert("Please Don't override orders...")}
+}
 
 // form Data
 const handleForm = (e) => {
@@ -306,7 +315,7 @@ const handleForm = (e) => {
 
                             return(
                             <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
-                                    <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
+                                <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
                                 {
                                 (indexOpen===index) && (
                                 <div className="cmdes">
@@ -334,13 +343,12 @@ const handleForm = (e) => {
                                 </div>
 
                                 </div>
-                                </div>
-                                )   }
+                                </div>)
+                                }
                             </section>
                             )}
-                        )
+                            )
                         }
-
                     </div>
                 )
             }
@@ -348,11 +356,11 @@ const handleForm = (e) => {
             {/* other option */
                 (essentials.completeFormality) && (
                     <>
-                    <button className="op-btn" style={{marginTop: "25px"}}>View users</button>
+                    <button onClick={()=>Redirect("viewuser")} className="op-btn" style={{marginTop: "25px"}}>View users</button>
                     {
                         (feedbacks.length > 0) ? <h2 className="detailing">Add more feedback rounds!</h2> : <h2 className="detailing">Add feedback round!</h2>
                     }
-                    <button className="op-btn">Add now</button>
+                    <button onClick={()=>Redirect("addnow")} className="op-btn">Add now</button>
                     </>
                 )
             }

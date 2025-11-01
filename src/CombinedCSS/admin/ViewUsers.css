@@ -1,0 +1,57 @@
+.view-users {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px 7px;
+}
+.view-users i, .view-users img {
+    font-size: 28px;
+    margin: 15px auto;
+    color: var(--darkColor);
+}
+.view-users > h2 {
+    align-self: flex-start;
+    margin: 7px 15px;
+    color: var(--darkColor);
+}
+.companyusers {
+    background-color: var(--backgroundColor);
+    border-radius: 7px;
+    margin: 25px 15px;
+    width: 100%;
+}
+.companyusers h2 {
+    text-align: center;
+    color: var(--darkColor);
+    margin: 15px auto;
+}
+.companyusers ul {
+    padding: 15px;
+    list-style-type: none;
+}
+.companyusers li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: center;
+    margin: 15px auto;
+    width: 100%;
+}
+.companyusers li div p:nth-child(1) {font-weight: 600;}
+.companyusers li div p:nth-child(2) {font-style: italic; font-size: small;}
+.companyusers li div button {
+    cursor: pointer;
+    padding: 7px;
+    margin: 0px 3px;
+    min-width: fit-content;
+    width: 75px;
+    border-radius: 7px;
+    border: none;
+    color: var(--textColor);
+}
+
+@media screen and (max-width: 494px) {
+    .companyusers li {flex-direction: column;}
+}

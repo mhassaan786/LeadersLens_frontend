@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react"
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import { useNavigate, useLocation } from "react-router-dom";
-import "../CombinedCSS/userSec.css"
+import "../CombinedCSS/users/userSec.css"
 
 export default function OpenEnded() {
 const nav = useNavigate(), loc = useLocation(); 

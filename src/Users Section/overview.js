@@ -1,7 +1,7 @@
 
 // import "bootstrap-icons/font/bootstrap-icons.css";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-import "../CombinedCSS/overviewSec.css"
+import "../CombinedCSS/users/overviewSec.css"
 import { Chart, ArcElement, Tooltip, Legend, DoughnutController } from "chart.js";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
