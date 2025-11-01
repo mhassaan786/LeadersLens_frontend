@@ -95,8 +95,84 @@
 }
 .formality_check i {font-size: 14px; margin: 0;}
 .logoPic input {display: none;}
+.no-feedback {
+    width: 700px;    
+    letter-spacing: 1.5px;
+    color: var(--warning);
+    background-color: #fca21150;
+    padding: 15px;
+    margin: 15px 25px;
+    border-radius: 7px;
+    text-align: center;
+}
+.op-btn {
+    background-color: var(--primaryColor);
+    color: var(--textColor);
+    margin: 15px auto;
+    padding: 7px 15px;
+    border-radius: 7px;
+    border: none;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    min-width: fit-content;
+    width: 125px;
+    font-weight: 300;
+    cursor: pointer;
+}
+.detailing {
+    color: var(--primaryColor);
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-weight: 500;
+}
+.feedbacks-progress {
+    background-color: var(--highlightColor);
+    padding: 15px 7px;
+    width: 100%;
+    margin: 15px 25px;
+    border-radius: 10px;
+}
+.feedbacks-progress h3 {
+    color: var(--primaryColor);
+    text-align: center;
+}
+.feed-box {
+    width: 100%;
+    background-color: var(--textColor);
+    margin: 15px 0px;
+}
+.classic-feeds > div:nth-child(1) {padding: 10px 15px; margin: 0%; display: flex; justify-content:space-between}
+.classic-feeds > div:nth-child(2) {padding: 0px 15px; margin: 0%;}
+.classic-feeds > div:nth-child(3) {padding: 10px 15px; margin-top: 30px;}
+
+.classic-feeds > div:nth-child(1) {display: flex; gap: 10px;}
+.classic-feeds > div:nth-child(2) div{display: flex; justify-content: space-between; margin-top: 3px;}
+.classic-feeds > div:nth-child(3) {display: flex; justify-content: space-between; padding: 15px; font-size: small;}
+.main-head {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 10px 0px;
+    padding: 15px;
+    box-shadow: 0px 3px 2px grey;
+}
+.edit-participants {
+    text-align: center;
+    box-shadow: 0px -3px 2px grey;
+}
+.bluring {color: grey;} .deadline {color: red;}
+.classic-feeds > div:nth-child(1) div {display:flex; gap: 10px}
+
+/* more  mobilities */
+@media screen and (max-width: 775px) {.no-feedback {width: 100%;}}
+@media screen and (max-width: 574px) {
+    .classic-feeds > div:nth-child(3) {display: block;}
+    .bluring, .deadline {text-align: center;}
+    .classic-feeds > div:nth-child(1), .classic-feeds > div:nth-child(2) div {text-align: center; display: block;}
+     .classic-feeds > div:nth-child(1) p {text-align: center;}
+     .classic-feeds > div:nth-child(1) > div:nth-child(2) p {text-align: center; width: 100%;}
+}
+
 /* mobile enhacement */
 @media screen and (max-width: 474px){
     .formality_check {width: 100%;}
     .formality_check > div > select {width: calc(100% - 25px);}
+    .classic-feeds > div:nth-child(1) > div {display: block;}
 }

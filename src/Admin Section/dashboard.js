@@ -5,11 +5,19 @@ import { FaGear } from "react-icons/fa6";
 import { toast } from "react-toastify";
 
 export default function Dashboard() {
-// for styling
+// for styling & convienent
     const [drop, setdrop] = useState(false);
+    const [indexOpen, setOpenByIndex] = useState(-1);
+
+// toggler for opening 
+const Caraoxel = (index) => {
+    if(index === indexOpen) {setOpenByIndex(-1)}
+    else {setOpenByIndex(index)}
+}
 
 // states for data
     const [essentials, setEssentials] = useState({});
+    const [feedbacks, setFeedbacks] = useState([]);
     const [fetchAdmin, setfetchAdmin] = useState([]);
     const [industry, setIndustry] = useState([]);
     const [formData, setForm] = useState({
@@ -23,7 +31,7 @@ useEffect(()=>{
     let essentialInfo = {
         Admin_name: "Ashraf",
         Comp_logo: null,
-        completeFormality: false
+        completeFormality: true
     }
     setEssentials(essentialInfo);
 
@@ -49,6 +57,31 @@ setIndustry([
 "Healthcare & Pharmaceuticals",
 "Marketing, Advertising & Consulting",
 ])
+}, [])
+
+// fetching sample data
+useEffect(()=>{
+    let Samplefeedbacks = [
+        {id: 1, ReviewedName: "Muhammad Hassaan", selffeed: 2, deadline: "24-Aug-2025",
+            ReviewerNames: [
+            {name: "Syed Bilal Alam", status: 0, role: "peer"},
+            {name: "Imran Khan", status: 1, role: "leader"},
+            {name: "Hunain Khan", status: 2, role: "sub ordinate"},
+        ]},
+        {id: 2, ReviewedName: "Muhammad Ali", selffeed: 1, deadline: "14-jan-2026",
+            ReviewerNames: [
+            {name: "Syed Bilal Alam", status: 0, role: "peer"},
+            {name: "Imran Khan", status: 2, role: "leader"},
+            {name: "Hunain Khan", status: 2, role: "sub ordinate"},
+        ]},
+        {id: 3, ReviewedName: "Muhammad Kashif", selffeed: 0, deadline: "14-feb-2026",
+            ReviewerNames: [
+            {name: "Syed Bilal Alam", status: 0, role: "peer"},
+            {name: "Imran Khan", status: 2, role: "leader"},
+            {name: "Hunain Khan", status: 1, role: "sub ordinate"},
+        ]}
+    ];
+    setFeedbacks(Samplefeedbacks);
 }, [])
 
 // functions for drop down
@@ -168,9 +201,160 @@ const handleForm = (e) => {
 
             {/* formal info gotten */}
             {
-                <div>
+                (essentials.completeFormality && !feedbacks.length) && (
+                    <div className="no-feedback">There is no feedback rounds to display! Add feedback now.</div>
+                )
+            }
 
-                </div>
+            {/* feedback gotten */
+                (essentials.completeFormality && feedbacks.length > 0) && (
+                    <div className="feedbacks-progress">
+                        <h3>Feedback Progress</h3>
+                        
+                        {/* sample divs */}
+                        {/* <section className="feed-box" style={(indexOpen==0) ? {border:"2px solid black"}: {}}>
+                            <div className="main-head" onClick={()=>Caraoxel(0)}>Round 1</div>
+                            {
+                                (indexOpen===0) && (
+                                <div className="cmdes">
+                                <div className="classic-feeds">
+
+                                <div> <b>ReviewedName:</b> <p>{feedbacks[0].ReviewedName}</p> </div>
+                                
+                                <div> <b>ReviewerName: </b>                              
+                                <div> <p>{feedbacks[0].ReviewerNames[0].name}  ({feedbacks[0].ReviewerNames[0].role})</p> <p>{(feedbacks[0].ReviewerNames[0].status===0)?"Not Started":(feedbacks[0].ReviewerNames[0].status===1)?"In Progress":"Completed"}</p> </div>
+                                <div> <p>{feedbacks[0].ReviewerNames[1].name}  ({feedbacks[0].ReviewerNames[1].role})</p> <p>{(feedbacks[0].ReviewerNames[1].status)}</p> </div>
+                                <div> <p>{feedbacks[0].ReviewerNames[2].name}  ({feedbacks[0].ReviewerNames[2].role})</p> <p>{(feedbacks[0].ReviewerNames[1].status)}</p> </div>
+                                </div>
+
+                                <div>
+                                    <p className="bluring">2 out of 4 feedbacks are completed</p> <p className="deadline"><b>Deadline:</b> {feedbacks[0].deadline}</p>
+                                </div>
+
+                                <div className="edit-participants">
+                                <button className="op-btn">Edit Participants</button>
+                                </div>
+
+                                </div>
+                                </div> )
+                            }
+                        </section>
+                        <section className="feed-box">
+                            <div className="main-head" onClick={()=>Caraoxel(1)}>Round 2</div>
+                            {
+                                (indexOpen===1) && (
+                                <div className="cmdes">
+                                <div className="classic-feeds">
+
+                                <div> <b>ReviewedName:</b> <p>{feedbacks[0].ReviewedName}</p> </div>
+                                
+                                <div> <b>ReviewerName: </b>                              
+                                <div> <p>{feedbacks[0].ReviewerNames[0].name}  ({feedbacks[0].ReviewerNames[0].role})</p> <p>{(feedbacks[0].ReviewerNames[0].status===0)?"Not Started":(feedbacks[0].ReviewerNames[0].status===1)?"In Progress":"Completed"}</p> </div>
+                                <div> <p>{feedbacks[0].ReviewerNames[1].name}  ({feedbacks[0].ReviewerNames[1].role})</p> <p>{(feedbacks[0].ReviewerNames[1].status)}</p> </div>
+                                <div> <p>{feedbacks[0].ReviewerNames[2].name}  ({feedbacks[0].ReviewerNames[2].role})</p> <p>{(feedbacks[0].ReviewerNames[1].status)}</p> </div>
+                                </div>
+
+                                <div>
+                                    <p className="bluring">2 out of 4 feedbacks are completed</p> <p className="deadline"><b>Deadline:</b> {feedbacks[0].deadline}</p>
+                                </div>
+
+                                <div className="edit-participants">
+                                <button className="op-btn">Edit Participants</button>
+                                </div>
+
+                                </div>
+                                </div> )
+                            }
+                        </section>
+                        <section className="feed-box">
+                            <div className="main-head" onClick={()=>Caraoxel(3)}>Round 3</div>
+                            {
+                                (indexOpen===3) && (
+                                <div className="cmdes">
+                                <div className="classic-feeds">
+
+                                <div> <b>ReviewedName:</b> <p>{feedbacks[0].ReviewedName}</p> </div>
+                                
+                                <div> <b>ReviewerName: </b>                              
+                                <div> <p>{feedbacks[0].ReviewerNames[0].name}  ({feedbacks[0].ReviewerNames[0].role})</p> <p>{(feedbacks[0].ReviewerNames[0].status===0)?"Not Started":(feedbacks[0].ReviewerNames[0].status===1)?"In Progress":"Completed"}</p> </div>
+                                <div> <p>{feedbacks[0].ReviewerNames[1].name}  ({feedbacks[0].ReviewerNames[1].role})</p> <p>{(feedbacks[0].ReviewerNames[1].status)}</p> </div>
+                                <div> <p>{feedbacks[0].ReviewerNames[2].name}  ({feedbacks[0].ReviewerNames[2].role})</p> <p>{(feedbacks[0].ReviewerNames[1].status)}</p> </div>
+                                </div>
+
+                                <div>
+                                    <p className="bluring">2 out of 4 feedbacks are completed</p> <p className="deadline"><b>Deadline:</b> {feedbacks[0].deadline}</p>
+                                </div>
+
+                                <div className="edit-participants">
+                                <button className="op-btn">Edit Participants</button>
+                                </div>
+
+                                </div>
+                                </div> )
+                            }
+                        </section> */}
+
+                        {/* programmatically shown feedbacks */}
+                        {
+                            feedbacks.map((item, index)=> {
+                                let completedfeeds = 0;
+                                item.ReviewerNames.forEach(items => {
+                                    if(items.status === 2) {completedfeeds +=1}
+                                });
+                                if (item.selffeed === 2) {completedfeeds += 1}
+                                let total = item.ReviewerNames.length + 1 /*plus one for self feedback*/
+
+                            return(
+                            <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
+                                    <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
+                                {
+                                (indexOpen===index) && (
+                                <div className="cmdes">
+                                <div className="classic-feeds">
+
+                                <div>
+                                    <div> <b>Reviewed Name:</b> <p>{item.ReviewedName}</p></div>  
+                                    <div><p className={(item.selffeed===0)?"alert":(item.selffeed===1)?"warn":"comp"}>{(item.selffeed===0)?"Not Started":(item.selffeed===1)?"In Progress":"Completed"}</p></div> 
+                                </div>
+                                
+                                <div> <b>Reviewer Names: </b>    
+                                {
+                                    item.ReviewerNames.map((subitem, subind)=>(
+                                    <div key={subind}> <p>{subitem.name}  ({subitem.role})</p> <p className={(subitem.status===0)?"alert":(subitem.status===1)?"warn":"comp"}>{(subitem.status===0)?"Not Started":(subitem.status===1)?"In Progress":"Completed"}</p> </div>
+                                    ))
+                                }                                
+                                </div>
+
+                                <div>
+                                    <p className="bluring">{completedfeeds} out of {total} feedbacks are completed</p> <p className="deadline"><b>Deadline</b>: {item.deadline}</p>
+                                </div>
+
+                                <div className="edit-participants">
+                                <button className="op-btn">Edit Participants</button>
+                                </div>
+
+                                </div>
+                                </div>
+                                )   }
+                            </section>
+                            )}
+                        )
+                        }
+
+                    </div>
+                )
+            }
+
+            {/* other option */
+                (essentials.completeFormality) && (
+                    <>
+                    <button className="op-btn" style={{marginTop: "25px"}}>View users</button>
+                    {
+                        (feedbacks.length > 0) ? <h2 className="detailing">Add more feedback rounds!</h2> : <h2 className="detailing">Add feedback round!</h2>
+                    }
+                    <button className="op-btn">Add now</button>
+                    </>
+                )
             }
         </div>
     )
