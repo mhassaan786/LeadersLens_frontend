@@ -3,7 +3,9 @@ import "../CombinedCSS/admin/dialogues.css"
 
 import { useEffect, useState } from "react"
 import { FaBuilding } from "react-icons/fa";
+import { PiUserPlusDuotone } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 export default function ViewUser(){
 
@@ -16,7 +18,27 @@ const [dialogue, setDialogue] = useState({
     isopen: false
 });
 
+// for add user
+const [addUser, setAddition] = useState({name: "", email:""});
+// for edit user
+const [editUser, setEdition] = useState({
+    id: (dialogue.index!=="") ? users[dialogue.index].id : "",
+    name: (dialogue.index!=="") ? users[dialogue.index].name : "",
+    email:(dialogue.index!=="") ? users[dialogue.index].email : "",
+});
 let nav = useNavigate();
+
+// reseting old state
+const resetingState = () => {
+    // for add user
+setAddition ({name: "", email:""});
+    // for edit user
+setEdition ({
+    id: (dialogue.index!=="") ? users[dialogue.index].id : "",
+    name: (dialogue.index!=="") ? users[dialogue.index].name : "",
+    email:(dialogue.index!=="") ? users[dialogue.index].email : "",
+});
+}
 
 // data retrieval
 useEffect(()=>{
@@ -45,6 +67,29 @@ useEffect(()=>{
 
 }, [])
 
+// data input
+const DataInput = (event, purpose) => {
+
+    /* for addition */
+    if (purpose==="add") {
+       let {name, value} = event.target;
+       setAddition((pre)=>({
+        ...pre,
+        [name]: value
+       }))
+    }
+
+    /* for edition */
+    if (purpose==="edit") {
+       let {name, value} = event.target;
+       setEdition((pre)=>({
+        ...pre,
+        [name]: value
+       }))
+    }
+    
+}
+
 const openDialog = (pur, ind) => {
     // first setting essentials data
     setDialogue({
@@ -52,6 +97,13 @@ const openDialog = (pur, ind) => {
         index: ind,
         isopen: true
     })
+    if(pur=="edit") {
+        setEdition({
+            id: ind,
+            name: users[ind].name,
+            email: users[ind].email
+        })
+    }
 document.body.style.overflow = "hidden";
 }
 
@@ -68,13 +120,38 @@ document.body.style.overflow = "auto";
 // editing / adding
 const AddingUsers = (e) => {
     e.preventDefault();
-    alert("Added");
+    // alert("Added");
+    // adding new user
+const isExist = users.some(
+  user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
+);
+
+    if(isExist) {
+        toast.warn("Users already exist...")
+    }else if(!isExist) {
+            setusers(pre => ( [...pre, {id: pre.length + 1, name: addUser.name, email: addUser.email} ]))
+        }
     resetDialogue();
+    resetingState();
 }
 const EditingUser = (e) => {
     e.preventDefault();
-    alert("Edited");
+    // alert("Edited");
+    // editing user
+
+const isExist = users.some(
+  user => user.email.trim().toLowerCase() === editUser.email.trim().toLowerCase()
+);
+
+    if(isExist) {
+        toast.error("Failed to edit!")
+    }else if(!isExist) {
+         let Users_Array = [...users];
+        Users_Array[editUser.id] = {id: editUser.id, name: editUser.name, email: editUser.email}
+        setusers(Users_Array);   
+    }    
     resetDialogue();
+    resetingState();
 }
 
 const AddEdit = () => {
@@ -151,13 +228,13 @@ const DelUsers = (ind) => {
                         {
                         (feedbacks.length > 0) ? <h2 className="detailing">Add more feedback rounds!</h2> : <h2 className="detailing">Add feedback round!</h2>
                         }
-                    <button className="op-btn">Add now</button>
+                    <button onClick={()=>nav("/admin/add-rounds-one")} className="op-btn">Add now</button>
         {/* opening dialogue box */}
         {
             (dialogue.isopen) && (
                 <div className="backdialogue">
                 <div className="opendialogue">
-                    <button onClick={resetDialogue} className="navBtn">Back</button>
+                    <button onClick={resetDialogue} className="navBtn">Cancel</button>
                     <h3>{(dialogue.purpose==="edit") ? ("Edit User") : ("Add User")}</h3>
                     {
                         (dialogue.purpose==="add") ? (
@@ -166,11 +243,11 @@ const DelUsers = (ind) => {
                         <form id="adduser" onSubmit={AddingUsers}>
                             <div>
                                 <label htmlFor="username">User Name</label>
-                                <input type="text" id="username" placeholder="type user name i.e jhon doe"/>
+                                <input type="text" id="username" placeholder="type user name i.e jhon doe" onChange={(e)=>DataInput(e, "add")} value={addUser.name} name="name"/>
                             </div>
                             <div>
                                 <label htmlFor="email">Email</label>
-                                <input type="email" id="email" placeholder="type user email i.e jhondoe1234@gmail.com"/>
+                                <input type="email" id="email" onChange={(e)=>DataInput(e, "add")} placeholder="type user email i.e jhondoe1234@gmail.com" value={addUser.email} name="email"/>
                             </div>
                         </form>
                         </div>
@@ -180,11 +257,11 @@ const DelUsers = (ind) => {
                         <form id="edituser" onSubmit={EditingUser}>
                             <div> 
                                 <label htmlFor="username">User Name</label>
-                                <input value={(dialogue.index!=="") ? users[dialogue.index].name : ""} type="text" id="username" placeholder="type user name i.e jhon doe"/>
+                                <input onChange={(e)=>DataInput(e, "edit")} value={editUser.name} type="text" name="name" id="username" placeholder="type user name i.e jhon doe"/>
                             </div>
                             <div>
                                 <label htmlFor="email">Email</label>
-                                <input value={(dialogue.index!=="") ? users[dialogue.index].email : ""} type="email" id="email" placeholder="type user email i.e jhondoe1234@gmail.com"/>
+                                <input onChange={(e)=>DataInput(e, "edit")} value={editUser.email} type="email" name="email" id="email" placeholder="type user email i.e jhondoe1234@gmail.com"/>
                             </div>
                         </form>
                         </div>

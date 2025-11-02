@@ -7,6 +7,7 @@ import Footer from "../Components/Footer";
 // pages
 import Dashboard from "./dashboard";
 import ViewUser from "./viewUser"
+import { SetUpOne } from "./setupRounds";
 import { ToastContainer } from "react-toastify";
 // import AddUsers from "./addUsers";
 
@@ -20,7 +21,7 @@ export default function AdminRouter(){
                 <Routes>
                     <Route path="/" element={<Dashboard />}/>
                     <Route path="/view-users" element={<ViewUser />}/>
-                    {/* <Route path="/add-users" element={<AddUsers />}/>                    */}
+                    <Route path="/add-rounds-one" element={<SetUpOne />}/>
                 </Routes>
                 </div>
                 <Footer />
