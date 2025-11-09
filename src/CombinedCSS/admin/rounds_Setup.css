@@ -1,0 +1,125 @@
+.rounds_way {
+    padding: 15px;
+    margin: 15px 7px;
+}
+.rounds_way h1 {
+    color: black;
+    text-align: center;
+}
+.rounds_way > .progress_bar {
+    position: relative;
+    background-color: var(--highlightColor);
+    width: 75vw;
+    height: 10px;
+    margin: 15px auto;
+    border-radius: 25px;
+}
+.rounds_way .bar {
+    background-color: var(--darkColor);
+    height: inherit;
+    border-radius: 50px;
+    transition: width 0.5s ease-in;
+}
+.form_rounds {
+    padding: 7px;
+    background-color: var(--highlightColor);
+    border-radius: 25px;
+}
+.form_rounds h3, .form_rounds p {
+    color: var(--primaryColor);
+    margin: 10px 15px;
+}
+.form_rounds form {margin: 15px auto; padding: 10px;}
+.form_rounds form fieldset {
+    margin: 25px 0px 50px;
+    padding: 15px;
+    border: 3px solid var(--primaryColor);
+    border-radius: 15px;
+}
+.form_rounds form legend {
+    color: var(--darkColor);
+    padding: 0px 7px;
+}
+.form_rounds form input {
+    text-align: center;
+    padding: 7px;
+    width: 300px;
+    border-radius: 15px;
+    border: none; outline: none;
+    cursor: pointer;
+}
+.User_Name, .Roles {position: relative; text-align: center;}
+.User_Name .list, .Roles .list {
+    position: absolute;
+    text-align: center;
+    width: 100%;
+    margin: 30px auto;
+    top: 0; left: 0;
+    height: fit-content;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+    z-index: 1000;
+}
+.list > div {
+    background-color: var(--lightColor);
+    border-radius: 15px;
+    max-width: 500px;
+    margin: auto;
+}
+.list ul{
+    list-style-type: none;
+    max-height: 150px;
+    overflow: auto;
+    scroll-behavior: smooth;
+    z-index: 10000;
+}
+.list ul li {padding: 3px; transition: background-color 0.3s ease; padding-bottom: 15px; cursor: pointer;}
+.list ul li:hover {background-color: var(--highlightColor); color: black}
+.list ul li p:nth-child(1) {color: black; letter-spacing: 1.2px; margin: 7px auto 0px;}
+.list ul li p:nth-child(2) {font-size: small; margin: 0;}
+.list > div > div {
+    display: grid;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 3px solid var(--highlightColor);
+    place-items: center;
+}
+.ordered {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 25px 10px;
+}
+.ordered >  {text-align: center;}
+.ordered label {text-align: left; font-weight: 600;}
+.add_btn_rev {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    width: 45px;
+    height: 45px;
+    font-weight: 700;
+    background-color: var(--darkColor);
+    color: var(--textColor);
+}
+.rev_list {
+    background-color: var(--textColor);
+    color: grey;
+    font-weight: 100;
+    margin: 25px 15px;
+    padding: 15px;
+    border-radius: 15px;
+    list-style-type: none;
+}
+.rev_list li {margin: 10px 0px;}
+.launchings {display: flex;    flex-direction: column;    padding: 7px 15px;}
+/* media queries */
+@media screen and (max-width:425px) {
+.form_rounds {padding: 3px; margin: 0px;}
+.form_rounds form fieldset {padding: 15px 5px;}
+.form_rounds form input {
+    padding: 7px;
+    margin: 7px;
+    width: 90%;
+}
+}

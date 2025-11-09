@@ -12,7 +12,7 @@ export default function MainRouter(){
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={ <App/> }/>
+                <Route index path="/" element={ <App/> }/>
                 <Route path="/support" element={<DevSupport /> }/>                
                 <Route path="/login" element={<Login setTargetEmail={"mhassaan786@gmail.com"}/>}/>
                 <Route path="/users/*" element={ <UserRouter /> }/>

@@ -1,6 +1,6 @@
 import "../CombinedCSS/admin/Admin.css"
-import { useEffect, useState } from "react";
-import { FaBuilding, FaPlaceOfWorship } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { FaBuilding } from "react-icons/fa";
 import { FaGear } from "react-icons/fa6";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
@@ -10,14 +10,28 @@ export default function Dashboard() {
 // for styling & convienent
     const [drop, setdrop] = useState(false);
     const [indexOpen, setOpenByIndex] = useState(-1);
+    const [isReqAdd, setAddR] = useState(-1);
+    const usersTable = useRef(null)
+    const rolesTable = useRef(null)
 
 // toggler for opening 
 const Caraoxel = (index) => {
     if(index === indexOpen) {setOpenByIndex(-1)}
     else {setOpenByIndex(index)}
 }
-
+const [isOpen, setOpen] = useState(false)
+const [isROpen, setROpen] = useState(false)
 // states for data
+    const [addP, setAP] = useState({
+        rev:{
+            name:"",
+            email:""
+        },
+        role:""
+    })
+    const [rolesDef, setRoles] = useState([]);
+    const [usersGotten, setUsersGot] = useState([]);
+    const uId = useRef(null);
     const [essentials, setEssentials] = useState({});
     const [feedbacks, setFeedbacks] = useState([]);
     const [fetchAdmin, setfetchAdmin] = useState([]);
@@ -27,6 +41,7 @@ const Caraoxel = (index) => {
         location: "",
         logo: ""
     });
+
 // data retrieve
 useEffect(()=>{
 
@@ -41,12 +56,12 @@ useEffect(()=>{
         {ReviewedName: "Zara Khan", ReviewerNames:[
             ["Maya Khan", "peer", 0],
             ["Ali Raza", "peer", 1],
-            ["Mubashir Ahmed", "Manager", 2],
+            ["Mubashir Ahmed", "Leader", 2],
         ]},
         {ReviewedName: "Maya Khan", ReviewerNames:[
             ["Zara Khan", "peer", 0],
             ["Ali Raza", "peer", 0],
-            ["Mubashir", "Manager", 1],
+            ["Mubashir", "Leader", 1],
         ]}
     ]
 setfetchAdmin(sampleData);
@@ -59,6 +74,18 @@ setIndustry([
 "Healthcare & Pharmaceuticals",
 "Marketing, Advertising & Consulting",
 ])
+
+// roles fetching
+let localRoles = ["leader", "peer", "sub Ordinate"]
+setRoles(localRoles);
+
+// users gotten
+let sampleUsersgotten = [
+    [33, "Muhammad Khan Ali", "mkhAli@gmail.com"],
+    [34, "Maham Khashaf", "mkhAli@gmail.com"],
+    [35, "Javeria Masoor", "mkhAli@gmail.com"],
+]
+setUsersGot(sampleUsersgotten);
 }, [])
 
 // fetching sample data
@@ -131,8 +158,101 @@ const handleChange = (e) => {
 // for redirection
 const Redirect = (val) => {
     if(val==="viewuser") {nav("./view-users")}
-    else if(val==="addnow") {nav("./add-feedbacks")}
-    else {alert("Please Don't override orders...")}
+    else if(val==="addnow") {nav("./add-rounds-one")}
+    else {alert("Please don't override orders...")}
+}
+
+const resetDialogue = () => {
+document.body.style.overflow = "auto";
+    setAddR(-1);
+}
+const CapturePart = (e) => {
+    e.preventDefault();
+    let ind = uId.current;
+  setFeedbacks(pre =>
+    pre.map((feedback, index) => {
+      if (index == ind) {
+        return {
+          ...feedback,
+          ReviewerNames: [
+            ...feedback.ReviewerNames,
+            { name: addP.rev.name, status: 0, role: addP.role }
+          ]
+        };
+      }
+      return feedback;
+    })
+  );
+
+setAP({
+    rev: {
+        name:"",
+        email:""
+    },
+    role:""
+})
+uId.current = null
+}
+
+const AddPar = () => {
+    if(addP.rev.name === "" || addP.role === "") {
+        toast.warn("Make sure to complete the fields...")
+        return;
+    }
+    document.querySelector("#addUser").requestSubmit();
+// resseting state
+document.body.style.overflow = "auto";
+setAddR(-1)
+}
+const EditParticipant = (index) => {
+document.body.style.overflow = "hidden";
+uId.current = index
+setAddR(index)
+console.log(uId.current)
+}
+
+const selectRev = (ind) => {
+    usersTable.current.style.visibility = "hidden"
+    // setUId(ind);
+    setAP(pre => ({
+        ...pre,
+        rev: {
+            name: usersGotten[ind][1] || "",
+            email: usersGotten[ind][2] || ""
+        }
+    }))
+}
+const selectRole = (ind) => {
+    rolesTable.current.style.visibility = "hidden"
+    setROpen(false)
+    // setUId(ind);
+    setAP(pre => ({
+        ...pre,
+        role: rolesDef[ind]
+    }))
+}
+
+const openUserTable = () => {
+    if(!isOpen){
+        usersTable.current.style.visibility = "visible";
+        rolesTable.current.style.visibility = "hidden";
+        setOpen(true)
+        setROpen(false)
+    }else {
+        usersTable.current.style.visibility = "hidden";
+        setOpen(false)
+    }
+}
+const openRoleTable = () => {
+    if(!isROpen){
+        rolesTable.current.style.visibility = "visible";
+        usersTable.current.style.visibility = "hidden";
+        setROpen(true)
+        setOpen(false)
+    }else {
+        rolesTable.current.style.visibility = "hidden";
+        setROpen(false)
+    }
 }
 
 // form Data
@@ -339,7 +459,7 @@ const handleForm = (e) => {
                                 </div>
 
                                 <div className="edit-participants">
-                                <button className="op-btn">Edit Participants</button>
+                                <button onClick={()=>EditParticipant(index)} className="op-btn">Add Participants</button>
                                 </div>
 
                                 </div>
@@ -362,6 +482,68 @@ const handleForm = (e) => {
                     }
                     <button onClick={()=>Redirect("addnow")} className="op-btn">Add now</button>
                     </>
+                )
+            }
+
+            {
+                (isReqAdd !== -1)  && (
+                    <div className="backdialogue">
+                        <div className="opendialogue">
+                            <button onClick={resetDialogue} className="navBtn">Cancel</button>
+                            <h2 style={{textAlign:"center", color:"var(--textColor)", margin:"15px 7px"}}>Add Participants</h2>
+                            <form id="addUser" onSubmit={CapturePart}>
+                                <div>
+                                    <label>Participant</label>
+                                    <input readOnly onClick={openUserTable} value={addP.rev.name} style={{cursor:"pointer"}} placeholder="select participant you want to add"/>
+                                    {/* participants */}
+                                    <div className="User_Name">
+                                        <div ref={usersTable} style={{marginTop:"0px"}} className="list">
+                                        <div>
+                                        <ul style={{maxHeight:"75px"}}>
+                                        {
+                                            usersGotten.map((item, ind)=>(
+                                                <li onClick={()=>selectRev(ind)} key={ind}>
+                                                    <p>{item[1]}</p>
+                                                    <p>{item[2]}</p>
+                                                </li>
+                                            ))
+                                        }
+                                        </ul>
+                                        <div>
+                                            Add users, if doesn't exist
+                                            <button onClick={(e)=>{ nav("/admin/view-users"); e.preventDefault();}} className="nav_btn">Add Users</button>
+                                        </div>
+                                        </div>
+
+                                </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label>Role</label>
+                                    <input readOnly value={addP.role} onClick={openRoleTable} style={{cursor:"pointer"}} placeholder="what's thier relation with target user"/>
+                                    {/* roles */}
+                                    <div className="User_Name">
+                                        <div ref={rolesTable} style={{marginTop:"0px"}} className="list">
+                                        <div>
+                                        <ul style={{maxHeight:"75px"}}>
+                                        {
+                                            rolesDef.map((item, ind)=>(
+                                                <li onClick={()=>selectRole(ind)} key={ind}>
+                                                    {item}
+                                                </li>
+                                            ))
+                                        }
+                                        </ul>
+                                        </div>
+
+                                </div>
+                                    </div>
+
+                                </div>
+                            </form>
+                            <button style={{marginLeft: "auto", width:"max-content"}} className="navBtn" onClick={AddPar} type="submit">Add Participant</button>
+                        </div>
+                    </div>
                 )
             }
         </div>

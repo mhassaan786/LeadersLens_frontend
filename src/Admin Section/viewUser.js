@@ -17,7 +17,7 @@ const [dialogue, setDialogue] = useState({
     index: "" /*for edit*/,
     isopen: false
 });
-
+const [ErrorNoise, setErrorN] = useState("");
 // for add user
 const [addUser, setAddition] = useState({name: "", email:""});
 // for edit user
@@ -105,6 +105,7 @@ const openDialog = (pur, ind) => {
         })
     }
 document.body.style.overflow = "hidden";
+setErrorN("");
 }
 
 
@@ -121,7 +122,13 @@ document.body.style.overflow = "auto";
 const AddingUsers = (e) => {
     e.preventDefault();
     // alert("Added");
-    // adding new user
+
+if ( (addUser.email.trim() === "") || (addUser.name.trim() === "") ) {
+    setErrorN("Kindly fill email and name fields!")
+    return;
+}
+setErrorN("");
+// adding new user
 const isExist = users.some(
   user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
 );
@@ -139,14 +146,31 @@ const EditingUser = (e) => {
     // alert("Edited");
     // editing user
 
+let isdiff = true;
+
+for (let i = 0; i < editUser.length; i++) {
+    for (let j = 0; j < users.length; j++) {
+        if( (editUser[i].email.trim() === users[i].email.trim()) || (editUser[i].name.trim() === users[i].name.trim()) ){
+            setErrorN("You have not edit properly...")
+            return;
+        }        
+    }
+    
+}
+
+if ((editUser.email.trim() === "") || (editUser.name.trim() === "") && isdiff) {
+    setErrorN("Kindly fill email and name fields!")
+    return ;
+}
+setErrorN("");
 const isExist = users.some(
   user => user.email.trim().toLowerCase() === editUser.email.trim().toLowerCase()
 );
 
     if(isExist) {
-        toast.error("Failed to edit!")
+        toast.info("No Edition happens!")
     }else if(!isExist) {
-         let Users_Array = [...users];
+        let Users_Array = [...users];
         Users_Array[editUser.id] = {id: editUser.id, name: editUser.name, email: editUser.email}
         setusers(Users_Array);   
     }    
@@ -185,7 +209,7 @@ const DelUsers = (ind) => {
                                 {
                                 (users.length > 0) && users.map((item, index)=>(
                                 <li>
-                                    <div>
+                                    <div key={index}>
                                         <p>{item.name}</p>
                                         <p>{item.email}</p>
                                     </div>
@@ -241,6 +265,7 @@ const DelUsers = (ind) => {
                         <div>
                         {/* if add case then */}
                         <form id="adduser" onSubmit={AddingUsers}>
+                            <p style={{color: "#00AFB9"}}>{ErrorNoise}</p>
                             <div>
                                 <label htmlFor="username">User Name</label>
                                 <input type="text" id="username" placeholder="type user name i.e jhon doe" onChange={(e)=>DataInput(e, "add")} value={addUser.name} name="name"/>
@@ -255,6 +280,7 @@ const DelUsers = (ind) => {
                         <div>
                         {/* if edit case then */}
                         <form id="edituser" onSubmit={EditingUser}>
+                            <p style={{color: "#00AFB9"}}>{ErrorNoise}</p>                            
                             <div> 
                                 <label htmlFor="username">User Name</label>
                                 <input onChange={(e)=>DataInput(e, "edit")} value={editUser.name} type="text" name="name" id="username" placeholder="type user name i.e jhon doe"/>
@@ -278,4 +304,4 @@ const DelUsers = (ind) => {
         
         </div>
     )
-} 
+}

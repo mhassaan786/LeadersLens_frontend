@@ -4,6 +4,7 @@
     place-items: center;
     position: fixed;
     top: 0;
+    left: 0;
     height: 100vh;
     width: 100vw;
     background-color: rgba(0, 0, 0, 0.5);
@@ -57,7 +58,20 @@
     border: none;
     outline: none;
 }
-
+@keyframes spinner {
+   from {background-color: var(--textColor); }
+   to {background-color: var(--secondaryColor);}
+}
+.spinner {
+    background-color: transparent;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid var(--darkColor);
+    animation: spinner 0.3s infinite ease-in;
+    margin: auto;
+    transition: animation 1s ease;
+}
 @media screen and (max-width: 474px) {
     .opendialogue form > div > input {width: 80vw;}
 }
