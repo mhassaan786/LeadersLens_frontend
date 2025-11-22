@@ -1,0 +1,163 @@
+
+.nav_info {
+    margin: 7px auto;
+    padding: 7px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+.nav_box {
+    background-color: var(--highlightColor);
+    color: var(--primaryColor);
+    padding: 15px;
+    border-radius: 25px;
+    text-align: center;
+    min-width: 250px;
+}
+.nav_box h2 {margin-top: 25px;}
+.opera_btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-evenly; 
+    margin: 15px auto;
+    padding: 7px 15px;
+}
+.opera_btns button {
+    display: flex;
+    justify-content: space-evenly;
+    gap: 7px;
+    background-color: var(--primaryColor);
+    color: var(--textColor);
+    border: none;
+    padding: 7px 15px;
+    border-radius: 15px;
+    cursor: pointer;    
+}
+.table_comp {
+    position: relative;
+    color: var(--primaryColor);
+    background-color: var(--highlightColor);
+    text-align: center;
+    padding: 15px 7px;
+    margin: 50px 0px;
+    border-spacing: 10px;
+    width: 100;
+}
+.tb_info {
+    max-width: 100;
+    overflow: auto;
+}
+.table_comp table {
+    width: 100%;
+    border-top: 3px solid var(--primaryColor);
+    border-collapse: separate;
+    border-spacing: 15px 0px;
+    margin: 25px auto 7px;
+    padding: 15px 0px;
+    overflow-x: auto;    
+}
+.table_comp table thead th{
+    padding: 7px;
+    text-wrap: nowrap;
+    border-spacing: 10px;
+    margin: 15px 5px;
+    background-color: var(--lightColor);
+    color: var(--darkColor);
+}
+.table_comp tbody td {
+    padding: 7px;
+    max-width: 200px;
+    text-overflow: ellipsis;
+    text-wrap: wrap;
+}
+.btns_info {
+    padding: 7px;
+    margin: 0 auto 15px;
+}
+.btns_info button {
+    border: none;
+    border-radius: 15px;
+    display: block;
+    margin: 15px auto;
+    width: 275px;
+    cursor: pointer;
+    background-color: var(--primaryColor);
+    color: var(--lightColor);
+    padding: 7px 15px;
+}
+
+/* view reports */
+.reports_build {
+    padding: 7px;
+    margin: 7px auto;
+}
+.reports_build h2, .reports_build > p {
+    text-align: center;
+    color: var(--primaryColor);
+    padding: 7px 15px;
+}
+.back-dash {
+    text-align: center;
+    margin: 15px auto;
+    padding: 0px 15px;
+    background-color: var(--primaryColor);
+    color: var(--lightColor);
+    border: none;
+    border-radius: 15px;
+    display: flex;
+    gap: 7px;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+.panels {
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: var(--highlightColor);
+    padding: 15px;
+    margin: 25px auto;
+    border-radius: 15px;
+    box-shadow: 3px 3px 5px var(--darkColor);
+}
+.main-handler{
+    display: flex;
+    gap: 15px;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    align-items: center;
+    text-align: center;
+    color: var(--darkColor);
+    padding-bottom: 15px;
+    border-bottom: 3px solid var(--primaryColor);
+}
+.main-handler h4 {
+    position: relative;
+    cursor: pointer;
+    padding-bottom: 5px;
+}
+.slider{
+    transition: all 0.3s ease-in-out;    
+    border-bottom: 3px solid var(--darkColor);
+}
+.rep-calc > div, .guide-rep > div, .mdata > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 7px;
+}
+.rend-handler  div > p {width: 450px;}
+.rend-handler button{
+    padding: 7px 15px;
+    margin: 0 0 0 auto;
+}
+
+/* company management */
+.comp_plateform {
+
+}

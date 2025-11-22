@@ -6,6 +6,7 @@ import Login from "./Pages/login";
 import UserRouter from "./Users Section/userRouter";
 import AdminRouter from "./Admin Section/adminRouter";
 import DevSupport from "./Pages/devSupport";
+import FounderRouter from "./Founder Section/founderRouter";
 
 export default function MainRouter(){
 
@@ -17,6 +18,7 @@ export default function MainRouter(){
                 <Route path="/login" element={<Login setTargetEmail={"mhassaan786@gmail.com"}/>}/>
                 <Route path="/users/*" element={ <UserRouter /> }/>
                 <Route path="/admin/*" element={ <AdminRouter /> }/>
+                <Route path="/founder/*" element={<FounderRouter />}/>
             </Routes>
         </BrowserRouter>
     )

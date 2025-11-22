@@ -39,10 +39,10 @@ const redirectOverview = () => {
    
 }
 // support
-const Support = (pos="admin") => {
+const Support = (pos) => {
     if(!(Locs.pathname==="/users/support"))
     {
-        Navigate("/support", {state: {position: pos}})
+        Navigate("/support", {state: {position: pos}})  //make info then enable it
         toggleOptions();
     }
 }
@@ -74,10 +74,10 @@ const Support = (pos="admin") => {
             }
             {
                 (role==="founder") && (
-                <li><button onClick={Support} to="./devSupport" style={{textDecoration:"none", color:"var(--primaryColor)"}}>Devs Support</button></li>
+                <li><button onClick={()=>Support("founder")} to="./devSupport" style={{textDecoration:"none", color:"var(--primaryColor)"}}>Devs Support</button></li>
                 )
             }
-               
+            
             <li><button>Logout</button></li>
             <li><button>Logout from all devices</button></li>
             </>
@@ -86,7 +86,6 @@ const Support = (pos="admin") => {
             </nav>
 
             </div>
-
         </header>
     )
     
