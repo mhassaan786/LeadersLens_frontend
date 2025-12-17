@@ -1,7 +1,7 @@
 
 import "../CombinedCSS/founder/questions_room.css"
 import "../CombinedCSS/founder/dialog.css"
-
+import { BiArrowBack } from "react-icons/bi";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom"
 
@@ -13,7 +13,7 @@ const [opendialog, setdialog] = useState(false);
 const [modeOfDia, setDiaMode] = useState('');
 const [GottenIndex, setGottenIndex] = useState()
 const [errorExist, setErrorExist] = useState('')
-const [modeofOper, setOpMode] = useState('');
+const [modeofOper, setOpMode] = useState('');   //Q - Question, O - Openended
 const [inputquestion, setInputquestion] = useState('')
 const [comp_name, setComp_name] = useState('')
 const [questions, setQuestions] = useState([])
@@ -247,7 +247,10 @@ const Addquestions = (op) => {
             </div>
         </div>
         )   }
-
+            <button className="back-dash" style={{marginLeft:"0px"}} onClick={()=>navs(-1, {replace: true})}>
+                <BiArrowBack style={{margin:"15px 7px"}}/>
+                <p style={{marginRight:"7px"}}>Back</p>
+            </button>
         </section>
     )
 }

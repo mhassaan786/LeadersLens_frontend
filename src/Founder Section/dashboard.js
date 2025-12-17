@@ -10,7 +10,10 @@ export default function Dashboard() {
         navigate("./viewreports")
     }
     const addnewcomp = () => {
-        navigate("./companysetup")
+        navigate("./companysetup", {state: {tab: "add"}})
+    }
+    const managecomp = () => {
+        navigate("./companysetup", {state: {tab: "manage"}})
     }
 
     return(
@@ -41,7 +44,7 @@ export default function Dashboard() {
                 <BiPlus />
                 <b>Add new company</b>
             </button>
-            <button>
+            <button onClick={managecomp}>
                 <BiUser />
                 <b> Assign Company Admin </b>
             </button>
