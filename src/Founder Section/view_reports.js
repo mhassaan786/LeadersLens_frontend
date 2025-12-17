@@ -99,7 +99,6 @@ const panelLike = (category) => {
                     </div>
                 }
 
-
                 {/* Master's Data */}
                 {
                     (activeNav === "mdata") && 

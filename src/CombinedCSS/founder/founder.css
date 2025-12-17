@@ -155,9 +155,9 @@
 .rend-handler button{
     padding: 7px 15px;
     margin: 0 0 0 auto;
-}
-
-/* company management */
-.comp_plateform {
-
+    font-weight: 600;
+    color: var(--darkColor);
+    background-color: var(--lightColor);
+    border: none;
+    border-radius: 7px;
 }

@@ -9,6 +9,7 @@
 .panel-for-question {
     list-style-type: none;
     padding: 15px 7px;
+    margin: 50px 0px;
     background-color: var(--highlightColor);
     border-radius: 15px;
     box-shadow: 3px 3px 5px var(--darkColor);
@@ -24,11 +25,14 @@
 .panel-for-question li > p {width: 300px; text-wrap: wrap;}
 .panel-for-question li > button {
     background-color: var(--secondaryColor);
-    color: var(--darkColor);
+    color: var(--lightColor);
     text-align: center;
     font-weight: 800;
     cursor: pointer;
     border: none;
-    border-radius: 15px;
-    padding: 7px 15px;
+    border-radius: 7px;
+    padding: 7px 20px;
+}
+@media screen and (max-width: 495px) {
+    .panel-for-question li button {margin: 3px auto;}
 }

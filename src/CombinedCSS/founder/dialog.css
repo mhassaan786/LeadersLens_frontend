@@ -1,0 +1,45 @@
+
+.dialogue_box {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    padding: 15px;    
+    height: 100vh;
+    width: 100%;
+    background-color: #20222250;
+}
+.dialogue_box .container {
+    background-color: var(--darkColor);
+    padding: 7px 15px;
+    border-radius: 15px;
+    max-width: 500px;
+    width: 100%;
+}
+.dialogue_box .container .content{padding: 15px 3px;}
+.dialogue_box .container .content h2{color: var(--lightColor); padding: 15px 3px;}
+.dialogue_box form {display: grid; place-items: center;}
+.dialogue_box .container .content form textarea{
+    resize: none;
+    width: 250px;
+    height: 125px;
+    padding: 7px;
+    border: none;
+    outline: none;
+    border-radius: 7px;
+    margin: 15px auto;
+}
+.dialogue_box form label {color: var(--lightColor);}
+.dialogue_box form > div {margin: 7px auto; padding: 3px; width: fit-content;}
+.dialogue_box form > div > button {
+    width: 100px;
+    padding: 7px 15px;
+    margin: 0px 7px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    color: var(--darkColor);
+    background-color: var(--lightColor);
+    cursor: pointer;
+}

@@ -143,8 +143,6 @@ const isExist = users.some(
 }
 const EditingUser = (e) => {
     e.preventDefault();
-    // alert("Edited");
-    // editing user
 
 let isdiff = true;
 

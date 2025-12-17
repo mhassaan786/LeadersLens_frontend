@@ -8,6 +8,7 @@ import Dashboard from "./dashboard";
 import CompanySetup from "./company_adminSetup";
 import ViewReports from "./view_reports";
 import SelectionCompany from "./selectComp";
+import QuestionsRoom from "./questions_room";
 
 
 export default function FounderRouter(){
@@ -22,6 +23,7 @@ export default function FounderRouter(){
                 <Route path="/companysetup" element={<CompanySetup />}/>
                 <Route path="/viewreports" element={<ViewReports />}/>
                 <Route path="/choosecompany" element={<SelectionCompany /> }/>
+                <Route path="/questionsroom" element={<QuestionsRoom />}/>
             </Routes>
             </div>
             <Footer />
