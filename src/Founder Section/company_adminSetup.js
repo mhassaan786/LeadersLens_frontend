@@ -1,22 +1,63 @@
 import { useNavigate, useLocation } from "react-router-dom"
 import { useState, useRef, useEffect } from "react";
-import { BiArrowBack } from "react-icons/bi";
+import { BiArrowBack, BiCaretDownCircle } from "react-icons/bi";
+import { toast } from "react-toastify";
 
 export default function CompanySetup() {
 
     const navs = useNavigate()
     const loc = useLocation()
 
-    const [companyData, setCompData] = useState([])
-    const [mode, setMode] = useState(loc.state?.tab || "add")    //add - New Company, manage - Manage Company
+// styling and other
+const [OpenBox, setBox] = useState(-1)
+const [opendialog, setdialog] = useState(false)
 
+// datae
+const [companyData, setCompData] = useState([])         //companies data from backend
+const [mode, setMode] = useState(loc.state?.tab || "add")    //add - New Company, manage - Manage Company
+const [adminData, setAdminData] = useState({
+        org_name: '', org_loc: '', admin_name: '', admin_email: ''
+    });
+const [dataRec, setRec] = useState({
+        admin_name: '', admin_email: ''
+    })
+
+// validations
+const [error, setError] = useState('')
+const [manage_error, setmer] = useState('')
+const [fetchingInd, setFInd] = useState(-1)   
 
 const ref1 = useRef(null)
 const ref2 = useRef(null)
 
-// making page awesome
 useEffect(()=>{
-
+// data model for comp data
+/* [
+        {org_name: '', 
+        admins: [
+            [id, name, email]
+        ],
+        }
+    ]
+    */
+   const data_comp = [
+    {org_name: "Samsung ORG",
+     admins: [
+            ["0X1ff", "Ali Zubair Khan", "alizubairkhan1234@gmail.com"]
+        ]
+    },
+    {org_name: "XYZ Global",
+     admins: [
+            ["0X1dd", "Ali Muhammad Umer", "umerali333@yahoo.com"]
+        ]
+    },
+    {org_name: "ABC Head office",
+     admins: [
+            ["0X3cd", "Faisal Rasheed", "frasheed9@hotmail.com"]
+        ]
+    },
+]
+setCompData(data_comp)
 }, [])
 
 // making panels
@@ -42,42 +83,173 @@ const panelLike = (category) => {
     }
 }
 
+// function for add admin data
+const handlingAdminData = (e) => {
+    let {name, value} = e.target
+    setAdminData(pre => ({
+        ...pre,
+        [name]: value.trim()
+    }))
+}
+
+// fields reset
+const Resetfield = () => {
+    setAdminData({org_name: '', org_loc: '', admin_name: '', admin_email: ''})
+    setError('')
+}
+const SetupNewComp = (e) => {
+    e.preventDefault();
+    let vch = false;
+
+const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
+let emailExist = false;
+    
+    companyData.forEach(element => {    
+    let el = element['admins'][0];
+    let e = el[2]
+        if(e === adminData.admin_email) {emailExist = true;}
+    });
+
+    // validation checks
+    if(adminData.org_name.trim().split('').length < 3) {
+        setError('Organization name length must be greater than 3 words')
+        vch = true;
+    }else if(adminData.org_loc.trim().split('').length < 9){
+        setError('Please specify organization location in detail')
+        vch = true;
+    }else if(emailExist){
+        setError('This email already exists')
+        vch = true;
+    }else if( !nameRegex.test(adminData.admin_name.trim()) ){
+        setError('Please enter appropriate admin name')
+        vch = true;
+    }
+
+    if(!vch) {
+        Resetfield();
+        toast.success("Company Setup Successfully!")
+        // call function here to connect with database
+    }else {
+        return;
+    }
+
+}
+
+// manage comp
+const AdminBox = (index) => {
+    if(index !== OpenBox) {
+        setBox(index)
+    }else {
+        setBox(-1)
+    }
+}
+const reset = () => {
+    setmer('')
+    setdialog('')
+    setRec({
+        admin_name: '', admin_email: ''
+    })
+    document.body.style.overflow = "auto"
+}
+const handleInp = (e) => {
+    let {name, value} = e.target
+    setRec(pre => ({
+        ...pre,
+        [name]: value
+    }))
+}
+const FormSubmit = () => {
+    document.querySelector("#manage-admin").requestSubmit()
+}
+const CustomizeAdmin = (e) => {
+    e.preventDefault()
+const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
+let emailExist = false;
+let vch = false;
+
+    companyData.forEach(element => {            
+        let el = element['admins'][0];
+        let e = el[2]
+
+        if(e === dataRec.admin_email) {
+            emailExist = true;            
+        }
+    });
+
+    // validation checks
+    if(!nameRegex.test(dataRec.admin_name)) {
+        setmer("Admin name must be appropriate")
+        vch = true;
+    }else if(dataRec.admin_name.trim().length < 4){
+        setmer("Admin name must contain at least 5 words")
+        vch = true;
+    }else if(emailExist){
+        setmer('This email already exists')
+        vch = true;
+    }
+
+    if(!vch) {
+        toast.success("Admin Added Succesfully!")
+
+        // adding to list
+        setCompData(pre => 
+            pre.map((com, ind) => 
+                fetchingInd === ind ?
+                {
+                    ...com,
+                    admins: [...com.admins, ["", dataRec.admin_name, dataRec.admin_email]]
+                } : com
+            )
+        )
+        reset();
+        // call function here to connect with database
+    }else {
+        return;
+    }
+}
+const addingAdmin = (id) => {
+    setdialog(true)
+    setFInd(id)
+    document.body.style.overflow = "hidden"
+}
+
     return(
         <section className="comp_setup">
             {/* panels */}
             <div className="panels" style={{marginBottom:"75px"}}>
                 <div className="main-handler">
-                    <h4 ref={ref1} onClick={()=>panelLike(1)} className={(mode==="add" && "slider")}>New Company Setup</h4>
-                    <h4 ref={ref2} onClick={()=>panelLike(2)} className={(mode==="manage" && "slider")}>Company Management</h4>
+                    <h4 ref={ref1} onClick={()=>panelLike(1)} className={(mode==="add" ? "slider" : "")}>New Company Setup</h4>
+                    <h4 ref={ref2} onClick={()=>panelLike(2)} className={(mode==="manage" ? "slider" : "")}>Company Management</h4>
                 </div>
                 <div className="rend-handler">
                 {/* add company */}
                 {
                     (mode === "add") &&
                     <div className="add-comp">
+                        <p style={{margin:"15px 7px", color:"var(--danger)", width:"100%"}}>{error}</p>
                         {/* form */}
-                        <form>
+                        <form id="admindata" onSubmit={SetupNewComp}>
                             <div>
                                 <label htmlFor="org-name">Organization Name</label>
-                                <input id="org-name" type="text" placeholder="Enter Organization's name"/>
+                                <input required id="org-name" name="org_name" type="text" value={adminData.org_name} onChange={handlingAdminData} placeholder="Enter Organization's name"/>
                             </div>
                             <div>
                                 <label htmlFor="location">Location</label>
-                                <input id="location" type="text" placeholder="Enter Country / City / Sector..."/>
+                                <input required id="location" name="org_loc" value={adminData.org_loc} onChange={handlingAdminData} type="text" placeholder="Enter Country / City / Branch..."/>
                             </div>
                             <div>
                                 <label htmlFor="admin-name">Admin Name</label>
-                                <input id="admin-name" type="text" placeholder="Enter Admin's name"/>
+                                <input required id="admin-name" name="admin_name" value={adminData.admin_name} onChange={handlingAdminData} type="text" placeholder="Enter Admin's name"/>
                             </div>
                             <div>
-                                <label htmlFor="admin-email">Organization Name</label>
-                                <input id="admin-email" type="email" placeholder="Enter Admin's email"/>
+                                <label htmlFor="admin-email">Admin Email</label>
+                                <input required id="admin-email" name="admin_email" value={adminData.admin_email} onChange={handlingAdminData} type="email" placeholder="Enter Admin's email"/>
                             </div>
                         </form>
                         {/* btn for ok, reset */}
                         <div>
-                            <button>Ok</button>
-                            <button>Reset</button>
+                            <button onClick={()=>document.querySelector("#admindata").requestSubmit()}>Ok</button>
+                            <button onClick={Resetfield}>Reset</button>
                         </div>
                     </div>
                 }
@@ -86,10 +258,73 @@ const panelLike = (category) => {
                 {
                     (mode === "manage") &&
                     <div className="manage-comp">
+
+                    <ul>
+                    {
+                        (companyData.length === 0) ? (
+                            <p style={{textAlign:"center"}}>There is no company data to display!</p>
+                        ) : (
+                            companyData.map((item, index)=>(
+                                <li key={index}>
+                                    {/* content */}
+                                    <div className="manage-cont">
+                                        <p>{index + 1}. {item.org_name}</p>
+                                        <button onClick={()=>AdminBox(index)}> <BiCaretDownCircle /> </button>
+                                    </div>
+                                    {/* box for admins */}
+                                    {
+                                        (OpenBox === index) && (
+                                        <div className="admin-displayer">
+                                        <ul>
+                                            {
+                                                (item.admins.length > 0) && (
+                                                    item.admins.map((subitem, subindex)=> (
+                                                        <li key={subindex}>
+                                                            <p> {subitem[1]} </p> <p>{subitem[2]}</p>
+                                                        </li>
+                                            ))
+                                                )
+                                            }
+                                        </ul>
+                                        <button onClick={()=>addingAdmin(index)}>Add Another Admin</button>
+                                    </div>
+                                    )
+                            }
+                                </li>
+                            ))
+                        )
+                    }
+                    </ul>
+
                     </div>
                 }
                 </div>
             </div>
+
+        {/* dialogue box */}
+                {
+            (opendialog) && (
+                <div className="dialogue_box">
+                    <div className="container">
+                        <div className="content">
+                            <h2>Add Another Admin</h2>
+                            {
+                                (manage_error) && <p style={{textAlign:"center", margin:"7px auto", color:"var(--danger)"}}>{manage_error}</p>
+                            }
+                            <form id="manage-admin" onSubmit={CustomizeAdmin}>
+                                <label htmlFor="name">Admin Name</label>
+                                <input id="name" name="admin_name" type="text" onChange={handleInp} value={dataRec.admin_name} placeholder="Enter Admin Name"/>
+                                <label htmlFor="email">Admin Name</label>
+                                <input id="email" required name="admin_email" type="email" onChange={handleInp} value={dataRec.admin_email} placeholder="Enter Admin Email"/>
+                                <div className="cus-btn">
+                                    <button onClick={FormSubmit}>Add Admin</button>                                    
+                                    <button onClick={reset}>Cancel</button>
+                                </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        )   }
 
         {/* back btn */}
         <div className="makeBtn">

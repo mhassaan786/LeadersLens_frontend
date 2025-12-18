@@ -1,5 +1,9 @@
-
-.choose-comp {padding: 7px 15px;}
+.choose-comp {
+    position: relative;
+    padding: 7px;
+    margin: 7px;
+    min-height: calc(100vh - 50px);
+}
 .choose-comp > h2, .choose-comp > p{
     margin: 15px auto;
     text-align: center;

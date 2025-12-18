@@ -32,7 +32,6 @@ useEffect(()=>{
 
 // fetching fake qna & open ended
 useEffect (()=>{
-
 // bilal must use comp_id only to fetch questions and other open ended questions
 const qinBack = [
     ["1Xfhayur", "This is first question about how you are going?"],

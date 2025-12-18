@@ -1,9 +1,14 @@
 
 import { useNavigate } from "react-router-dom"
 import { BiArrowBack} from "react-icons/bi";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function ViewReports() {
+
+// data for view
+const [repcalc, setrepcalc] = useState([])
+const [guide, setguide] = useState([])
+const [master, setmaster] = useState([])
 
 const [activeNav, setNav] = useState("repCalc")
 
@@ -45,6 +50,42 @@ const panelLike = (category) => {
     }
 }
 
+useEffect(()=>{
+
+    // data for report / calc
+    /* [ report_id, calc_id, User_name, company_name ] */ 
+    const report_calc = [
+        ["0Xfacac", "1Xfacac", "Danish khan", "X-Company"],
+        ["0Xadfgp", "1Xadfgp", "Asim bazar", "Y-Company"],
+        ["0Xpalod", "1Xpalod", "Usman ali", "Z-Company"],
+    ]
+    setrepcalc(report_calc)
+
+    // data for guide
+    /* [ guide_id, User_name, company_name ] */ 
+    const ai_guide = [
+        ["0Yfacac", "Danish khan", "X-Company"],
+        ["0Yadfgp", "Asim bazar", "Y-Company"],
+        ["0Ypalod", "Usman ali", "Z-Company"],
+    ]
+    setguide(ai_guide)
+
+        // data for guide
+    /* [ report_id, calc_id, User_name, company_name ] */ 
+    const masterData = [
+        ["0Zfacac", "Danish khan", "X-Company"],
+        ["0Zadfgp", "Asim bazar", "Y-Company"],
+        ["0Zpalod", "Usman ali", "Z-Company"],
+    ]
+    setmaster(masterData)
+
+}, [])
+
+const Download = (index) => {
+    // handled by backend
+    alert(index)
+}
+
     return(
         <div className="reports_build">
             <h2>View Reports</h2>
@@ -65,37 +106,48 @@ const panelLike = (category) => {
                 {
                     (activeNav === "repCalc") &&
                     <div className="rep-calc">
-                    <div>
-                        <p>1. Survey Report for Mr.Danish from X-Company</p>
-                        <button>Download</button>
-                    </div>
-                    <div>
-                        <p>2. Survey Calculation for Mr.Danish from X-Company</p>
-                        <button>Download</button>
-                    </div>
-                    <div>
-                        <p>3. Survey Report for Mr.Danish from X-Company</p>
-                        <button>Download</button>
-                    </div>
-                    <div>
-                        <p>4. Survey Calculation for Mr.Danish from X-Company</p>
-                        <button>Download</button>
-                    </div>
-                    </div>
+                    {
+                        (repcalc.length > 0) ? (
+                            repcalc.map((item, index)=>(
+                                <>
+                                <div>
+                                    <p>{(2 * index) + 1}. Survey Report for {item[2]} from {item[3]}</p>
+                                    <button onClick={()=>Download(item[0])}>Download</button>
+                                </div>
+                                <div>
+                                    <p>{(2 * index) + 2}. Survey Calculation for {item[2]} from {item[3]}</p>
+                                    <button onClick={()=>Download(item[1])}>Download</button>
+                                </div>
+                                </>
+                            ))
+                        ) : (
+                            <div className="docs-status">
+                                Data will appear here once it becomes available
+                            </div>
+                        )
+                    }
+                </div>
                 }
                 
                 {/* Guide */}
                 {
                     (activeNav === "guide") &&
                     <div className="guide-rep">
-                    <div>
-                        <p>1. AI Guide for Mr.Danish from X-Company</p>
-                        <button>Download</button>
-                    </div>
-                    <div>
-                        <p>2. AI Guide for Miss.Maria from X-Company</p>
-                        <button>Download</button>
-                    </div>
+
+                    {
+                        (guide.length > 0) ? (
+                            guide.map((item, index)=> (
+                                <div>
+                                    <p>{index + 1}. AI Guide for {item[1]} from {item[2]}.</p>
+                                    <button onClick={()=>Download(item[0])}>Download</button>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="docs-status">
+                                Guides will appear here once it becomes available
+                            </div>
+                        )                        
+                    }
                     </div>
                 }
 
@@ -103,23 +155,32 @@ const panelLike = (category) => {
                 {
                     (activeNav === "mdata") && 
                     <div className="mdata">
-                    <div>
-                        <p>1. Master's Data for Mr.Danish from X-Company</p>
-                        <button>Download</button>
-                    </div>
-                    <div>
-                        <p>2. Master's Data for Mr.Maria from X-Company</p>
-                        <button>Download</button>
-                    </div>
+
+                        {
+                            (master.length > 0) ? (
+                                master.map((item, index)=> (
+                                    <div>
+                                        <p>{index + 1}. Master's Data for {item[1]} from {item[2]}.</p>
+                                        <button onClick={()=>Download(item[0])}>Download</button>
+                                    </div>
+                                ))
+                            ) : (
+                            <div className="docs-status">
+                                Master's data will appear here once it becomes available
+                            </div>
+                            )
+                        }
                     </div>
                 }
                 </div>
             </div>
 
+            <div className="makeBtn">
             <button className="back-dash" onClick={()=>navs("/founder", {replace: true})}>
                 <BiArrowBack style={{margin:"15px"}}/>
                 <p>Back to Dashboard</p>                
             </button>
+            </div>
         </div>
     )
 }

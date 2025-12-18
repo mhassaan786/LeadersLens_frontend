@@ -27,6 +27,7 @@
     opacity: 0;
     right: 0;
     margin: 7px 15px;
+    z-index: 100000;
     background-color: var(--textColor);
     color: var(--primaryColor);
     padding: 7px 15px;

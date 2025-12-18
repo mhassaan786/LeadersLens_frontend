@@ -3,6 +3,7 @@
     position: fixed;
     top: 0;
     left: 0;
+    z-index: 100000;
     display: grid;
     place-items: center;
     padding: 15px;    
@@ -30,6 +31,14 @@
     border-radius: 7px;
     margin: 15px auto;
 }
+.dialogue_box .container .content form input{
+    width: 250px;
+    padding: 7px;
+    border: none;
+    outline: none;
+    border-radius: 7px;
+    margin: 15px auto;
+}
 .dialogue_box form label {color: var(--lightColor);}
 .dialogue_box form > div {margin: 7px auto; padding: 3px; width: fit-content;}
 .dialogue_box form > div > button {
@@ -43,3 +52,5 @@
     background-color: var(--lightColor);
     cursor: pointer;
 }
+.dialogue_box .cus-btn {padding: auto; text-align: center;}
+.dialogue_box .cus-btn button{width: 125px; margin: 3px;}

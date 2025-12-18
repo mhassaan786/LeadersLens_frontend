@@ -47,7 +47,7 @@ let comp_get, gotten_index;
             }
             {
              (regComp.length > 0) && (
-                <ul className="panel-for-question">
+                <ul className="panel-for-question" style={{marginBottom:"75px"}}>
                 {
                         regComp?.map((item, i)=>(
                         <li>
@@ -58,11 +58,13 @@ let comp_get, gotten_index;
                 }
                 </ul>)
             }
-
+            
+            <div className="makeBtn">
             <button className="back-dash" onClick={()=>navs("/founder", {replace: true})}>
-                <BiArrowBack style={{margin:"15px"}}/>
-                <p>Back to Dashboard</p>                
+                    <BiArrowBack style={{margin:"15px"}}/>
+                    <p>Back to Dashboard</p>                
             </button>
+            </div>
         </div>
     )
 }

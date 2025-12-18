@@ -92,8 +92,10 @@
 
 /* view reports */
 .reports_build {
-    padding: 7px;
-    margin: 7px auto;
+    position: relative;
+    margin: 7px 15px;
+    padding-bottom: 50px;
+    min-height: calc(100vh - 50px);
 }
 .reports_build h2, .reports_build > p {
     text-align: center;
@@ -121,7 +123,7 @@
     padding: 15px;
     margin: 25px auto;
     border-radius: 15px;
-    box-shadow: 3px 3px 5px var(--darkColor);
+    box-shadow: 3px 3px 5px var(--darkColor);    
 }
 .main-handler{
     display: flex;
@@ -143,6 +145,11 @@
     transition: all 0.3s ease-in-out;    
     border-bottom: 3px solid var(--darkColor);
 }
+.docs-status {
+    margin: 7px auto;
+    padding: 3px;
+    text-align: center;
+}
 .rep-calc > div, .guide-rep > div, .mdata > div {
     display: flex;
     justify-content: space-between;
@@ -160,6 +167,7 @@
     background-color: var(--lightColor);
     border: none;
     border-radius: 7px;
+    cursor: pointer;
 }
 .comp_setup {
     position: relative;
@@ -207,10 +215,63 @@
     margin: 0px 7px;
 }
 
+/* manage admin */
+.manage-comp > ul {list-style-type: none; padding: 7px 0px; width: 100%;}
+.manage-comp > ul > li > div {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--lightColor);
+    color: var(--darkColor);
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 7px auto;
+    padding: 7px;
+    border-radius: 7px;
+    width: 100%;
+}
+.manage-cont button {
+    font-size: larger;
+    cursor: pointer;
+}
+.admin-displayer {    
+    position: absolute;
+    z-index: 100;
+    bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--lightColor);
+    padding: 7px 3px;
+    border: 3px solid var(--darkColor);
+    border-radius: 7px;
+    box-shadow: 3px 3px 3px var(--darkColor);
+    max-width: 795px;
+}
+.admin-displayer ul {list-style-type: none; width: 100%;}
+.admin-displayer ul li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+}
+.admin-displayer ul li > p {padding: 3px; word-wrap: break-word; max-width: calc(100vw - 85px);}
+.admin-displayer ul li > p:nth-child(2) {background-color: var(--highlightColor); font-size: 14px;}
+.admin-displayer button {
+    font-weight: 100;
+    background-color: var(--darkColor);
+    color: var(--lightColor);
+    margin: 10px auto 3px;
+    cursor: pointer;
+}
 @media screen and (max-width: 775px) {
     .add-comp form {margin: auto;}
     .add-comp > div {
         display: block;
         margin: 25px auto;
+    }
+}
+@media screen and (max-width: 495px) {
+    .manage-comp {
+        padding: 3px;
     }
 }
