@@ -37,6 +37,7 @@ useEffect(()=>{
         admins: [
             [id, name, email]
         ],
+        status: ''
         }
     ]
     */
@@ -44,17 +45,20 @@ useEffect(()=>{
     {org_name: "Samsung ORG",
      admins: [
             ["0X1ff", "Ali Zubair Khan", "alizubairkhan1234@gmail.com"]
-        ]
+        ],
+        status: 1
     },
     {org_name: "XYZ Global",
      admins: [
             ["0X1dd", "Ali Muhammad Umer", "umerali333@yahoo.com"]
-        ]
+        ],
+        status: 1
     },
     {org_name: "ABC Head office",
      admins: [
             ["0X3cd", "Faisal Rasheed", "frasheed9@hotmail.com"]
-        ]
+        ],
+        status: 0
     },
 ]
 setCompData(data_comp)
@@ -212,6 +216,30 @@ const addingAdmin = (id) => {
     setFInd(id)
     document.body.style.overflow = "hidden"
 }
+const StatusChange = (name_org, statusgot) => {
+    
+    const dec = window.confirm(`Are you sure to ${statusgot ? "Inactivate" : "Activate"} ${name_org}`)
+
+    let ind = 0;
+    for (let i = 0; i < companyData.length; i++) {    
+        if(companyData[i].org_name === name_org){
+            ind = i;
+            break;
+        }
+    }
+    if(dec){
+            setCompData(pre => 
+        pre.map((item, index)=>
+        index === ind ?
+            {...item, status: !statusgot}
+            : item 
+        )
+    )
+    }else {
+        return;
+    }
+
+}
 
     return(
         <section className="comp_setup">
@@ -269,6 +297,7 @@ const addingAdmin = (id) => {
                                     {/* content */}
                                     <div className="manage-cont">
                                         <p>{index + 1}. {item.org_name}</p>
+                                        <p onClick={()=>StatusChange(item.org_name, item.status)} className={(item.status) ? "active" : "inactive"}>{(item.status) ? "Active" : "Inactive"}</p>
                                         <button onClick={()=>AdminBox(index)}> <BiCaretDownCircle /> </button>
                                     </div>
                                     {/* box for admins */}
@@ -323,7 +352,7 @@ const addingAdmin = (id) => {
                     </form>
                 </div>
             </div>
-        </div>
+                </div>
         )   }
 
         {/* back btn */}

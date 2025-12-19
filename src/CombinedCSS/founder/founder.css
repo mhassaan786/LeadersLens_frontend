@@ -220,6 +220,7 @@
 .manage-comp > ul > li > div {
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     background-color: var(--lightColor);
@@ -230,10 +231,23 @@
     border-radius: 7px;
     width: 100%;
 }
+.manage-cont p {margin: 0px 7px; padding: 3px;}
+.manage-cont p:nth-child(2) {
+    width: 100px;
+    text-align: center;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 7px;
+}
+.manage-cont p:nth-child(2):hover {
+    background-color: var(--highlightColor);
+}
 .manage-cont button {
     font-size: larger;
     cursor: pointer;
 }
+.manage-cont .active {color: var(--success); background-color: #28A74550;}
+.manage-cont .inactive {color: var(--danger); background-color: #DC354550;}
 .admin-displayer {    
     position: absolute;
     z-index: 100;
@@ -271,7 +285,5 @@
     }
 }
 @media screen and (max-width: 495px) {
-    .manage-comp {
-        padding: 3px;
-    }
+    .manage-comp {padding: 3px;}
 }

@@ -3,8 +3,63 @@ import { BiPlus, BiQuestionMark, BiUser } from "react-icons/bi"
 // importing css
 import "../CombinedCSS/founder/founder.css"
 import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { toast } from "react-toastify"
 
 export default function Dashboard() {
+
+    // data from backend
+    const [companiesData, setCompData] = useState([])
+    const [usersData, setUsersData] = useState([])
+    
+    // data for input
+    const [compchoose, setcompchoose] = useState([])    //["id", "company_name"]
+    const [userchoose, setuserchoose] = useState([])    //["id", "user_name"]
+    const [seluser, setseluser] = useState([])          //["id", "selectedusername"]
+
+    const [modeOp, setModeOp] = useState('')        //collective / individual
+    const [touch, setTouch] = useState({
+        col: false,
+        person: false
+    })
+    const [spin, setSpin] = useState(false)
+    const [opendialog, setopening] = useState(false)
+    const [deadline, setDeadline] = useState('')
+
+// backend fetching
+useEffect(()=>{
+
+    // companies data fetching from backend
+    // [comp_id, comp_name]     active companies
+    const samplecomp = [
+        ["0Cdadad", "Samsung ORG"],
+        ["0Camama", "XYZ Global"],
+        ["0Clplpl", "ABC Head office"],
+    ]
+    setCompData(samplecomp)
+
+    // admin data fetching from backend
+    // [comp_id, admin_id, admin_name, deadline]    the query must be for persons on which feedback report is not completed
+    const sampleadmin = [
+        ["0Cdadad", "1Bdadad", "Juniad khan", "24-Aug-2025"],
+        ["0Cdadad", "2Bdadad", "Ali Ahmed", "16-Aug-2025"],
+        ["0Camama", "1Bamama",  "Kamran Khurum", "14-Aug-2025"],
+        ["0Clplpl", "1Blplpl", "Danish Muhammad Ali", "10-Dec-2025"],
+    ]
+    setUsersData(sampleadmin)
+
+}, [])
+
+// backend programs for reports
+const BackCollRep = () => {
+    // backend logic
+
+    setTimeout(() => {
+        toast.success("Your report(s) are available now!")        
+        resetBox();
+    }, 3000);
+};
+
     const navigate = useNavigate()
     const viewpage = () => {
         navigate("./viewreports")
@@ -15,6 +70,99 @@ export default function Dashboard() {
     const managecomp = () => {
         navigate("./companysetup", {state: {tab: "manage"}})
     }
+
+const openBox = () => {
+    setopening(true)
+    document.body.style.overflow = "hidden"
+}
+const resetBox = () => {
+    setopening(false)
+    setSpin(false)
+    setModeOp('')
+    document.body.style.overflow = "auto"
+    document.body.style.pointerEvents = "auto";
+    setDeadline('')
+    setcompchoose([])
+}
+// functions for execution company
+const genIndReports = () => {
+    setModeOp("individual")
+    openBox()
+    }
+const genColReports = () => {    
+    setModeOp("collective")
+    openBox()
+    }
+
+// dialog functions
+/* collective */
+const ColRep = () => {
+    setTouch(pre => ({
+        ...pre,
+        col: !touch.col
+    }))
+}
+const IndRep = () => {
+    setTouch(pre => ({
+        ...pre,
+        person: !touch.person
+    }))
+}
+const ColInfo = (id, name) => {
+    setcompchoose([id, name]);
+    setseluser([])
+    setTouch(pre => ({
+        ...pre,
+        col: false
+    }))
+    
+}
+const IndInfo = (id, name, dl) => {
+    setuserchoose([id, name]);
+    setDeadline(dl)
+    setTouch(pre => ({
+        ...pre,
+        person: false
+    }))
+    
+}
+const GenerateCol = () => {
+    if(compchoose.length === 0) {
+        toast.warn("Kindly choose company first")
+        return;
+    }
+        let desc = window.confirm(`Do you want to generate all reports belongs to ${compchoose[1]}`)
+    if(desc) {
+        BackCollRep();
+        document.body.style.pointerEvents = "none";
+        setSpin(true);        
+    }
+}
+
+/* individual */
+const GenerateInd = () => {
+    if(compchoose.length === 0) {
+        toast.warn("Kindly choose company first")
+        return;
+    }else if(userchoose.length === 0) {
+        toast.warn("Kindly choose user to proceed")
+        return;
+    }
+        let desc = window.confirm(`Do you want to generate reports belongs to ${userchoose[1]}`)
+    if(desc) {
+        BackCollRep();
+        document.body.style.pointerEvents = "none";
+        setSpin(true);        
+    }    
+}
+
+// f(x) for filtering
+useEffect(()=>{
+    setuserchoose([])
+    setDeadline('')
+    const seluserslist = usersData.filter((item, _) => item[0] === compchoose[0])
+    setseluser(seluserslist)
+}, [compchoose])
 
     return(
         <>
@@ -94,9 +242,128 @@ export default function Dashboard() {
         {/* nav_btns_got */}
         <div className="btns_info">
             <button onClick={viewpage}>View</button>
-            <button>Generate Individual Reports</button>
-            <button>Generate Collective Reports</button>
+            <button onClick={genIndReports}>Generate Individual Reports</button>
+            <button onClick={genColReports}>Generate Collective Reports</button>
         </div>
+
+{/* dialogbox for operating */}
+    {
+        (opendialog) && (
+            <>
+                <div className="dialogue_box">
+                    <div className="container">
+                {/* generate collective reports */}
+                {(modeOp === "collective") && (
+                    <div className="content">
+                        <h2>Generate Collective Reports</h2>
+                            {
+                                (deadline) && <p style={{textAlign:"center", margin:"7px auto", color:"var(--danger)"}}>{deadline}</p>
+                            }
+
+                            {/* choose company */}
+                            <div className="own"> 
+                            <div className="owndisplay" onClick={ColRep}>
+                                {compchoose[1] || "Choose company, you want to make reports urgently"}
+                            </div>
+                            {
+                                (touch.col) && (
+                                    <ul className="owndropdown">
+                                        {
+                                            (companiesData.length > 0) ? (
+                                                companiesData.map((item, index)=>(
+                                                    <li key={index} onClick={()=>ColInfo(item[0], item[1])}>{item[1]}</li>
+                                                ))
+                                            ) : (
+                                                <p style={{padding:"7px", textAlign:"center"}}>There is no company data to display</p>
+                                            )
+                                        }
+                                    </ul>
+                                )
+                            }
+                            </div>
+
+                            <div className="genbtn">
+                                <button onClick={GenerateCol}>Generate Collective Report</button>                                    
+                                <button onClick={resetBox}>Back</button>
+                            </div>
+                    </div>
+                )}
+
+                {/* generate individual reports */}
+                {(modeOp === "individual") && (
+                    <div className="content">
+                        <h2>Generate Individual Reports</h2>
+                            {
+                                (deadline) && <p style={{textAlign:"center", margin:"7px auto", color:"var(--danger)"}}>Deadline: {deadline}</p>
+                            }
+
+                            {/* choose company */}
+                            <div className="own"> 
+                            <div className="owndisplay" onClick={ColRep}>
+                                {compchoose[1] || "Choose company, you want to make reports urgently"}
+                            </div>
+                            {
+                                (touch.col) && (
+                                    <ul className="owndropdown" style={{zIndex:"10"}}>
+                                        {
+                                            (companiesData.length > 0) ? (
+                                                companiesData.map((item, index)=>(
+                                                    <li key={index} onClick={()=>ColInfo(item[0], item[1])} >{item[1]}</li>
+                                                ))
+                                            ) : (
+                                                <p style={{padding:"7px", textAlign:"center"}}>There is no company data to display</p>
+                                            )
+                                        }
+                                    </ul>
+                                )
+                            }
+                            </div>
+                            {
+                                (compchoose.length > 0) && (
+                                    <div className="own"> 
+                                        <div className="owndisplay" onClick={IndRep}>
+                                            {userchoose[1] || "Choose user, you want to make reports urgently"}
+                                        </div>
+                                {
+                                    (touch.person) && (
+                                    <ul className="owndropdown">
+                                        {
+                                            ((seluser.length > 0)) ? (
+                                                seluser.map((item, index)=>(
+                                                    <li key={index} onClick={()=>IndInfo(item[1], item[2], item[3])}>{item[2]}</li>
+                                                ))
+                                            ) : (
+                                                <p style={{padding:"7px", textAlign:"center"}}>There are no pending users here to display</p>
+                                            )
+                                        }
+                                    </ul>
+                                    )
+                                }
+                            </div>
+                                )
+                            }
+ 
+                            <div className="genbtn">
+                                <button onClick={GenerateInd}>Generate Individual Report</button>                                    
+                                <button onClick={resetBox}>Back</button>
+                            </div>
+
+                    </div>
+                )}
+
+                {/* spinner */}
+                {
+                    (spin) && (
+                    <div style={{backgroundColor:"#00000050", position:"absolute", top:"0%", left:"0%", height:"100%", width:"100%", display:"grid", placeItems:"center"}}>
+                    <div className="spinner"></div>
+                    </div>
+                    )
+                }
+                    </div>
+                </div>
+                </>
+            )
+        }
         </>
     )
 }

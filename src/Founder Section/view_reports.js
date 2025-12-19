@@ -126,7 +126,7 @@ const Download = (index) => {
                             </div>
                         )
                     }
-                </div>
+                    </div>
                 }
                 
                 {/* Guide */}

@@ -53,4 +53,39 @@
     cursor: pointer;
 }
 .dialogue_box .cus-btn {padding: auto; text-align: center;}
+.dialogue_box .genbtn {padding: auto; text-align: right; margin-top: 25px;}
 .dialogue_box .cus-btn button{width: 125px; margin: 3px;}
+.dialogue_box .genbtn button {
+    width: fit-content;
+    padding: 7px 15px;
+    margin: 7px;
+    border: none;
+    border-radius: 7px;
+    color: var(--darkColor);
+    background-color: var(--lightColor);
+    cursor: pointer;
+    
+}
+.own {position: relative; margin-bottom: 15px;}
+.owndisplay {
+    color: #00000095;
+    background-color: var(--lightColor);
+    padding: 7px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.owndropdown {
+    list-style-type: none;
+    position: absolute;
+    width: 100%;
+    background-color: var(--lightColor);
+    color: var(--darkColor);
+    box-shadow: 3px 3px 5px var(--highlightColor);
+}
+.owndropdown li {
+    cursor: pointer;
+    padding: 7px;
+}
+.owndropdown li:hover {
+    background-color: var(--highlightColor);
+}
