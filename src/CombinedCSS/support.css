@@ -9,7 +9,6 @@
 .super header {
     background-color: var(--primaryColor);
     color: var(--lightColor);
-    font-family: poppins;
     font-weight: bold;
     font-size: 22px;
     padding: 10px;
@@ -41,8 +40,9 @@
 }
 .super main h3 {
     color: var(--primaryColor);
-    font-family: "Roboto flex";
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif ;
     font-size: 22px;
+    margin-bottom: 15px;
     font-weight: bold;
 }
 .super main textarea {

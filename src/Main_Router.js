@@ -7,6 +7,8 @@ import UserRouter from "./Users Section/userRouter";
 import AdminRouter from "./Admin Section/adminRouter";
 import DevSupport from "./Pages/devSupport";
 import FounderRouter from "./Founder Section/founderRouter";
+import PageNotFound from "./Pages/404PageNotFound";
+import ServerOverLoad from "./Pages/503ServerOverload";
 
 export default function MainRouter(){
 
@@ -19,6 +21,8 @@ export default function MainRouter(){
                 <Route path="/users/*" element={ <UserRouter /> }/>
                 <Route path="/admin/*" element={ <AdminRouter /> }/>
                 <Route path="/founder/*" element={<FounderRouter />}/>
+                <Route path="*" element={<PageNotFound />}/>
+                <Route path="/serveroverload" element={<ServerOverLoad />}/>
             </Routes>
         </BrowserRouter>
     )

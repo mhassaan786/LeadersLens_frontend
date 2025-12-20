@@ -7,6 +7,7 @@ import DevSupport from "../Pages/devSupport";
 import Footer from "../Components/Footer";
 import Quiz from "./quiz";
 import OpenEnded from "./openEnded"
+import PageNotFound from "../Pages/404PageNotFound";
 
 export default function UserRouter() {
 
@@ -20,6 +21,7 @@ export default function UserRouter() {
             <Route path="/support" element={ <DevSupport/> }/>
             <Route path="/feedbackquestions" element={<Quiz />}/>
             <Route path="/openendedquestions" element={<OpenEnded />}/>
+            <Route path="/*" element={<PageNotFound />}/>            
         </Routes>
         </div>
         <Footer />

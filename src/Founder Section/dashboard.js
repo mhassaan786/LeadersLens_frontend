@@ -11,7 +11,9 @@ export default function Dashboard() {
     // data from backend
     const [companiesData, setCompData] = useState([])
     const [usersData, setUsersData] = useState([])
-    
+    const [tableContent, settablecontent] = useState([])
+    const [navsData, setNavsData] = useState([]);   //contain 4 items only
+
     // data for input
     const [compchoose, setcompchoose] = useState([])    //["id", "company_name"]
     const [userchoose, setuserchoose] = useState([])    //["id", "user_name"]
@@ -28,8 +30,8 @@ export default function Dashboard() {
 
 // backend fetching
 useEffect(()=>{
-
     // companies data fetching from backend
+    
     // [comp_id, comp_name]     active companies
     const samplecomp = [
         ["0Cdadad", "Samsung ORG"],
@@ -47,6 +49,41 @@ useEffect(()=>{
         ["0Clplpl", "1Blplpl", "Danish Muhammad Ali", "10-Dec-2025"],
     ]
     setUsersData(sampleadmin)
+
+    /* navs data [active companies, feedbacks in progress, total participants, total completition] */
+    const navsdisplay = ["12", "28", "1,432", "72"]
+    setNavsData(navsdisplay);
+
+    /* table of content [
+    // {comp_name: company name, admin: [a1, a2,..], rounds: progress, participants: number of participants, completion: rate of complition, llogin: last login]
+    ] */
+    const contTable = [
+        {
+            comp_name: "Samsung ORG",
+            admins : ["Ali Zubair Khan", "Kashif Ali"],
+            rounds: 148,
+            participants: 120,
+            completions: 70,
+            llogin: "09-Dec-2025"
+        },
+        {
+            comp_name: "XYZ Globals",
+            admins : ["Ali Muhammad Umer"],
+            rounds: 100,
+            participants: 90,
+            completions: 50,
+            llogin: "11-Dec-2025"
+        },
+        {
+            comp_name: "ABC Head office",
+            admins : ["Faisal Rasheed"],
+            rounds: 10,
+            participants: 3,
+            completions: 80,
+            llogin: "21-Dec-2025"
+        },
+    ]
+    settablecontent(contTable);
 
 }, [])
 
@@ -166,24 +203,39 @@ useEffect(()=>{
 
     return(
         <>
+        {/* navs for info */}
         <div className="nav_info">
             {/* lead info */}
-            <div className="nav_box">
-                <h3>Active Companies</h3>
-                <h2>12</h2>
-            </div>
-            <div className="nav_box">
-                <h3>Feedback in progress</h3>
-                <h2>28</h2>
-            </div>
-            <div className="nav_box">
-                <h3>Total Participant</h3>
-                <h2>1,432</h2>
-            </div>
-            <div className="nav_box">
-                <h3>Total Completions</h3>
-                <h2>72%</h2>
-            </div>
+        {
+            navsData.map((item, index)=>
+            {
+                let text;
+
+                switch (index) {
+                    case 0:
+                        text = "Active Companies"
+                        break;
+                    case 1:
+                        text = "Feedbacks in progress"
+                        break;
+                    case 2:
+                        text = "Total participants"
+                        break;
+                    case 3:
+                        text = "Total completions"
+                        break;
+                    default:
+                        text = ""
+                        break;
+                }
+
+                return (
+                <div className="nav_box">
+                <h3>{text}</h3>
+                <h2>{item}{index === 3 && "%"}</h2>
+                </div>
+            )})
+        }
         </div>
 
         {/* navs for other operations */}
@@ -210,7 +262,7 @@ useEffect(()=>{
                 <thead>
                     <tr>
                         <th>Company Name</th>
-                        <th>Company Admin</th>
+                        <th>Company Admins</th>
                         <th>Round in progress</th>
                         <th>Participants</th>
                         <th>Completion %</th>
@@ -218,22 +270,20 @@ useEffect(()=>{
                     </tr>
                 </thead>              
                 <tbody>
-                    <tr>
-                        <td>Samsung ORG</td>
-                        <td>Ali khan</td>
-                        <td>148</td>
-                        <td>148</td>
-                        <td>85%</td>
-                        <td>05-Aug-25</td>
-                    </tr>
-                    <tr>
-                        <td>Samsung ORG</td>
-                        <td>Ali khan</td>
-                        <td>148</td>
-                        <td>148</td>
-                        <td>85%</td>
-                        <td>05-Aug-25</td>
-                    </tr>
+                    {
+                        tableContent.map((item, index)=>{
+                        const {comp_name, admins, rounds, participants, completions, llogin}  = item;   
+                            return(
+                            <tr key={index}>
+                                <td>{comp_name}</td>
+                                <td>{admins.join(", ")}</td>
+                                <td>{rounds}</td>
+                                <td>{participants}</td>
+                                <td>{completions}%</td>
+                                <td>{llogin}</td>
+                            </tr>)
+                        })
+                    }
                 </tbody>
             </table>
             </div>
@@ -362,8 +412,8 @@ useEffect(()=>{
                     </div>
                 </div>
                 </>
-            )
-        }
+        )
+    }
         </>
     )
 }

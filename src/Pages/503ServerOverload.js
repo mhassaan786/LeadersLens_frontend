@@ -1,4 +1,4 @@
-import "../Styles/customCss.css"
+import "../CombinedCSS/customCss.css"
 
 export default function ServerOverLoad (){
 

@@ -9,6 +9,7 @@ import Dashboard from "./dashboard";
 import ViewUser from "./viewUser"
 import { SetUpLast, SetUpOne, SetUpTwo } from "./setupRounds";
 import { ToastContainer } from "react-toastify";
+import PageNotFound from "../Pages/404PageNotFound";
 // import AddUsers from "./addUsers";
 
 export default function AdminRouter(){
@@ -24,6 +25,7 @@ export default function AdminRouter(){
                     <Route path="/add-rounds-one" element={<SetUpOne />}/>
                     <Route path="/add-rounds-two" element={<SetUpTwo />}/>
                     <Route path="/add-rounds-finalize" element={<SetUpLast />}/>
+                    <Route path="/*" element={<PageNotFound />}/>
                 </Routes>
                 </div>
                 <Footer />

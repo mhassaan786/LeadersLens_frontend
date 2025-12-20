@@ -30,10 +30,11 @@ export default function DevSupport() {
         <header>LeaderLens 360°</header>
         <ToastContainer />
         <main>
-            <div className="customized">
                 {
                     position==="admin" ? <h3>LENS SUPPORT </h3> : <h3>CONTACT DEVELOPER </h3>
                 }
+
+            <div className="customized">
             
             <form onSubmit={contactDevelopers}>
                 <textarea placeholder="Describe Your Problem" maxLength={6000} onInput={e=>{setMessage(e.target.value)}} value={message}></textarea>

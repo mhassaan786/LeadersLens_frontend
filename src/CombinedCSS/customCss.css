@@ -1,0 +1,21 @@
+#Page404 {
+    position: absolute;
+    inset: 0;
+    background-image: url("../Assets/LeaderLens404.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--primaryColor);
+}
+
+#Server503 {
+    background-image: url("../Assets/LeadersLens503.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--primaryColor);
+}
