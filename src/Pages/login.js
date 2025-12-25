@@ -1,9 +1,9 @@
 import "../CombinedCSS/login.css"
 
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ToastContainer, toast } from "react-toastify";
-// import { fetchValidResponse } from "../validate-response.js";
+import { restApi } from '../ext_components/fetch';
 import {isEmail} from 'validator';
 
 export default function Login({setTargetEmail}) {
@@ -19,52 +19,68 @@ export default function Login({setTargetEmail}) {
         setTargetEmail(username);
         nav('/forgotPwd');
     }
-    
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        // const response = await fetchValidResponse('/backend/login.php', {
-        //     post: { email: username, pass: password }
-        // });
+
+    const handleLogin = async (email, pass) => {
+
+        const response = await restApi('/apis/login', {
+            body: {
+                email,
+                pass
+            },
+            responseType: 'TEXT',
+        }, toast);
+        
+        const LOGIN_MSGS = {
+            SUCCESS: 'Successfully Logged In',
+            WRONG_INFO: 'Wrong information entered!',
+            SERVER_ERROR: 'Server error occured contact developers!'
+        }
+        
         // Checking for server issues
-        // if (!response) return;
-        // switch (response) {
-        //     case 'founder_logged_in':
-        //         toast.success("Successfully Logged In")
-        //         setTimeout(() => {
-        //             nav("/founder/notifications", { replace: true })
-        //         }, 2000);
-        //         break;
+        if (!response) return;
 
-        //     case 'user_logged_in':
-        //         toast.success("Successfully login")
-        //         setTimeout(() => {
-        //             nav("/user/self", { replace: true })
-        //         }, 2000)
-        //         break;
+        switch (response) {
+            case 'founder_logged_in':
+                toast.success(LOGIN_MSGS.SUCCESS)
+                setTimeout(() => {
+                    nav("/founder", { replace: true })
+                }, 2000);
+                break;
 
-        //     case 'admin_logged_in':
-        //         toast.success("Successfully Logged In")
-        //         setTimeout(() => {
-        //             nav("/admin", { replace: true })
-        //         }, 2000)
-        //         break;
+            case 'user_logged_in':
+                toast.success(LOGIN_MSGS.SUCCESS)
+                setTimeout(() => {
+                    nav("/user/self", { replace: true })
+                }, 2000)
+                break;
 
-        //     case 'wrong_information':
-        //         toast.warn('Wrong information entered!');
-        //         break;
-        //     default:
-        //         toast.error('Server error occured contact developers!');
-        //         break;
-        // }
+            case 'admin_logged_in':
+                toast.success(LOGIN_MSGS.SUCCESS)
+                setTimeout(() => {
+                    nav("/admin", { replace: true })
+                }, 2000)
+                break;
+
+            case 'wrong_information':
+                toast.warn(LOGIN_MSGS.WRONG_INFO);
+                break;
+            default:
+                toast.error(LOGIN_MSGS.SERVER_ERROR);
+                break;
+        }
 
     }
+
     return (
         <div className="login">
             <header>LeaderLens 360°</header>
             <ToastContainer />
             <main>
                 <p>WELCOME BACK</p>
-                <form id="formlogin" onSubmit={handleLogin}>
+                <form id="formlogin" onSubmit={(e) => {
+                    e.preventDefault();
+                    handleLogin(username, password);
+                }}>
                     <div>
                         <label htmlFor="email">Enter Email</label>
                         <input required id="email" type="email" value={username} onInput={(e) => { setname(e.target.value) }} />
