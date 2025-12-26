@@ -79,18 +79,24 @@ export default function CompanySetup() {
             // ===ResponseType===
             // response.list
             // response.nextPage
+            // --ENUMS--
             const COMPANY_PARAM = {
-                PUBLIC_ID: 0,
+                ID: 0,
                 NAME: 1,
-                ADMIN_NAMES: 2
+                ADMINS: 2
+            }
+            const ADMINS = {
+                NAME: 0,
+                EMAIL: 1
             }
             // ===ResponseType===
 
             // Feeding companies information
             setCompData(response.list.map(data => ({
                 org_name: data[COMPANY_PARAM.NAME],
-                admins: data[COMPANY_PARAM.ADMIN_NAMES].map(adminName => [
-                    '0X1ff', adminName, 'hello@world.com'
+                org_id: data[COMPANY_PARAM.ID],
+                admins: data[COMPANY_PARAM.ADMINS].map(adminInfo => [
+                    '0X1ff', adminInfo[ADMINS.NAME], adminInfo[ADMINS.EMAIL]
                 ]),
                 status: 1
             })));
@@ -220,26 +226,27 @@ export default function CompanySetup() {
     const FormSubmit = () => {
         document.querySelector("#manage-admin").requestSubmit()
     }
-    const CustomizeAdmin = (e) => {
-        e.preventDefault()
-    const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
-    let emailExist = false;
-    let vch = false;
+    const CustomizeAdmin = (newAdminData) => {
+        const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
+        let emailExist = false;
+        let vch = false;
 
         companyData.forEach(element => {            
             let el = element['admins'][0];
             let e = el[2]
 
-            if(e === dataRec.admin_email) {
+            if(e === newAdminData.admin_email) {
                 emailExist = true;            
             }
         });
 
+        newAdminData.admin_name = newAdminData.admin_name.trim();
+
         // validation checks
-        if(!nameRegex.test(dataRec.admin_name)) {
+        if(!nameRegex.test(newAdminData.admin_name)) {
             setmer("Admin name must be appropriate")
             vch = true;
-        }else if(dataRec.admin_name.trim().length < 4){
+        }else if(newAdminData.admin_name.length < 4){
             setmer("Admin name must contain at least 5 words")
             vch = true;
         }else if(emailExist){
@@ -248,20 +255,38 @@ export default function CompanySetup() {
         }
 
         if(!vch) {
-            toast.success("Admin Added Succesfully!")
-
-            // adding to list
-            setCompData(pre => 
-                pre.map((com, ind) => 
-                    fetchingInd === ind ?
-                    {
-                        ...com,
-                        admins: [...com.admins, ["", dataRec.admin_name, dataRec.admin_email]]
-                    } : com
-                )
-            )
-            reset();
             // call function here to connect with database
+            (async () => {
+
+                const response = await restApi('/auth/founders/add-another-admin', {
+                    body: {
+                        name: newAdminData.admin_name,
+                        email: newAdminData.admin_email,
+                        companyId: companyData[fetchingInd].org_id
+                    }
+                }, toast, navs);
+                if (!response) return;
+
+                if (response.msg === 'success') {
+                    // adding to list
+                    setCompData(pre => 
+                        pre.map((com, ind) => 
+                            fetchingInd === ind ?
+                            {
+                                ...com,
+                                admins: [...com.admins, ["", newAdminData.admin_name, newAdminData.admin_email]]
+                            } : com
+                        )
+                    )
+                    toast.success("Admin Added Succesfully!");
+                }
+                else{
+                    toast.error(ERRORS.CNT_DEV);
+                }
+                
+                reset();
+            })();
+            
         }else {
             return;
         }
@@ -356,7 +381,10 @@ export default function CompanySetup() {
                                     <div className="manage-cont">
                                         <p>{index + 1}. {item.org_name}</p>
                                         <p onClick={()=>StatusChange(item.org_name, item.status)} className={(item.status) ? "active" : "inactive"}>{(item.status) ? "Active" : "Inactive"}</p>
-                                        <button onClick={()=>AdminBox(index)}> <BiCaretDownCircle /> </button>
+                                        <button onClick={() => {
+                                                
+                                                return AdminBox(index);
+                                            }}> <BiCaretDownCircle /> </button>
                                     </div>
                                     {/* box for admins */}
                                     {
@@ -398,7 +426,10 @@ export default function CompanySetup() {
                             {
                                 (manage_error) && <p style={{textAlign:"center", margin:"7px auto", color:"var(--danger)"}}>{manage_error}</p>
                             }
-                            <form id="manage-admin" onSubmit={CustomizeAdmin}>
+                            <form id="manage-admin" onSubmit={(e) => {
+                                e.preventDefault();
+                                CustomizeAdmin(dataRec);
+                            }}>
                                 <label htmlFor="name">Admin Name</label>
                                 <input id="name" name="admin_name" type="text" onChange={handleInp} value={dataRec.admin_name} placeholder="Enter Admin Name"/>
                                 <label htmlFor="email">Admin Name</label>
