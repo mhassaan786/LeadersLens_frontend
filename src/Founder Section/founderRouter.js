@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import Footer from "../Components/Footer";
 import Header from "../Components/Header";
+import { useEffect, useState } from 'react';
 import { ToastContainer } from "react-toastify";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
@@ -17,11 +17,15 @@ import { getLoginState } from '../ext_components/login_state';
 export default function FounderRouter(){
 
     const nav = useNavigate();
+    const [autoAuth, setAutoAuth] = useState(false);
 
     useEffect(() => {
         // Auto Authentication
         const loginState = getLoginState();
-        if (loginState !== 'FOUNDER')
+        
+        if (loginState === 'FOUNDER')
+            setAutoAuth(true);
+        else
             nav('/login', { replace: true });
     }, []);
 
@@ -30,14 +34,18 @@ export default function FounderRouter(){
             <Header role="founder"/>
             <ToastContainer />
             <div style={{minHeight:"100vh"}}>
-            <Routes>
-                <Route path="/" element={<Dashboard />}/>
-                <Route path="/companysetup" element={<CompanySetup />}/>
-                <Route path="/viewreports" element={<ViewReports />}/>
-                <Route path="/choosecompany" element={<SelectionCompany /> }/>
-                <Route path="/questionsroom" element={<QuestionsRoom />}/>
-                <Route path="/*" element={<PageNotFound />}/>
-            </Routes>
+            {autoAuth ? (
+                <Routes>
+                    <Route path="/" element={<Dashboard />}/>
+                    <Route path="/companysetup" element={<CompanySetup />}/>
+                    <Route path="/viewreports" element={<ViewReports />}/>
+                    <Route path="/choosecompany" element={<SelectionCompany /> }/>
+                    <Route path="/questionsroom" element={<QuestionsRoom />}/>
+                    <Route path="/*" element={<PageNotFound />}/>
+                </Routes>
+            ) : (
+                <></>
+            )}
             </div>
             <Footer />
         </main>
