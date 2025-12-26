@@ -170,7 +170,7 @@ export default function CompanySetup() {
             (async () => {
 
                 // call function here to connect with database
-                const response = await restApi('/auth/founders/add_company', {
+                const response = await restApi('/auth/founders/add-company', {
                     body: {
                         adminName: adminFormData.admin_name,
                         adminEmail: adminFormData.admin_email,
