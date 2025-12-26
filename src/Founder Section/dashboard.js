@@ -28,74 +28,74 @@ export default function Dashboard() {
     const [opendialog, setopening] = useState(false)
     const [deadline, setDeadline] = useState('')
 
-// backend fetching
-useEffect(()=>{
-    // companies data fetching from backend
-    
-    // [comp_id, comp_name]     active companies
-    const samplecomp = [
-        ["0Cdadad", "Samsung ORG"],
-        ["0Camama", "XYZ Global"],
-        ["0Clplpl", "ABC Head office"],
-    ]
-    setCompData(samplecomp)
+    // backend fetching
+    useEffect(()=>{
+        // companies data fetching from backend
+        
+        // [comp_id, comp_name]     active companies
+        const samplecomp = [
+            ["0Cdadad", "Samsung ORG"],
+            ["0Camama", "XYZ Global"],
+            ["0Clplpl", "ABC Head office"]
+        ]
+        setCompData(samplecomp)
 
-    // admin data fetching from backend
-    // [comp_id, admin_id, admin_name, deadline]    the query must be for persons on which feedback report is not completed
-    const sampleadmin = [
-        ["0Cdadad", "1Bdadad", "Juniad khan", "24-Aug-2025"],
-        ["0Cdadad", "2Bdadad", "Ali Ahmed", "16-Aug-2025"],
-        ["0Camama", "1Bamama",  "Kamran Khurum", "14-Aug-2025"],
-        ["0Clplpl", "1Blplpl", "Danish Muhammad Ali", "10-Dec-2025"],
-    ]
-    setUsersData(sampleadmin)
+        // admin data fetching from backend
+        // [comp_id, admin_id, admin_name, deadline]    the query must be for persons on which feedback report is not completed
+        const sampleadmin = [
+            ["0Cdadad", "1Bdadad", "Juniad khan", "24-Aug-2025"],
+            ["0Cdadad", "2Bdadad", "Ali Ahmed", "16-Aug-2025"],
+            ["0Camama", "1Bamama",  "Kamran Khurum", "14-Aug-2025"],
+            ["0Clplpl", "1Blplpl", "Danish Muhammad Ali", "10-Dec-2025"],
+        ]
+        setUsersData(sampleadmin)
 
-    /* navs data [active companies, feedbacks in progress, total participants, total completition] */
-    const navsdisplay = ["12", "28", "1,432", "72"]
-    setNavsData(navsdisplay);
+        /* navs data [active companies, feedbacks in progress, total participants, total completition] */
+        const navsdisplay = ["12", "28", "1,432", "72"]
+        setNavsData(navsdisplay);
 
-    /* table of content [
-    // {comp_name: company name, admin: [a1, a2,..], rounds: progress, participants: number of participants, completion: rate of complition, llogin: last login]
-    ] */
-    const contTable = [
-        {
-            comp_name: "Samsung ORG",
-            admins : ["Ali Zubair Khan", "Kashif Ali"],
-            rounds: 148,
-            participants: 120,
-            completions: 70,
-            llogin: "09-Dec-2025"
-        },
-        {
-            comp_name: "XYZ Globals",
-            admins : ["Ali Muhammad Umer"],
-            rounds: 100,
-            participants: 90,
-            completions: 50,
-            llogin: "11-Dec-2025"
-        },
-        {
-            comp_name: "ABC Head office",
-            admins : ["Faisal Rasheed"],
-            rounds: 10,
-            participants: 3,
-            completions: 80,
-            llogin: "21-Dec-2025"
-        },
-    ]
-    settablecontent(contTable);
+        /* table of content [
+        // {comp_name: company name, admin: [a1, a2,..], rounds: progress, participants: number of participants, completion: rate of complition, llogin: last login]
+        ] */
+        const contTable = [
+            {
+                comp_name: "Samsung ORG",
+                admins : ["Ali Zubair Khan", "Kashif Ali"],
+                rounds: 148,
+                participants: 120,
+                completions: 70,
+                llogin: "09-Dec-2025"
+            },
+            {
+                comp_name: "XYZ Globals",
+                admins : ["Ali Muhammad Umer"],
+                rounds: 100,
+                participants: 90,
+                completions: 50,
+                llogin: "11-Dec-2025"
+            },
+            {
+                comp_name: "ABC Head office",
+                admins : ["Faisal Rasheed"],
+                rounds: 10,
+                participants: 3,
+                completions: 80,
+                llogin: "21-Dec-2025"
+            },
+        ]
+        settablecontent(contTable);
 
-}, [])
+    }, [])
 
-// backend programs for reports
-const BackCollRep = () => {
-    // backend logic
+    // backend programs for reports
+    const BackCollRep = () => {
+        // backend logic
 
-    setTimeout(() => {
-        toast.success("Your report(s) are available now!")        
-        resetBox();
-    }, 3000);
-};
+        setTimeout(() => {
+            toast.success("Your report(s) are available now!")        
+            resetBox();
+        }, 3000);
+    };
 
     const navigate = useNavigate()
     const viewpage = () => {
@@ -108,98 +108,98 @@ const BackCollRep = () => {
         navigate("./companysetup", {state: {tab: "manage"}})
     }
 
-const openBox = () => {
-    setopening(true)
-    document.body.style.overflow = "hidden"
-}
-const resetBox = () => {
-    setopening(false)
-    setSpin(false)
-    setModeOp('')
-    document.body.style.overflow = "auto"
-    document.body.style.pointerEvents = "auto";
-    setDeadline('')
-    setcompchoose([])
-}
-// functions for execution company
-const genIndReports = () => {
-    setModeOp("individual")
-    openBox()
+    const openBox = () => {
+        setopening(true)
+        document.body.style.overflow = "hidden"
     }
-const genColReports = () => {    
-    setModeOp("collective")
-    openBox()
+    const resetBox = () => {
+        setopening(false)
+        setSpin(false)
+        setModeOp('')
+        document.body.style.overflow = "auto"
+        document.body.style.pointerEvents = "auto";
+        setDeadline('')
+        setcompchoose([])
+    }
+    // functions for execution company
+    const genIndReports = () => {
+        setModeOp("individual")
+        openBox()
+        }
+    const genColReports = () => {    
+        setModeOp("collective")
+        openBox()
+        }
+
+    // dialog functions
+    /* collective */
+    const ColRep = () => {
+        setTouch(pre => ({
+            ...pre,
+            col: !touch.col
+        }))
+    }
+    const IndRep = () => {
+        setTouch(pre => ({
+            ...pre,
+            person: !touch.person
+        }))
+    }
+    const ColInfo = (id, name) => {
+        setcompchoose([id, name]);
+        setseluser([])
+        setTouch(pre => ({
+            ...pre,
+            col: false
+        }))
+        
+    }
+    const IndInfo = (id, name, dl) => {
+        setuserchoose([id, name]);
+        setDeadline(dl)
+        setTouch(pre => ({
+            ...pre,
+            person: false
+        }))
+        
+    }
+    const GenerateCol = () => {
+        if(compchoose.length === 0) {
+            toast.warn("Kindly choose company first")
+            return;
+        }
+            let desc = window.confirm(`Do you want to generate all reports belongs to ${compchoose[1]}`)
+        if(desc) {
+            BackCollRep();
+            document.body.style.pointerEvents = "none";
+            setSpin(true);        
+        }
     }
 
-// dialog functions
-/* collective */
-const ColRep = () => {
-    setTouch(pre => ({
-        ...pre,
-        col: !touch.col
-    }))
-}
-const IndRep = () => {
-    setTouch(pre => ({
-        ...pre,
-        person: !touch.person
-    }))
-}
-const ColInfo = (id, name) => {
-    setcompchoose([id, name]);
-    setseluser([])
-    setTouch(pre => ({
-        ...pre,
-        col: false
-    }))
-    
-}
-const IndInfo = (id, name, dl) => {
-    setuserchoose([id, name]);
-    setDeadline(dl)
-    setTouch(pre => ({
-        ...pre,
-        person: false
-    }))
-    
-}
-const GenerateCol = () => {
-    if(compchoose.length === 0) {
-        toast.warn("Kindly choose company first")
-        return;
+    /* individual */
+    const GenerateInd = () => {
+        if(compchoose.length === 0) {
+            toast.warn("Kindly choose company first")
+            return;
+        }else if(userchoose.length === 0) {
+            toast.warn("Kindly choose user to proceed")
+            return;
+        }
+            let desc = window.confirm(`Do you want to generate reports belongs to ${userchoose[1]}`)
+        if(desc) {
+            BackCollRep();
+            document.body.style.pointerEvents = "none";
+            setSpin(true);        
+        }    
     }
-        let desc = window.confirm(`Do you want to generate all reports belongs to ${compchoose[1]}`)
-    if(desc) {
-        BackCollRep();
-        document.body.style.pointerEvents = "none";
-        setSpin(true);        
-    }
-}
 
-/* individual */
-const GenerateInd = () => {
-    if(compchoose.length === 0) {
-        toast.warn("Kindly choose company first")
-        return;
-    }else if(userchoose.length === 0) {
-        toast.warn("Kindly choose user to proceed")
-        return;
-    }
-        let desc = window.confirm(`Do you want to generate reports belongs to ${userchoose[1]}`)
-    if(desc) {
-        BackCollRep();
-        document.body.style.pointerEvents = "none";
-        setSpin(true);        
-    }    
-}
-
-// f(x) for filtering
-useEffect(()=>{
-    setuserchoose([])
-    setDeadline('')
-    const seluserslist = usersData.filter((item, _) => item[0] === compchoose[0])
-    setseluser(seluserslist)
-}, [compchoose])
+    // f(x) for filtering
+    useEffect(()=>{
+        setuserchoose([])
+        setDeadline('')
+        const seluserslist = usersData.filter((item, _) => item[0] === compchoose[0])
+        setseluser(seluserslist)
+    }, [compchoose])
 
     return(
         <>

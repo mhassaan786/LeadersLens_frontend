@@ -9,10 +9,13 @@ export async function restApi(
     toast
 ) {
     const url = new URL(`${BACKEND.URL.ORIGIN}${absoluteUrl}`);
-    let opt = undefined;
+    let opt = {
+        credentials: 'include'
+    };
     let respData = null;
     if (body) {
         opt = {
+            ...opt,
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

@@ -1,18 +1,44 @@
 import "../CombinedCSS/login.css"
 
+import { isEmail } from 'validator';
 import { useNavigate } from "react-router-dom";
+import { restApi } from '../ext_components/fetch';
 import { useState, useEffect, useRef } from "react";
 import { ToastContainer, toast } from "react-toastify";
-import { restApi } from '../ext_components/fetch';
-import {isEmail} from 'validator';
+import { saveLoginStateAs, clearLoginState, getLoginState } from '../ext_components/login_state';
+import { LOGIN_PARAM_NAME } from "../ext_components/env";
 
-export default function Login({setTargetEmail}) {
+const DASHBOARD_URL = {
+    FOUNDER: '/founder',
+    ADMIN: '/admin',
+    USER: '/user'
+}
+
+export default function Login({ setTargetEmail }) {
     const nav = useNavigate();
     const [username, setname] = useState('');
     const [password, setpass] = useState('');
+    
+    useEffect(() => {
+        // Checking for session clear request
+        const url = new URL(window.location.href);
+        const clearLoginInfo = url.searchParams.get(LOGIN_PARAM_NAME.CLEAR_PREV_SESSION);
+        if (clearLoginInfo === 'true') {
+            clearLoginState();
+            url.searchParams.delete(LOGIN_PARAM_NAME.CLEAR_PREV_SESSION);
+            nav(url, { replace: true });
+        }
 
-    const handleForgetPassword = ()=>{
-        if(!isEmail(username)){
+        // Auto authentication
+        const prevSession = getLoginState();
+        switch (prevSession) {
+            case 'FOUNDER':
+                nav(DASHBOARD_URL.FOUNDER, { replace: true });
+        }
+    }, []);
+    
+    const handleForgetPassword = () => {
+        if (!isEmail(username)) {
             toast.warn('Enter valid email address to reset its password!');
             return;
         }
@@ -29,41 +55,46 @@ export default function Login({setTargetEmail}) {
             },
             responseType: 'TEXT',
         }, toast);
-        
+
         const LOGIN_MSGS = {
             SUCCESS: 'Successfully Logged In',
             WRONG_INFO: 'Wrong information entered!',
             SERVER_ERROR: 'Server error occured contact developers!'
         }
-        
+
         // Checking for server issues
         if (!response) return;
 
         switch (response) {
             case 'founder_logged_in':
                 toast.success(LOGIN_MSGS.SUCCESS)
+                saveLoginStateAs('FOUNDER');
                 setTimeout(() => {
-                    nav("/founder", { replace: true })
+                    nav(DASHBOARD_URL.FOUNDER, { replace: true });
                 }, 2000);
                 break;
 
             case 'user_logged_in':
                 toast.success(LOGIN_MSGS.SUCCESS)
+                saveLoginStateAs('USER');
                 setTimeout(() => {
-                    nav("/user/self", { replace: true })
+                    nav("/user/self", { replace: true });
                 }, 2000)
                 break;
 
             case 'admin_logged_in':
+                saveLoginStateAs('ADMIN');
                 toast.success(LOGIN_MSGS.SUCCESS)
                 setTimeout(() => {
-                    nav("/admin", { replace: true })
+                    nav("/admin", { replace: true });
                 }, 2000)
                 break;
 
             case 'wrong_information':
+                clearLoginState();
                 toast.warn(LOGIN_MSGS.WRONG_INFO);
                 break;
+
             default:
                 toast.error(LOGIN_MSGS.SERVER_ERROR);
                 break;
@@ -88,10 +119,10 @@ export default function Login({setTargetEmail}) {
                     <div>
                         <label htmlFor="password">Enter Password</label>
                         <input required id="password" type="password" value={password} onInput={(e) => { setpass(e.target.value) }} />
-                        <a style={{cursor:"pointer"}} onClick={handleForgetPassword}>forgot password?</a>
+                        <a style={{ cursor: "pointer" }} onClick={handleForgetPassword}>forgot password?</a>
                     </div>
                 </form>
-                    <input onClick={()=>document.querySelector("#formlogin").requestSubmit()} className="submit" type="submit" value='SIGN IN' />
+                <input onClick={() => document.querySelector("#formlogin").requestSubmit()} className="submit" type="submit" value='SIGN IN' />
             </main>
             <footer className="ftr">© 2025 AH Consulting LLC. All rights reserved</footer>
         </div>
