@@ -2,244 +2,299 @@ import { useNavigate, useLocation } from "react-router-dom"
 import { useState, useRef, useEffect } from "react";
 import { BiArrowBack, BiCaretDownCircle } from "react-icons/bi";
 import { toast } from "react-toastify";
+import { restApi } from "../ext_components/fetch";
+import { ERRORS } from "../ext_components/env";
 
 export default function CompanySetup() {
 
     const navs = useNavigate()
     const loc = useLocation()
 
-// styling and other
-const [OpenBox, setBox] = useState(-1)
-const [opendialog, setdialog] = useState(false)
+    // styling and other
+    const [OpenBox, setBox] = useState(-1)
+    const [opendialog, setdialog] = useState(false)
 
-// datae
-const [companyData, setCompData] = useState([])         //companies data from backend
-const [mode, setMode] = useState(loc.state?.tab || "add")    //add - New Company, manage - Manage Company
-const [adminData, setAdminData] = useState({
-        org_name: '', org_loc: '', admin_name: '', admin_email: ''
-    });
-const [dataRec, setRec] = useState({
-        admin_name: '', admin_email: ''
-    })
+    // datae
+    const [companyData, setCompData] = useState([])         //companies data from backend
+    const [mode, setMode] = useState(loc.state?.tab || "add")    //add - New Company, manage - Manage Company
+    const [adminData, setAdminData] = useState({
+            org_name: '', org_loc: '', admin_name: '', admin_email: ''
+        });
+    const [dataRec, setRec] = useState({
+            admin_name: '', admin_email: ''
+        })
 
-// validations
-const [error, setError] = useState('')
-const [manage_error, setmer] = useState('')
-const [fetchingInd, setFInd] = useState(-1)   
+    // validations
+    const [error, setError] = useState('')
+    const [manage_error, setmer] = useState('')
+    const [fetchingInd, setFInd] = useState(-1)   
 
-const ref1 = useRef(null)
-const ref2 = useRef(null)
+    const ref1 = useRef(null)
+    const ref2 = useRef(null)
 
-useEffect(()=>{
-// data model for comp data
-/* [
-        {org_name: '', 
-        admins: [
-            [id, name, email]
-        ],
-        status: ''
+    // useEffect(()=>{
+    // data model for comp data
+    /* [
+            {org_name: '', 
+            admins: [
+                [id, name, email]
+            ],
+            status: ''
+            }
+        ]
+        */
+        // const data_comp = [
+        //     {org_name: "Samsung ORG",
+        //     admins: [
+        //             ["0X1ff", "Ali Zubair Khan", "alizubairkhan1234@gmail.com"]
+        //         ],
+        //         status: 1
+        //     },
+        //     {org_name: "XYZ Global",
+        //     admins: [
+        //             ["0X1dd", "Ali Muhammad Umer", "umerali333@yahoo.com"]
+        //         ],
+        //         status: 1
+        //     },
+        //     {org_name: "ABC Head office",
+        //     admins: [
+        //             ["0X3cd", "Faisal Rasheed", "frasheed9@hotmail.com"]
+        //         ],
+        //         status: 0
+        //     },
+        // ]
+        // setCompData(data_comp)
+    // }, []);
+
+    useEffect(() => {
+        (async () => {
+            if (mode !== 'manage' || companyData.length) return;
+            const response = await restApi('/auth/founders/get/company-management-list', {}, toast, navs);
+            if (!response) return;
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list
+            // response.nextPage
+            const COMPANY_PARAM = {
+                PUBLIC_ID: 0,
+                NAME: 1,
+                ADMIN_NAMES: 2
+            }
+            // ===ResponseType===
+
+            // Feeding companies information
+            setCompData(response.list.map(data => ({
+                org_name: data[COMPANY_PARAM.NAME],
+                admins: data[COMPANY_PARAM.ADMIN_NAMES].map(adminName => [
+                    '0X1ff', adminName, 'hello@world.com'
+                ]),
+                status: 1
+            })));
+        })();
+
+    }, [mode]);
+
+    // making panels
+    const panelLike = (category) => {
+        const add_comp= ref1.current;
+        const manage_comp = ref2.current;
+        switch (category) {
+            case 1:
+                add_comp.classList.add("slider")
+                manage_comp.classList.remove("slider")
+                setMode("add")
+                break;
+            case 2:
+                add_comp.classList.remove("slider")
+                manage_comp.classList.add("slider")
+                setMode("manage")
+                break;
+            default:
+                add_comp.classList.remove("slider")
+                manage_comp.classList.remove("slider")
+                setMode("")
+                break;
         }
-    ]
-    */
-   const data_comp = [
-    {org_name: "Samsung ORG",
-     admins: [
-            ["0X1ff", "Ali Zubair Khan", "alizubairkhan1234@gmail.com"]
-        ],
-        status: 1
-    },
-    {org_name: "XYZ Global",
-     admins: [
-            ["0X1dd", "Ali Muhammad Umer", "umerali333@yahoo.com"]
-        ],
-        status: 1
-    },
-    {org_name: "ABC Head office",
-     admins: [
-            ["0X3cd", "Faisal Rasheed", "frasheed9@hotmail.com"]
-        ],
-        status: 0
-    },
-]
-setCompData(data_comp)
-}, [])
-
-// making panels
-const panelLike = (category) => {
-    const add_comp= ref1.current;
-    const manage_comp = ref2.current;
-    switch (category) {
-        case 1:
-            add_comp.classList.add("slider")
-            manage_comp.classList.remove("slider")
-            setMode("add")
-            break;
-        case 2:
-            add_comp.classList.remove("slider")
-            manage_comp.classList.add("slider")
-            setMode("manage")
-            break;
-        default:
-            add_comp.classList.remove("slider")
-            manage_comp.classList.remove("slider")
-            setMode("")
-            break;
     }
-}
 
-// function for add admin data
-const handlingAdminData = (e) => {
-    let {name, value} = e.target
-    setAdminData(pre => ({
-        ...pre,
-        [name]: value.trim()
-    }))
-}
+    // function for add admin data
+    const handlingAdminData = (e) => {
+        let {name, value} = e.target
+        setAdminData(pre => ({
+            ...pre,
+            [name]: value.trim()
+        }))
+    }
 
-// fields reset
-const Resetfield = () => {
-    setAdminData({org_name: '', org_loc: '', admin_name: '', admin_email: ''})
-    setError('')
-}
-const SetupNewComp = (e) => {
-    e.preventDefault();
+    // fields reset
+    const Resetfield = () => {
+        setAdminData({org_name: '', org_loc: '', admin_name: '', admin_email: ''})
+        setError('')
+    }
+    const SetupNewComp = (adminFormData) => {
+        let vch = false;
+
+        const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
+        let emailExist = false;
+        
+        companyData.forEach(element => {    
+            let el = element['admins'][0];
+            let e = el[2];
+            if(e === adminFormData.admin_email) emailExist = true;
+        });
+        
+        adminFormData.org_name = adminFormData.org_name.trim();
+        adminFormData.org_loc = adminFormData.org_loc.trim();
+        adminFormData.admin_name = adminFormData.admin_name.trim();
+
+        // validation checks
+        if(adminFormData.org_name.length < 3) {
+            setError('Organization name length must be greater than 3 words')
+            vch = true;
+        }else if(adminFormData.org_loc.length < 9){
+            setError('Please specify organization location in detail')
+            vch = true;
+        }else if(emailExist){
+            setError('This email already exists')
+            vch = true;
+        }else if( !nameRegex.test(adminFormData.admin_name) ){
+            setError('Please enter appropriate admin name')
+            vch = true;
+        }
+
+        if(!vch) {
+            (async () => {
+
+                // call function here to connect with database
+                const response = await restApi('/auth/founders/add_company', {
+                    body: {
+                        adminName: adminFormData.admin_name,
+                        adminEmail: adminFormData.admin_email,
+                        orgName: adminFormData.org_name,
+                        orgLocation: adminFormData.org_loc
+                    }
+                }, toast, navs);
+                if (!response) return;
+
+                if (response.msg === 'success')
+                    toast.success("Company Setup Successfully!")
+                else
+                    toast.error(ERRORS.CNT_DEV);
+                
+                // Handing over control back to frontend
+                Resetfield();
+            })();
+        }else {
+            return;
+        }
+
+    }
+
+    // manage comp
+    const AdminBox = (index) => {
+        if(index !== OpenBox) {
+            setBox(index)
+        }else {
+            setBox(-1)
+        }
+    }
+    const reset = () => {
+        setmer('')
+        setdialog('')
+        setRec({
+            admin_name: '', admin_email: ''
+        })
+        document.body.style.overflow = "auto"
+    }
+    const handleInp = (e) => {
+        let {name, value} = e.target
+        setRec(pre => ({
+            ...pre,
+            [name]: value
+        }))
+    }
+    const FormSubmit = () => {
+        document.querySelector("#manage-admin").requestSubmit()
+    }
+    const CustomizeAdmin = (e) => {
+        e.preventDefault()
+    const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
+    let emailExist = false;
     let vch = false;
 
-const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
-let emailExist = false;
-    
-    companyData.forEach(element => {    
-    let el = element['admins'][0];
-    let e = el[2]
-        if(e === adminData.admin_email) {emailExist = true;}
-    });
+        companyData.forEach(element => {            
+            let el = element['admins'][0];
+            let e = el[2]
 
-    // validation checks
-    if(adminData.org_name.trim().split('').length < 3) {
-        setError('Organization name length must be greater than 3 words')
-        vch = true;
-    }else if(adminData.org_loc.trim().split('').length < 9){
-        setError('Please specify organization location in detail')
-        vch = true;
-    }else if(emailExist){
-        setError('This email already exists')
-        vch = true;
-    }else if( !nameRegex.test(adminData.admin_name.trim()) ){
-        setError('Please enter appropriate admin name')
-        vch = true;
-    }
+            if(e === dataRec.admin_email) {
+                emailExist = true;            
+            }
+        });
 
-    if(!vch) {
-        Resetfield();
-        toast.success("Company Setup Successfully!")
-        // call function here to connect with database
-    }else {
-        return;
-    }
-
-}
-
-// manage comp
-const AdminBox = (index) => {
-    if(index !== OpenBox) {
-        setBox(index)
-    }else {
-        setBox(-1)
-    }
-}
-const reset = () => {
-    setmer('')
-    setdialog('')
-    setRec({
-        admin_name: '', admin_email: ''
-    })
-    document.body.style.overflow = "auto"
-}
-const handleInp = (e) => {
-    let {name, value} = e.target
-    setRec(pre => ({
-        ...pre,
-        [name]: value
-    }))
-}
-const FormSubmit = () => {
-    document.querySelector("#manage-admin").requestSubmit()
-}
-const CustomizeAdmin = (e) => {
-    e.preventDefault()
-const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
-let emailExist = false;
-let vch = false;
-
-    companyData.forEach(element => {            
-        let el = element['admins'][0];
-        let e = el[2]
-
-        if(e === dataRec.admin_email) {
-            emailExist = true;            
+        // validation checks
+        if(!nameRegex.test(dataRec.admin_name)) {
+            setmer("Admin name must be appropriate")
+            vch = true;
+        }else if(dataRec.admin_name.trim().length < 4){
+            setmer("Admin name must contain at least 5 words")
+            vch = true;
+        }else if(emailExist){
+            setmer('This email already exists')
+            vch = true;
         }
-    });
 
-    // validation checks
-    if(!nameRegex.test(dataRec.admin_name)) {
-        setmer("Admin name must be appropriate")
-        vch = true;
-    }else if(dataRec.admin_name.trim().length < 4){
-        setmer("Admin name must contain at least 5 words")
-        vch = true;
-    }else if(emailExist){
-        setmer('This email already exists')
-        vch = true;
+        if(!vch) {
+            toast.success("Admin Added Succesfully!")
+
+            // adding to list
+            setCompData(pre => 
+                pre.map((com, ind) => 
+                    fetchingInd === ind ?
+                    {
+                        ...com,
+                        admins: [...com.admins, ["", dataRec.admin_name, dataRec.admin_email]]
+                    } : com
+                )
+            )
+            reset();
+            // call function here to connect with database
+        }else {
+            return;
+        }
     }
+    const addingAdmin = (id) => {
+        setdialog(true)
+        setFInd(id)
+        document.body.style.overflow = "hidden"
+    }
+    const StatusChange = (name_org, statusgot) => {
+        
+        const dec = window.confirm(`Are you sure to ${statusgot ? "Inactivate" : "Activate"} ${name_org}`)
 
-    if(!vch) {
-        toast.success("Admin Added Succesfully!")
-
-        // adding to list
-        setCompData(pre => 
-            pre.map((com, ind) => 
-                fetchingInd === ind ?
-                {
-                    ...com,
-                    admins: [...com.admins, ["", dataRec.admin_name, dataRec.admin_email]]
-                } : com
+        let ind = 0;
+        for (let i = 0; i < companyData.length; i++) {    
+            if(companyData[i].org_name === name_org){
+                ind = i;
+                break;
+            }
+        }
+        if(dec){
+                setCompData(pre => 
+            pre.map((item, index)=>
+            index === ind ?
+                {...item, status: !statusgot}
+                : item 
             )
         )
-        reset();
-        // call function here to connect with database
-    }else {
-        return;
-    }
-}
-const addingAdmin = (id) => {
-    setdialog(true)
-    setFInd(id)
-    document.body.style.overflow = "hidden"
-}
-const StatusChange = (name_org, statusgot) => {
-    
-    const dec = window.confirm(`Are you sure to ${statusgot ? "Inactivate" : "Activate"} ${name_org}`)
-
-    let ind = 0;
-    for (let i = 0; i < companyData.length; i++) {    
-        if(companyData[i].org_name === name_org){
-            ind = i;
-            break;
+        }else {
+            return;
         }
-    }
-    if(dec){
-            setCompData(pre => 
-        pre.map((item, index)=>
-        index === ind ?
-            {...item, status: !statusgot}
-            : item 
-        )
-    )
-    }else {
-        return;
-    }
 
-}
+    }
 
     return(
         <section className="comp_setup">
@@ -256,7 +311,10 @@ const StatusChange = (name_org, statusgot) => {
                     <div className="add-comp">
                         <p style={{margin:"15px 7px", color:"var(--danger)", width:"100%"}}>{error}</p>
                         {/* form */}
-                        <form id="admindata" onSubmit={SetupNewComp}>
+                        <form id="admindata" onSubmit={(e) => {
+                                e.preventDefault();
+                                SetupNewComp(adminData);
+                            }}>
                             <div>
                                 <label htmlFor="org-name">Organization Name</label>
                                 <input required id="org-name" name="org_name" type="text" value={adminData.org_name} onChange={handlingAdminData} placeholder="Enter Organization's name"/>
