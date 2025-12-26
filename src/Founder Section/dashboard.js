@@ -5,10 +5,13 @@ import "../CombinedCSS/founder/founder.css"
 import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { toast } from "react-toastify"
+import { restApi } from "../ext_components/fetch"
+import { ERRORS } from "../ext_components/env"
 
 export default function Dashboard() {
 
     // data from backend
+    const nav = useNavigate();
     const [companiesData, setCompData] = useState([])
     const [usersData, setUsersData] = useState([])
     const [tableContent, settablecontent] = useState([])
@@ -30,7 +33,43 @@ export default function Dashboard() {
 
     // backend fetching
     useEffect(()=>{
-        // companies data fetching from backend
+        const numFormatter = new Intl.NumberFormat("en-US");
+
+        (async () => {
+
+            // Requesting backend data
+            const response = await restApi("/auth/founders/dashboard-components", {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.activeCompanies
+            // response.feedbacksInProgress
+            // response.totalParticipants
+            // response.overallCompletion
+            // response.adminLogs = {
+            //     data: [
+            //         string, // Company Name
+            //         string, // Admin Name
+            //         number, // Rounds in progress
+            //         string, // Completion
+            //         number  // Last login
+            //     ][],
+            //     nextPage: number | null
+            // };
+            // ===ResponseType===
+
+            setNavsData([
+                numFormatter.format(response.activeCompanies),
+                numFormatter.format(response.feedbacksInProgress),
+                numFormatter.format(response.totalParticipants),
+                numFormatter.format(response.overallCompletion)
+            ]);
+        })();
         
         // [comp_id, comp_name]     active companies
         const samplecomp = [
@@ -51,8 +90,7 @@ export default function Dashboard() {
         setUsersData(sampleadmin)
 
         /* navs data [active companies, feedbacks in progress, total participants, total completition] */
-        const navsdisplay = ["12", "28", "1,432", "72"]
-        setNavsData(navsdisplay);
+        
 
         /* table of content [
         // {comp_name: company name, admin: [a1, a2,..], rounds: progress, participants: number of participants, completion: rate of complition, llogin: last login]

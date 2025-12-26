@@ -54,7 +54,7 @@ export default function Login({ setTargetEmail }) {
                 pass
             },
             responseType: 'TEXT',
-        }, toast);
+        }, toast, nav);
 
         const LOGIN_MSGS = {
             SUCCESS: 'Successfully Logged In',
