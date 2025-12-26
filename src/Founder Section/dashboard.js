@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import { toast } from "react-toastify"
 import { restApi } from "../ext_components/fetch"
 import { ERRORS } from "../ext_components/env"
+import { formatUnixToDate } from "../ext_components/data_format"
 
 export default function Dashboard() {
 
@@ -61,33 +62,54 @@ export default function Dashboard() {
             //     ][],
             //     nextPage: number | null
             // };
+            const ADMIN_LOG_DATA = {
+                COMPANY_NAME: 0,
+                ADMIN_NAME: 1,
+                ROUNDS_IN_PROG: 2,
+                COMPLETION: 3,
+                LAST_LOGIN: 4
+            }
             // ===ResponseType===
 
+            // Updating dashboard nav values
             setNavsData([
                 numFormatter.format(response.activeCompanies),
                 numFormatter.format(response.feedbacksInProgress),
                 numFormatter.format(response.totalParticipants),
                 numFormatter.format(response.overallCompletion)
             ]);
+
+            // Updating dashboard table values
+            settablecontent(response.adminLogs.data.map(data => {
+                const lastLoginDate = formatUnixToDate(data[ADMIN_LOG_DATA.LAST_LOGIN])
+                return {
+                    comp_name: data[ADMIN_LOG_DATA.COMPANY_NAME],
+                    admins: [data[ADMIN_LOG_DATA.ADMIN_NAME]],
+                    rounds: data[ADMIN_LOG_DATA.ROUNDS_IN_PROG],
+                    participants: 1,
+                    completions: data[ADMIN_LOG_DATA.COMPLETION],
+                    llogin: lastLoginDate
+                }
+            }));
         })();
         
         // [comp_id, comp_name]     active companies
-        const samplecomp = [
-            ["0Cdadad", "Samsung ORG"],
-            ["0Camama", "XYZ Global"],
-            ["0Clplpl", "ABC Head office"]
-        ]
-        setCompData(samplecomp)
+        // const samplecomp = [
+        //     ["0Cdadad", "Samsung ORG"],
+        //     ["0Camama", "XYZ Global"],
+        //     ["0Clplpl", "ABC Head office"]
+        // ]
+        // setCompData(samplecomp)
 
         // admin data fetching from backend
         // [comp_id, admin_id, admin_name, deadline]    the query must be for persons on which feedback report is not completed
-        const sampleadmin = [
-            ["0Cdadad", "1Bdadad", "Juniad khan", "24-Aug-2025"],
-            ["0Cdadad", "2Bdadad", "Ali Ahmed", "16-Aug-2025"],
-            ["0Camama", "1Bamama",  "Kamran Khurum", "14-Aug-2025"],
-            ["0Clplpl", "1Blplpl", "Danish Muhammad Ali", "10-Dec-2025"],
-        ]
-        setUsersData(sampleadmin)
+        // const sampleadmin = [
+        //     ["0Cdadad", "1Bdadad", "Juniad khan", "24-Aug-2025"],
+        //     ["0Cdadad", "2Bdadad", "Ali Ahmed", "16-Aug-2025"],
+        //     ["0Camama", "1Bamama",  "Kamran Khurum", "14-Aug-2025"],
+        //     ["0Clplpl", "1Blplpl", "Danish Muhammad Ali", "10-Dec-2025"],
+        // ]
+        // setUsersData(sampleadmin)
 
         /* navs data [active companies, feedbacks in progress, total participants, total completition] */
         
@@ -121,7 +143,7 @@ export default function Dashboard() {
                 llogin: "21-Dec-2025"
             },
         ]
-        settablecontent(contTable);
+        // settablecontent(contTable);
 
     }, [])
 
