@@ -4,6 +4,15 @@ import "../CombinedCSS/founder/dialog.css"
 import { BiArrowBack } from "react-icons/bi";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom"
+import { restApi } from "../ext_components/fetch";
+import { toast } from "react-toastify";
+import { ERRORS } from "../ext_components/env";
+
+// ENUM
+const COMPANY_DETAIL = {
+    ID: 0,
+    NAME: 1
+}
 
 export default function QuestionsRoom() {
     const loc = useLocation();
@@ -15,7 +24,10 @@ export default function QuestionsRoom() {
     const [errorExist, setErrorExist] = useState('')
     const [modeofOper, setOpMode] = useState('');   //Q - Question, O - Openended
     const [inputquestion, setInputquestion] = useState('')
-    const [comp_name, setComp_name] = useState('')
+    const [compDat, setCompDat] = useState({
+        id: null,    // string | null
+        name: ''
+    });
     const [questions, setQuestions] = useState([])
     const [openEnded, setOpenended] = useState([])
 
@@ -26,29 +38,73 @@ export default function QuestionsRoom() {
         if(clientDetails.length === 0) {
             navs("/founder", {replace: true})
         }else if (clientDetails.length > 0){
-            setComp_name(clientDetails[1])
+            setCompDat({
+                id: clientDetails[COMPANY_DETAIL.ID],
+                name: clientDetails[COMPANY_DETAIL.NAME]
+            });
         }
-    }, [])
+    }, []);
 
     // fetching fake qna & open ended
     useEffect (()=>{
         // bilal must use comp_id only to fetch questions and other open ended questions
-        const qinBack = [
-            ["1Xfhayur", "This is first question about how you are going?"],
-            ["2Xftaylr", "This is second question about what are you doing?"],
-            ["3Xfhrauk", "This is third question about what happining?"],
-            ["4FGLPomm", "This is fourth question about how old you are?"],
-        ]
-        const oinBack = [
-            ["pskmdriw", "This is first opended question?"],
-            ["psoondjs", "This is second openended question?"],
-            ["owydjala", "This is third openended question?"],
-            ["pqfvxlux", "This is fourth openended question?"],
-        ]
-        setQuestions(qinBack);
-        setOpenended(oinBack);
+        if (compDat.id) return;
 
-    }, [])
+        (async () => {
+            const response = await restApi('/auth/founders/get/company-questions', {}, toast, navs);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.questions (array)
+            // response.questions enum
+            const QUESTION = {
+                ID: 0,
+                TEXT: 1,
+                TYPE: 2
+            }
+            // response.questions.[TYPE]
+            const QUESTION_TYPE = {
+                REMARK_BASED: 0,
+                OPEN_ENDED: 1
+            }
+            // ===ResponseType===
+
+            setQuestions(response.questions.filter(
+                data => data[QUESTION.TYPE] === QUESTION_TYPE.REMARK_BASED
+            ).map(data => [
+                data[QUESTION.ID],
+                data[QUESTION.TEXT]
+            ]));
+
+            setOpenended(response.questions.filter(
+                data => data[QUESTION.TYPE] === QUESTION_TYPE.OPEN_ENDED
+            ).map(data => [
+                data[QUESTION.ID],
+                data[QUESTION.TEXT]
+            ]));
+        })();
+
+        // const qinBack = [
+        //     ["1Xfhayur", "This is first question about how you are going?"],
+        //     ["2Xftaylr", "This is second question about what are you doing?"],
+        //     ["3Xfhrauk", "This is third question about what happining?"],
+        //     ["4FGLPomm", "This is fourth question about how old you are?"],
+        // ]
+        // const oinBack = [
+        //     ["pskmdriw", "This is first opended question?"],
+        //     ["psoondjs", "This is second openended question?"],
+        //     ["owydjala", "This is third openended question?"],
+        //     ["pqfvxlux", "This is fourth openended question?"],
+        // ]
+        // setQuestions(qinBack);
+        // setOpenended(oinBack);
+
+    }, [compDat])
 
     // questions
     const EditQuestion = (q_id) => {
@@ -166,7 +222,7 @@ export default function QuestionsRoom() {
             </div>
             
             <div className="heading_name">
-                <div>Client:</div> <div>{comp_name}</div>
+                <div>Client:</div> <div>{compDat.name}</div>
             </div>
 
         {/* sections for my questions and open ended question */}

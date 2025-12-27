@@ -1,9 +1,9 @@
 
-import { useNavigate } from "react-router-dom"
 import { BiArrowBack } from "react-icons/bi"
+import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react";
 
 import "../CombinedCSS/founder/btn_classic.css"
-import { useEffect, useState } from "react";
 import { isArray } from "chart.js/helpers";
 import { restApi } from "../ext_components/fetch";
 import { toast } from "react-toastify";
@@ -11,9 +11,9 @@ import { ERRORS } from "../ext_components/env";
 
 export default function SelectionCompany() {
     
-    const [regComp, setregcomps] = useState([]);
-
     const navs = useNavigate()
+    
+    const [regComp, setregcomps] = useState([]);
 
     // fetching fake data;
     // data model [ [comp1_id, comp1_name], [comp2_id, comp2_name], ...  ]
