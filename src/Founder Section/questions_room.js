@@ -6,157 +6,157 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom"
 
 export default function QuestionsRoom() {
-const loc = useLocation();
-const navs = useNavigate();
+    const loc = useLocation();
+    const navs = useNavigate();
 
-const [opendialog, setdialog] = useState(false);
-const [modeOfDia, setDiaMode] = useState('');
-const [GottenIndex, setGottenIndex] = useState()
-const [errorExist, setErrorExist] = useState('')
-const [modeofOper, setOpMode] = useState('');   //Q - Question, O - Openended
-const [inputquestion, setInputquestion] = useState('')
-const [comp_name, setComp_name] = useState('')
-const [questions, setQuestions] = useState([])
-const [openEnded, setOpenended] = useState([])
+    const [opendialog, setdialog] = useState(false);
+    const [modeOfDia, setDiaMode] = useState('');
+    const [GottenIndex, setGottenIndex] = useState()
+    const [errorExist, setErrorExist] = useState('')
+    const [modeofOper, setOpMode] = useState('');   //Q - Question, O - Openended
+    const [inputquestion, setInputquestion] = useState('')
+    const [comp_name, setComp_name] = useState('')
+    const [questions, setQuestions] = useState([])
+    const [openEnded, setOpenended] = useState([])
 
-let clientDetails = loc.state?.reg_comp || []
+    let clientDetails = loc.state?.reg_comp || []
 
-// default behaviour & data extracting and questions
-useEffect(()=>{
-    if(clientDetails.length === 0) {
-        navs("/founder", {replace: true})
-    }else if (clientDetails.length > 0){
-        setComp_name(clientDetails[1])
-    }
-}, [])
-
-// fetching fake qna & open ended
-useEffect (()=>{
-// bilal must use comp_id only to fetch questions and other open ended questions
-const qinBack = [
-    ["1Xfhayur", "This is first question about how you are going?"],
-    ["2Xftaylr", "This is second question about what are you doing?"],
-    ["3Xfhrauk", "This is third question about what happining?"],
-    ["4FGLPomm", "This is fourth question about how old you are?"],
-]
-const oinBack = [
-    ["pskmdriw", "This is first opended question?"],
-    ["psoondjs", "This is second openended question?"],
-    ["owydjala", "This is third openended question?"],
-    ["pqfvxlux", "This is fourth openended question?"],
-]
-setQuestions(qinBack);
-setOpenended(oinBack);
-
-}, [])
-
-// questions
-const EditQuestion = (q_id) => {
-    openBox();
-    setDiaMode("edit");
-
-    let index = 0;
-    for (let i = 0; i < questions.length; i++) {
-        if (questions[i][0] === q_id) {
-            index = i;
-            break;
+    // default behaviour & data extracting and questions
+    useEffect(()=>{
+        if(clientDetails.length === 0) {
+            navs("/founder", {replace: true})
+        }else if (clientDetails.length > 0){
+            setComp_name(clientDetails[1])
         }
-    }
-    setGottenIndex(index);
-    setInputquestion(questions[index][1])
-}
-const DelQuestion = (q_id) => {    
-    let decision = window.confirm("Are you sure to delete this question?")
-    if(decision) setQuestions(pre => pre.filter(item => item[0] !== q_id ))
-}
+    }, [])
 
-// openended
-const EditOpenended = (q_id) => {
-    openBox();
-    setDiaMode("edit");
+    // fetching fake qna & open ended
+    useEffect (()=>{
+        // bilal must use comp_id only to fetch questions and other open ended questions
+        const qinBack = [
+            ["1Xfhayur", "This is first question about how you are going?"],
+            ["2Xftaylr", "This is second question about what are you doing?"],
+            ["3Xfhrauk", "This is third question about what happining?"],
+            ["4FGLPomm", "This is fourth question about how old you are?"],
+        ]
+        const oinBack = [
+            ["pskmdriw", "This is first opended question?"],
+            ["psoondjs", "This is second openended question?"],
+            ["owydjala", "This is third openended question?"],
+            ["pqfvxlux", "This is fourth openended question?"],
+        ]
+        setQuestions(qinBack);
+        setOpenended(oinBack);
 
-    let index = 0;
-    for (let i = 0; i < openEnded.length; i++) {
-        if (openEnded[i][0] === q_id) {
-            index = i;
-            break;
-        }
-    }
-    setGottenIndex(index);
-    setInputquestion(openEnded[index][1])
-}
-const DeleteOpenended = (q_id) => {
-    let decision = window.confirm("Are you sure to delete this question?")
-    if(decision) setOpenended(pre => pre.filter(item => item[0] !== q_id))   
-    setOpMode('')
-}
+    }, [])
 
-const FormSubmit = () => {
-    document.querySelector("#gotQO").requestSubmit();
-}
-const openBox = () => {
-    setdialog(true);
-    document.body.style.overflow= "hidden"
-}
-const reset = () => {
-    setdialog(false);
-    setDiaMode('');
-    setOpMode('');
-    setInputquestion('');
-    setGottenIndex();
-    setErrorExist('')
-    document.body.style.overflow = "auto";
-}
-const inputChanges = (e)=>{
-    let {value} = e.target
-    setInputquestion(value)
-}
-const CustomizeQO = (e) => {
-    e.preventDefault();
+    // questions
+    const EditQuestion = (q_id) => {
+        openBox();
+        setDiaMode("edit");
 
-    if(modeofOper === 'Q') {
-        if(modeOfDia === "edit"){
-            if(inputquestion.trim('') === (questions[GottenIndex][1]).trim('')   ){
-                setErrorExist("You have not edit the question yet!")
-                return;
-            }else {
-                questions[GottenIndex][1] = inputquestion
-            }
-        }else if(modeOfDia === "add"){
-            if(inputquestion.trim('') === ''){
-                setErrorExist("You have not typed the question yet!")
-                return;
-            }else {
-                let id = "lkdjfoijsf"   //gen for question from backend
-                questions.push([id, inputquestion])
+        let index = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (questions[i][0] === q_id) {
+                index = i;
+                break;
             }
         }
-    }else if(modeofOper === 'O') {
-        if(modeOfDia === "edit"){
-            if(inputquestion.trim('') === (openEnded[GottenIndex][1]).trim('') ){
-                setErrorExist("You have not edit the question yet!")
-                return;
-            }else {
-                openEnded[GottenIndex][1] = inputquestion
-            }
-        }else if(modeOfDia === "add"){
-            if(inputquestion.trim('') === '' ){
-                setErrorExist("You have not typed the question yet!")
-                return;
-            }else {
-                let id = "fkdjlkjdsf" //gen for openended from backend
-                openEnded.push([id, inputquestion])
+        setGottenIndex(index);
+        setInputquestion(questions[index][1])
+    }
+    const DelQuestion = (q_id) => {    
+        let decision = window.confirm("Are you sure to delete this question?")
+        if(decision) setQuestions(pre => pre.filter(item => item[0] !== q_id ))
+    }
+
+    // openended
+    const EditOpenended = (q_id) => {
+        openBox();
+        setDiaMode("edit");
+
+        let index = 0;
+        for (let i = 0; i < openEnded.length; i++) {
+            if (openEnded[i][0] === q_id) {
+                index = i;
+                break;
             }
         }
+        setGottenIndex(index);
+        setInputquestion(openEnded[index][1])
     }
-    reset();
-}
+    const DeleteOpenended = (q_id) => {
+        let decision = window.confirm("Are you sure to delete this question?")
+        if(decision) setOpenended(pre => pre.filter(item => item[0] !== q_id))   
+        setOpMode('')
+    }
 
-const Addquestions = (op) => {
-    setDiaMode("add")
-    openBox()
-    setOpMode(op)
-}
+    const FormSubmit = () => {
+        document.querySelector("#gotQO").requestSubmit();
+    }
+    const openBox = () => {
+        setdialog(true);
+        document.body.style.overflow= "hidden"
+    }
+    const reset = () => {
+        setdialog(false);
+        setDiaMode('');
+        setOpMode('');
+        setInputquestion('');
+        setGottenIndex();
+        setErrorExist('')
+        document.body.style.overflow = "auto";
+    }
+    const inputChanges = (e)=>{
+        let {value} = e.target
+        setInputquestion(value)
+    }
+    const CustomizeQO = (e) => {
+        e.preventDefault();
+
+        if(modeofOper === 'Q') {
+            if(modeOfDia === "edit"){
+                if(inputquestion.trim('') === (questions[GottenIndex][1]).trim('')   ){
+                    setErrorExist("You have not edit the question yet!")
+                    return;
+                }else {
+                    questions[GottenIndex][1] = inputquestion
+                }
+            }else if(modeOfDia === "add"){
+                if(inputquestion.trim('') === ''){
+                    setErrorExist("You have not typed the question yet!")
+                    return;
+                }else {
+                    let id = "lkdjfoijsf"   //gen for question from backend
+                    questions.push([id, inputquestion])
+                }
+            }
+        }else if(modeofOper === 'O') {
+            if(modeOfDia === "edit"){
+                if(inputquestion.trim('') === (openEnded[GottenIndex][1]).trim('') ){
+                    setErrorExist("You have not edit the question yet!")
+                    return;
+                }else {
+                    openEnded[GottenIndex][1] = inputquestion
+                }
+            }else if(modeOfDia === "add"){
+                if(inputquestion.trim('') === '' ){
+                    setErrorExist("You have not typed the question yet!")
+                    return;
+                }else {
+                    let id = "fkdjlkjdsf" //gen for openended from backend
+                    openEnded.push([id, inputquestion])
+                }
+            }
+        }
+        reset();
+    }
+
+    const Addquestions = (op) => {
+        setDiaMode("add")
+        openBox()
+        setOpMode(op)
+    }
 
     return(
         <section className="qroom">
