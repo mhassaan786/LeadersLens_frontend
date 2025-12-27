@@ -1,5 +1,5 @@
 import { replace } from 'react-router-dom';
-import { BACKEND, LOGIN_PARAM_NAME } from './env';
+import { BACKEND, ERRORS, LOGIN_PARAM_NAME } from './env';
 
 export async function restApi(
     absoluteUrl, // string
@@ -45,6 +45,8 @@ export async function restApi(
                 toast.warn('Try updating your broswer or refresh the page');
             else if (e.responseCode === 401)
                 nav(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true`, { replace: true });
+            else
+                toast.error(ERRORS.CNT_DEV);
         }
         else {
             toast.error('Failed to connect to the servers');
