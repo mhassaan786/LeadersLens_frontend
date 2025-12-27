@@ -18,7 +18,6 @@ export async function restApi(
     };
     let respData = null;
     if (body) {
-        console.log(body);
         opt = {
             ...opt,
             method: 'POST',
