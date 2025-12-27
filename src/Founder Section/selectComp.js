@@ -5,33 +5,58 @@ import { BiArrowBack } from "react-icons/bi"
 import "../CombinedCSS/founder/btn_classic.css"
 import { useEffect, useState } from "react";
 import { isArray } from "chart.js/helpers";
+import { restApi } from "../ext_components/fetch";
+import { toast } from "react-toastify";
+import { ERRORS } from "../ext_components/env";
 
 export default function SelectionCompany() {
     
-const [regComp, setregcomps] = useState([]);
+    const [regComp, setregcomps] = useState([]);
 
-const navs = useNavigate()
+    const navs = useNavigate()
 
-// fetching fake data;
-// data model [ [comp1_id, comp1_name], [comp2_id, comp2_name], ...  ]
-useEffect(()=>{
-    const data = [
-        [1234, "Samsung ORG"],
-        [5678, "XYZ Global"]
-    ]
-    setregcomps(data)
-}, [])
+    // fetching fake data;
+    // data model [ [comp1_id, comp1_name], [comp2_id, comp2_name], ...  ]
+    useEffect(()=>{
+        // const data = [
+        //     [1234, "Samsung ORG"],
+        //     [5678, "XYZ Global"]
+        // ]
+        // setregcomps(data)
+        (async () => {
+            const response = await restApi('/auth/founders/get/formal-company-list', {}, toast, navs);
+            if (!response) return;
 
-// redirecting to the questions
-const redirect = (comp_id) => {
-let comp_get, gotten_index;
-    for(let i = 0; i < regComp.length; i++){
-        comp_get = regComp[i].includes(comp_id)
-        if(comp_get){gotten_index = i; break}
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.companyList
+            // response.next
+            // respose.companyList ENUM
+            const COMPANIES = {
+                ID: 0,
+                NAME: 1
+            }
+            // ===ResponseType===
+
+            setregcomps(response.companyList.map(data => [data[COMPANIES.ID], data[COMPANIES.NAME]]));
+            
+        })();
+    }, [])
+
+    // redirecting to the questions
+    const redirect = (comp_id) => {
+    let comp_get, gotten_index;
+        for(let i = 0; i < regComp.length; i++){
+            comp_get = regComp[i].includes(comp_id)
+            if(comp_get){gotten_index = i; break}
+        }
+        comp_get = regComp[gotten_index]
+        navs("/founder/questionsroom", {state: {reg_comp: comp_get}})
     }
-    comp_get = regComp[gotten_index]
-    navs("/founder/questionsroom", {state: {reg_comp: comp_get}})
-}
 
     return(
         <div className="choose-comp">
