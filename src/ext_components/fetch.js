@@ -48,6 +48,7 @@ export async function restApi(
                 toast.error(ERRORS.CNT_DEV);
         }
         else {
+            console.log(e);
             toast.error('Failed to connect to the servers');
         }
     }

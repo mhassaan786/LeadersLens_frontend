@@ -6,46 +6,46 @@ import { useState, useRef, useEffect } from "react"
 
 export default function Header({role}) {
 
-const [toggled, settoggleOpened] = useState(false);
-const NavigatePop = useRef(null)
+    const [toggled, settoggleOpened] = useState(false);
+    const NavigatePop = useRef(null)
 
-const Locs = useLocation()
-const Navigate = useNavigate();
-const navs = NavigatePop.current;
+    const Locs = useLocation()
+    const Navigate = useNavigate();
+    const navs = NavigatePop.current;
 
-const offBox = () => {
-    navs.style.opacity = "0%";
-    toggleOptions();
-}
-
-//toggle navs
-useEffect(()=>{
-    if (navs) {
-    navs.style.opacity = toggled ? "100%" : "0%";
-    window.addEventListener("scroll", offBox, {passive: true})
-    }
-}, [toggled])
-
-const toggleOptions = () => {
-    settoggleOpened(pre => !pre)
-}
-
-// redirectOverview
-const redirectOverview = () => {
-    if(!(Locs.pathname==="/users/overview")){
-        Navigate("/users/overview")
-        toggleOptions()
-    }
-   
-}
-// support
-const Support = (pos) => {
-    if(!(Locs.pathname==="/users/support"))
-    {
-        Navigate("/support", {state: {position: pos}})  //make info then enable it
+    const offBox = () => {
+        navs.style.opacity = "0%";
         toggleOptions();
     }
-}
+
+    //toggle navs
+    useEffect(()=>{
+        if (navs) {
+        navs.style.opacity = toggled ? "100%" : "0%";
+        window.addEventListener("scroll", offBox, {passive: true})
+        }
+    }, [toggled])
+
+    const toggleOptions = () => {
+        settoggleOpened(pre => !pre)
+    }
+
+    // redirectOverview
+    const redirectOverview = () => {
+        if(!(Locs.pathname==="/users/overview")){
+            Navigate("/users/overview")
+            toggleOptions()
+        }
+    
+    }
+    // support
+    const Support = (pos) => {
+        if(!(Locs.pathname==="/users/support"))
+        {
+            Navigate("/support", {state: {position: pos}})  //make info then enable it
+            toggleOptions();
+        }
+    }
 
     return(
         <header className="navHeader">
