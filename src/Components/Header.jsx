@@ -3,6 +3,17 @@ import { useLocation, useNavigate } from "react-router-dom"
 import "../CombinedCSS/components.css"
 import { FaUser } from "react-icons/fa"
 import { useState, useRef, useEffect } from "react"
+import { toast } from "react-toastify";
+import { ERRORS, LOGIN_PARAM_NAME } from "../ext_components/env";
+import { restApi } from "../ext_components/fetch";
+import { getLoginState } from "../ext_components/login_state";
+
+// enum
+const API_NAMING = {
+    FOUNDER: 'founders',
+    ADMIN: 'admins',
+    USER: 'users'
+}
 
 export default function Header({role}) {
 
@@ -47,6 +58,36 @@ export default function Header({role}) {
         }
     }
 
+    const getLogout = async (fromAll = false) => {
+        const currentSession = getLoginState();
+        
+        if (currentSession === 'NONE' && fromAll) {
+            toast.warn('Cannot logout from all devices from this device at the moment');
+            return;
+        }
+        if (fromAll) {
+            const reConfirm = window.confirm('You will be loggout out from all device, are you sure ?');
+            if (!reConfirm) return;
+        }
+        
+        const response = await restApi(
+            fromAll ? (
+                `/auth/${API_NAMING[currentSession]}/logout-from-all`
+            ) : (
+                '/auth/get-logout'
+            ), {
+            responseType: 'TEXT'
+        }, toast, Navigate);
+        if (!response) return;
+
+        if (response !== 'success') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+
+        Navigate(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true&${LOGIN_PARAM_NAME.NOTIFY}=true`);
+    }
+
     return(
         <header className="navHeader">
             {/* logo */}
@@ -78,8 +119,8 @@ export default function Header({role}) {
                 )
             }
             
-            <li><button>Logout</button></li>
-            <li><button>Logout from all devices</button></li>
+            <li><button onClick={() => getLogout(false)}>Logout</button></li>
+            <li><button onClick={() => getLogout(true)}>Logout from all devices</button></li>
             </>
             )
         }              

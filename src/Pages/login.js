@@ -23,17 +23,28 @@ export default function Login({ setTargetEmail }) {
         // Checking for session clear request
         const url = new URL(window.location.href);
         const clearLoginInfo = url.searchParams.get(LOGIN_PARAM_NAME.CLEAR_PREV_SESSION);
+        const notifyLogout = url.searchParams.get(LOGIN_PARAM_NAME.NOTIFY);
         if (clearLoginInfo === 'true') {
             clearLoginState();
             url.searchParams.delete(LOGIN_PARAM_NAME.CLEAR_PREV_SESSION);
-            nav(url, { replace: true });
+            nav(`${url.pathname}${url.search}`, { replace: true });
+            return;
         }
-
+        
         // Auto authentication
         const prevSession = getLoginState();
         switch (prevSession) {
             case 'FOUNDER':
                 nav(DASHBOARD_URL.FOUNDER, { replace: true });
+        }
+
+        if (notifyLogout === 'true') {
+            toast.success('Logged out!');
+            setTimeout(() => {
+                url.searchParams.delete(LOGIN_PARAM_NAME.NOTIFY);
+                nav(`${url.pathname}${url.search}`, { replace: true });
+            }, 3000);
+            return;
         }
     }, []);
     
