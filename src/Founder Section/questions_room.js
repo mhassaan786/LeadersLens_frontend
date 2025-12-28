@@ -265,8 +265,8 @@ export default function QuestionsRoom() {
     }
 
     const deleteQuestion = async (
-        questionId,     // Question's id
-        type            // QuestionType: REMARK_BASED | OPEN_ENDED
+        questionId,     // string
+        type            // 'REMARK_BASED' | 'OPEN_ENDED'
     ) => {
 
         const decision = window.confirm("Are you sure to delete this question?");
@@ -285,7 +285,7 @@ export default function QuestionsRoom() {
         if (type === 'REMARK_BASED') DelQuestion(questionId);
         else if (type === 'OPEN_ENDED') DeleteOpenended(questionId);
 
-        setOpMode('')
+        setOpMode('');
         toast.info('Question removed!');
     }
 
