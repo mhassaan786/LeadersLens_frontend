@@ -2,7 +2,7 @@
 import "../CombinedCSS/founder/questions_room.css"
 import "../CombinedCSS/founder/dialog.css"
 import { BiArrowBack } from "react-icons/bi";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom"
 import { restApi } from "../ext_components/fetch";
 import { toast } from "react-toastify";
@@ -31,6 +31,9 @@ export default function QuestionsRoom() {
     const [questions, setQuestions] = useState([])
     const [openEnded, setOpenended] = useState([])
 
+    const CustomizeQO = useRef(() => {});
+    const questionFormElem = useRef(null);
+
     let clientDetails = loc.state?.reg_comp || []
 
     // default behaviour & data extracting and questions
@@ -48,10 +51,14 @@ export default function QuestionsRoom() {
     // fetching fake qna & open ended
     useEffect (()=>{
         // bilal must use comp_id only to fetch questions and other open ended questions
-        if (compDat.id) return;
+        if (!compDat.id) return;
 
         (async () => {
-            const response = await restApi('/auth/founders/get/company-questions', {}, toast, navs);
+            const response = await restApi('/auth/founders/get/company-questions', {
+                body: {
+                    companyId: compDat.id
+                }
+            }, toast, navs);
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -104,7 +111,130 @@ export default function QuestionsRoom() {
         // setQuestions(qinBack);
         // setOpenended(oinBack);
 
-    }, [compDat])
+    }, [compDat]);
+
+    useEffect(() => {
+        console.log(inputquestion);
+        CustomizeQO.current = () => {
+            // e.preventDefault();
+
+            if(GottenIndex !== undefined && inputquestion === (questions[GottenIndex][1])){
+                setErrorExist("You have not edit the question yet!")
+                return;
+            }
+
+            if (modeOfDia === 'add') {
+                (async () => {
+                    if (!compDat.id) return;
+                    const questionType = modeofOper === 'Q' ? 'REMARK_BASED' : 'OPEN_ENDED';
+                    const response = await restApi('/auth/founders/add-question', {
+                        body: {
+                            companyId: compDat.id,
+                            questionText: inputquestion,
+                            questionType
+                        }
+                    }, toast, navs);
+                    if (!response) return;
+
+                    if (response.msg !== 'success') {
+                        toast.error(ERRORS.CNT_DEV);
+                        return;
+                    }
+
+                    // ===ResponseType===
+                    // response.questionId
+                    // ===ResponseType===
+
+                    if (questionType === 'REMARK_BASED')
+                        questions.push([response.questionId, inputquestion]);
+                    else if (questionType === 'OPEN_ENDED')
+                        openEnded.push([response.questionId, inputquestion]);
+
+                    toast.success('Question added!');
+                    reset();
+                })();
+            }
+            else if (modeOfDia === 'edit') {
+                (async () => {
+                    if (!compDat.id) return;
+                    const QUESTION = {
+                        ID: 0,
+                        TEXT: 1
+                    }
+                    const questionType = modeofOper === 'Q' ? 'REMARK_BASED' : 'OPEN_ENDED';
+                    const response = await restApi('/auth/founders/edit-question', {
+                        body: {
+                            questionId: questions[GottenIndex][QUESTION.ID],
+                            questionText: inputquestion
+                        }
+                    }, toast, navs);
+                    if (!response) return;
+    
+                    if (response.msg !== 'success') {
+                        toast.error(ERRORS.CNT_DEV);
+                        return;
+                    }
+    
+                    // ===ResponseType===
+                    // response.newQuestionId
+                    // ===ResponseType===
+
+                    if (modeofOper === 'Q')
+                        questions[GottenIndex] = [response.newQuestionId, inputquestion];
+                    else if (modeofOper === 'O')
+                        openEnded[GottenIndex] = [response.newQuestionId, inputquestion];
+    
+                    toast.success('Question updated!');
+                    reset();
+                })();
+
+            }
+
+            // if(modeOfDia === "edit"){
+            //     if(inputquestion === (questions[GottenIndex][1])   ){
+            //         setErrorExist("You have not edit the question yet!")
+            //         return;
+            //     }
+            //     else {
+            //         if (modeofOper === 'Q')
+            //             questions[GottenIndex][1] = inputquestion;
+            //         else if (modeofOper === 'O')
+            //             openEnded[GottenIndex][1] = inputquestion;
+            //     }
+            // }else if(modeOfDia === "add"){
+            //     if(inputquestion === ''){
+            //         setErrorExist("You have not typed the question yet!")
+            //         return;
+            //     }else {
+            //         let id = "lkdjfoijsf"   //gen for question from backend
+            //         if (modeofOper === 'Q')
+            //             questions.push([id, inputquestion]);
+            //         else if (modeofOper === 'O')
+            //             openEnded.push([id, inputquestion]);
+            //     }
+            // }
+            
+            // if(modeofOper === 'Q') {
+            // }else if(modeofOper === 'O') {
+            //     if(modeOfDia === "edit"){
+            //         if(inputquestion.trim('') === (openEnded[GottenIndex][1]).trim('') ){
+            //             setErrorExist("You have not edit the question yet!")
+            //             return;
+            //         }else {
+            //             openEnded[GottenIndex][1] = inputquestion
+            //         }
+            //     }else if(modeOfDia === "add"){
+            //         if(inputquestion.trim('') === '' ){
+            //             setErrorExist("You have not typed the question yet!")
+            //             return;
+            //         }else {
+            //             let id = "fkdjlkjdsf" //gen for openended from backend
+            //             openEnded.push([id, inputquestion])
+            //         }
+            //     }
+            // }
+        }
+    }, [modeofOper, modeOfDia, inputquestion, openEnded]);
 
     // questions
     const EditQuestion = (q_id) => {
@@ -148,7 +278,7 @@ export default function QuestionsRoom() {
     }
 
     const FormSubmit = () => {
-        document.querySelector("#gotQO").requestSubmit();
+        questionFormElem.current.requestSubmit();
     }
     const openBox = () => {
         setdialog(true);
@@ -165,47 +295,7 @@ export default function QuestionsRoom() {
     }
     const inputChanges = (e)=>{
         let {value} = e.target
-        setInputquestion(value)
-    }
-    const CustomizeQO = (e) => {
-        e.preventDefault();
-
-        if(modeofOper === 'Q') {
-            if(modeOfDia === "edit"){
-                if(inputquestion.trim('') === (questions[GottenIndex][1]).trim('')   ){
-                    setErrorExist("You have not edit the question yet!")
-                    return;
-                }else {
-                    questions[GottenIndex][1] = inputquestion
-                }
-            }else if(modeOfDia === "add"){
-                if(inputquestion.trim('') === ''){
-                    setErrorExist("You have not typed the question yet!")
-                    return;
-                }else {
-                    let id = "lkdjfoijsf"   //gen for question from backend
-                    questions.push([id, inputquestion])
-                }
-            }
-        }else if(modeofOper === 'O') {
-            if(modeOfDia === "edit"){
-                if(inputquestion.trim('') === (openEnded[GottenIndex][1]).trim('') ){
-                    setErrorExist("You have not edit the question yet!")
-                    return;
-                }else {
-                    openEnded[GottenIndex][1] = inputquestion
-                }
-            }else if(modeOfDia === "add"){
-                if(inputquestion.trim('') === '' ){
-                    setErrorExist("You have not typed the question yet!")
-                    return;
-                }else {
-                    let id = "fkdjlkjdsf" //gen for openended from backend
-                    openEnded.push([id, inputquestion])
-                }
-            }
-        }
-        reset();
+        setInputquestion(value.trim());
     }
 
     const Addquestions = (op) => {
@@ -288,12 +378,14 @@ export default function QuestionsRoom() {
                             {
                                 (errorExist) && <p style={{textAlign:"center", margin:"7px auto", color:"var(--danger)"}}>{errorExist}</p>
                             }
-                            <form id="gotQO" onSubmit={(e)=>CustomizeQO(e)}>
+                            <form id="gotQO" ref={questionFormElem}>
                                 <label htmlFor="question">Question</label>
                                 <textarea id="question" type="text" onChange={(e)=>inputChanges(e)} value={inputquestion} placeholder="type your question here..."/>
                                 <div>
                                     {
-                                        <button onClick={FormSubmit}> {(modeOfDia==="edit") ? "Edit" : "Add"} </button>
+                                        <button
+                                            type={'button'} onClick={() => CustomizeQO.current()}
+                                        > {(modeOfDia==="edit") ? "Edit" : "Add"} </button>
                                     }
                             <button onClick={reset}>Cancel</button>
                         </div>
