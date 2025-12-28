@@ -114,7 +114,7 @@ export default function QuestionsRoom() {
     }, [compDat]);
 
     useEffect(() => {
-        console.log(inputquestion);
+        
         CustomizeQO.current = () => {
             // e.preventDefault();
 
