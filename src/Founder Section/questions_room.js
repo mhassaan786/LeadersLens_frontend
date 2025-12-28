@@ -13,6 +13,10 @@ const COMPANY_DETAIL = {
     ID: 0,
     NAME: 1
 }
+const QUESTION_INFO = {
+    ID: 0,
+    TEXT: 1
+}
 
 export default function QuestionsRoom() {
     const loc = useLocation();
@@ -31,16 +35,16 @@ export default function QuestionsRoom() {
     const [questions, setQuestions] = useState([])
     const [openEnded, setOpenended] = useState([])
 
-    const CustomizeQO = useRef(() => {});
+    const CustomizeQO = useRef(() => { });
     const questionFormElem = useRef(null);
 
     let clientDetails = loc.state?.reg_comp || []
 
     // default behaviour & data extracting and questions
-    useEffect(()=>{
-        if(clientDetails.length === 0) {
-            navs("/founder", {replace: true})
-        }else if (clientDetails.length > 0){
+    useEffect(() => {
+        if (clientDetails.length === 0) {
+            navs("/founder", { replace: true })
+        } else if (clientDetails.length > 0) {
             setCompDat({
                 id: clientDetails[COMPANY_DETAIL.ID],
                 name: clientDetails[COMPANY_DETAIL.NAME]
@@ -49,7 +53,7 @@ export default function QuestionsRoom() {
     }, []);
 
     // fetching fake qna & open ended
-    useEffect (()=>{
+    useEffect(() => {
         // bilal must use comp_id only to fetch questions and other open ended questions
         if (!compDat.id) return;
 
@@ -114,11 +118,11 @@ export default function QuestionsRoom() {
     }, [compDat]);
 
     useEffect(() => {
-        
+
         CustomizeQO.current = () => {
             // e.preventDefault();
 
-            if(GottenIndex !== undefined && inputquestion === (questions[GottenIndex][1])){
+            if (GottenIndex !== undefined && inputquestion === (questions[GottenIndex][1])) {
                 setErrorExist("You have not edit the question yet!")
                 return;
             }
@@ -169,12 +173,12 @@ export default function QuestionsRoom() {
                         }
                     }, toast, navs);
                     if (!response) return;
-    
+
                     if (response.msg !== 'success') {
                         toast.error(ERRORS.CNT_DEV);
                         return;
                     }
-    
+
                     // ===ResponseType===
                     // response.newQuestionId
                     // ===ResponseType===
@@ -183,7 +187,7 @@ export default function QuestionsRoom() {
                         questions[GottenIndex] = [response.newQuestionId, inputquestion];
                     else if (modeofOper === 'O')
                         openEnded[GottenIndex] = [response.newQuestionId, inputquestion];
-    
+
                     toast.success('Question updated!');
                     reset();
                 })();
@@ -213,7 +217,7 @@ export default function QuestionsRoom() {
             //             openEnded.push([id, inputquestion]);
             //     }
             // }
-            
+
             // if(modeofOper === 'Q') {
             // }else if(modeofOper === 'O') {
             //     if(modeOfDia === "edit"){
@@ -251,9 +255,38 @@ export default function QuestionsRoom() {
         setGottenIndex(index);
         setInputquestion(questions[index][1])
     }
-    const DelQuestion = (q_id) => {    
-        let decision = window.confirm("Are you sure to delete this question?")
-        if(decision) setQuestions(pre => pre.filter(item => item[0] !== q_id ))
+
+    const DelQuestion = (q_id) => {
+        setQuestions(pre => pre.filter(item => item[0] !== q_id))
+    }
+
+    const DeleteOpenended = (q_id) => {
+        setOpenended(pre => pre.filter(item => item[0] !== q_id))
+    }
+
+    const deleteQuestion = async (
+        questionId,     // Question's id
+        type            // QuestionType: REMARK_BASED | OPEN_ENDED
+    ) => {
+
+        const decision = window.confirm("Are you sure to delete this question?");
+        if (!decision) return;
+
+        const response = await restApi('/auth/founders/delete-question', {
+            body: { questionId }
+        }, toast, navs);
+        if (!response) return;
+
+        if (response.msg !== 'success') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+
+        if (type === 'REMARK_BASED') DelQuestion(questionId);
+        else if (type === 'OPEN_ENDED') DeleteOpenended(questionId);
+
+        setOpMode('')
+        toast.info('Question removed!');
     }
 
     // openended
@@ -271,18 +304,13 @@ export default function QuestionsRoom() {
         setGottenIndex(index);
         setInputquestion(openEnded[index][1])
     }
-    const DeleteOpenended = (q_id) => {
-        let decision = window.confirm("Are you sure to delete this question?")
-        if(decision) setOpenended(pre => pre.filter(item => item[0] !== q_id))   
-        setOpMode('')
-    }
 
-    const FormSubmit = () => {
-        questionFormElem.current.requestSubmit();
-    }
+    // const FormSubmit = () => {
+    //     questionFormElem.current.requestSubmit();
+    // }
     const openBox = () => {
         setdialog(true);
-        document.body.style.overflow= "hidden"
+        document.body.style.overflow = "hidden"
     }
     const reset = () => {
         setdialog(false);
@@ -293,8 +321,8 @@ export default function QuestionsRoom() {
         setErrorExist('')
         document.body.style.overflow = "auto";
     }
-    const inputChanges = (e)=>{
-        let {value} = e.target
+    const inputChanges = (e) => {
+        let { value } = e.target
         setInputquestion(value.trim());
     }
 
@@ -304,99 +332,99 @@ export default function QuestionsRoom() {
         setOpMode(op)
     }
 
-    return(
+    return (
         <section className="qroom">
-            <div style={{margin:"15px 7px", textAlign:"center"}}>
-            <h1>Questions Room</h1>
-            <p style={{color:"var(--primaryColor)"}}>This is the plateform, where you can add, edit, amd delete questions</p>
+            <div style={{ margin: "15px 7px", textAlign: "center" }}>
+                <h1>Questions Room</h1>
+                <p style={{ color: "var(--primaryColor)" }}>This is the plateform, where you can add, edit, amd delete questions</p>
             </div>
-            
+
             <div className="heading_name">
                 <div>Client:</div> <div>{compDat.name}</div>
             </div>
 
-        {/* sections for my questions and open ended question */}
-        <div style={{margin:"25px 7px"}}>
+            {/* sections for my questions and open ended question */}
+            <div style={{ margin: "25px 7px" }}>
 
-            {/* questions */}
-            <h3>Questions</h3>
-            <div className="q_cont">
-                <ul>
-                    {
-                    (questions.length !== 0) ?
+                {/* questions */}
+                <h3>Questions</h3>
+                <div className="q_cont">
+                    <ul>
+                        {
+                            (questions.length !== 0) ?
 
-                        questions.map((item, i) => (
-                        <li key={i}>
-                        <p>Q{i + 1}. {item[1]}</p>
-                        <div>
-                            <button onClick={()=>{EditQuestion(item[0]); setOpMode("Q")}}>Edit</button>
-                            <button onClick={()=>{DelQuestion(item[0]); setOpMode("Q")}}>Delete</button>
-                        </div>
-                        </li>
-                        )) : (<p style={{textAlign:"center"}}>There is no question found for this company. You can add questions by clicking on 'Add Question' button</p>)
-                    }
-                </ul>
-                <div style={{textAlign:"center"}}>                  
-                        <button onClick={()=>Addquestions("Q")}> {(questions.length > 0) ? "Add more... " : "Add Question"}</button>
+                                questions.map((item, i) => (
+                                    <li key={i}>
+                                        <p>Q{i + 1}. {item[1]}</p>
+                                        <div>
+                                            <button onClick={() => { EditQuestion(item[0]); setOpMode("Q") }}>Edit</button>
+                                            <button onClick={() => { deleteQuestion(item[0], 'REMARK_BASED'); setOpMode("Q") }}>Delete</button>
+                                        </div>
+                                    </li>
+                                )) : (<p style={{ textAlign: "center" }}>There is no question found for this company. You can add questions by clicking on 'Add Question' button</p>)
+                        }
+                    </ul>
+                    <div style={{ textAlign: "center" }}>
+                        <button onClick={() => Addquestions("Q")}> {(questions.length > 0) ? "Add more... " : "Add Question"}</button>
+                    </div>
                 </div>
+
+                {/* openended */}
+                <h3>Open Ended Questions</h3>
+                <div className="q_cont">
+                    <ul>
+                        {
+                            (openEnded.length !== 0) ?
+
+                                openEnded.map((item, i) => (
+                                    <li key={i}>
+                                        <p>Q{i + 1}. {item[1]}</p>
+                                        <div>
+                                            <button onClick={() => { EditOpenended(item[0]); setOpMode("O") }}>Edit</button>
+                                            <button onClick={() => { deleteQuestion(item[0], 'OPEN_ENDED'); setOpMode("O") }}>Delete</button>
+                                        </div>
+                                    </li>
+                                )) : (<p style={{ textAlign: "center" }}>There is no open ended questions found for this company. You can add open ended question by clicking on 'Add Openended Question' button</p>)
+                        }
+                    </ul>
+                    <div style={{ textAlign: "center" }}>
+                        <button onClick={() => Addquestions("O")}> {(openEnded.length > 0) ? "Add more... " : "Add Question"}</button>
+                    </div>
+                </div>
+
             </div>
 
-            {/* openended */}
-            <h3>Open Ended Questions</h3>
-            <div className="q_cont">
-                <ul>
-                    {
-                    (openEnded.length !== 0) ?
-
-                        openEnded.map((item, i) => (
-                        <li key={i}>
-                        <p>Q{i + 1}. {item[1]}</p>
-                        <div>
-                            <button onClick={()=>{EditOpenended(item[0]); setOpMode("O") } }>Edit</button>
-                            <button onClick={()=> {DeleteOpenended(item[0]); setOpMode("O")} }>Delete</button>
+            {/* dialogue box */}
+            {
+                (opendialog) && (
+                    <div className="dialogue_box">
+                        <div className="container">
+                            <div className="content">
+                                {
+                                    modeOfDia === "edit" ? <h2>Edit Question</h2> : <h2>Add Question</h2>
+                                }
+                                {
+                                    (errorExist) && <p style={{ textAlign: "center", margin: "7px auto", color: "var(--danger)" }}>{errorExist}</p>
+                                }
+                                <form id="gotQO" ref={questionFormElem}>
+                                    <label htmlFor="question">Question</label>
+                                    <textarea id="question" type="text" onChange={(e) => inputChanges(e)} value={inputquestion} placeholder="type your question here..." />
+                                    <div>
+                                        {
+                                            <button
+                                                type={'button'} onClick={() => CustomizeQO.current()}
+                                            > {(modeOfDia === "edit") ? "Edit" : "Add"} </button>
+                                        }
+                                        <button onClick={reset}>Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
-                        </li>
-                        )) : (<p style={{textAlign:"center"}}>There is no open ended questions found for this company. You can add open ended question by clicking on 'Add Openended Question' button</p>)
-                    }
-                </ul>
-                <div style={{textAlign:"center"}}>
-                        <button onClick={()=>Addquestions("O")}> {(openEnded.length > 0) ? "Add more... " : "Add Question"}</button>
-                </div>
-            </div>
-
-        </div>
-
-        {/* dialogue box */}
-        {
-            (opendialog) && (
-                <div className="dialogue_box">
-                    <div className="container">
-                        <div className="content">
-                            {
-                                modeOfDia === "edit" ? <h2>Edit Question</h2> : <h2>Add Question</h2>
-                            }
-                            {
-                                (errorExist) && <p style={{textAlign:"center", margin:"7px auto", color:"var(--danger)"}}>{errorExist}</p>
-                            }
-                            <form id="gotQO" ref={questionFormElem}>
-                                <label htmlFor="question">Question</label>
-                                <textarea id="question" type="text" onChange={(e)=>inputChanges(e)} value={inputquestion} placeholder="type your question here..."/>
-                                <div>
-                                    {
-                                        <button
-                                            type={'button'} onClick={() => CustomizeQO.current()}
-                                        > {(modeOfDia==="edit") ? "Edit" : "Add"} </button>
-                                    }
-                            <button onClick={reset}>Cancel</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        )   }
-            <button className="back-dash" style={{marginLeft:"0px"}} onClick={()=>navs(-1, {replace: true})}>
-                <BiArrowBack style={{margin:"15px 7px"}}/>
-                <p style={{marginRight:"7px"}}>Back</p>
+                    </div>
+                )}
+            <button className="back-dash" style={{ marginLeft: "0px" }} onClick={() => navs(-1, { replace: true })}>
+                <BiArrowBack style={{ margin: "15px 7px" }} />
+                <p style={{ marginRight: "7px" }}>Back</p>
             </button>
         </section>
     )
