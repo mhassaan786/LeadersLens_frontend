@@ -7,7 +7,9 @@ import { useNavigate } from "react-router-dom";
 import { restApi } from "../ext_components/fetch";
 import { BACKEND, ERRORS } from "../ext_components/env";
 
-export default function Dashboard() {
+export default function Dashboard(
+    adminInfo   // obj: { name: string; formality: string; }
+) {
     const nav = useNavigate();
     // for styling & convienent
         const [drop, setdrop] = useState(false);
@@ -35,9 +37,9 @@ export default function Dashboard() {
         const [usersGotten, setUsersGot] = useState([]);
         const uId = useRef(null);
         const [essentials, setEssentials] = useState({
-            Admin_name: "...",
+            Admin_name: adminInfo.name,
             Comp_logo: null,
-            completeFormality: true
+            completeFormality: adminInfo.formality
         });
         const [feedbacks, setFeedbacks] = useState([]);
         const [fetchAdmin, setfetchAdmin] = useState([]);
@@ -54,27 +56,7 @@ export default function Dashboard() {
     // data retrieve
     useEffect(()=>{
 
-        (async () => {
-            const response = await restApi('/auth/admins/get-name', {}, toast, nav);
-            if (!response) return;
-
-            if (response.msg !== 'ok') {
-                toast.error(ERRORS.CNT_DEV);
-                return;
-            }
-
-            // ===ResponseType===
-            // response.name: string
-            // response.login: boolean
-            // response.adminEdit: boolean
-            // ===ResponseType===
-            
-            setEssentials(prev => ({
-                ...prev,
-                Admin_name: response.name,
-                completeFormality: response.adminEdit
-            }));
-        })();
+        
         
         // let essentialInfo = {
         //     Admin_name: "Ashraf",

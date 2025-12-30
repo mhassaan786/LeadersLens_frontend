@@ -16,7 +16,9 @@ const EMPLOYEE = {
 }
 
 
-export default function ViewUser(){
+export default function ViewUser({
+    adminName   // string
+}){
 
     const [essentialInfo, setEssentials] = useState([]);
     const [feedbacks, setfeedbacks] = useState([])
@@ -79,12 +81,10 @@ export default function ViewUser(){
             })));
         })();
         
-    // sample data
-        let data = {
-            Admin_name: "Ashraf",
+        setEssentials({
+            Admin_name: adminName,
             Comp_logo: null,
-        }
-        setEssentials(data);
+        });
 
         // let users = [
         //     {id: 1, name: "Muhammad Hassaan", email:"mhassaan1234@gmail.com"},
