@@ -268,8 +268,8 @@ export default function ViewUser({
                             <ul>
                                 {
                                 (users.length > 0) && users.map((item, index)=>(
-                                <li>
-                                    <div key={index}>
+                                <li key={index}>
+                                    <div>
                                         <p>{item.name}</p>
                                         <p>{item.email}</p>
                                     </div>
