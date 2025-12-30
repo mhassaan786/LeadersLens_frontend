@@ -1,11 +1,15 @@
 
 import { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
-import { useNavigate } from "react-router-dom";
-import {fetchValidResponse} from '../validate-response.js';
+import { useNavigate, useLocation } from "react-router-dom";
+// import {fetchValidResponse} from '../validate-response.js';
 
-export default function ForgotPassword ({setTargetEmail, targetEmail}) {
+export default function ForgotPassword ({setTargetEmail}) {
 const navigator = useNavigate(); // Added by Bilal
+const loc = useLocation();      //Added by Hassaan
+
+
+const [targetEmail, setTargetmail] = useState( loc.state?.targetemail || '')  //state added by hassaan
 
 const [resetCode, setResetCode] = useState(['', '', '', '']);
 const [resetCodeDoned, setFinal] = useState('')
@@ -18,7 +22,6 @@ const [refId, setRefId] = useState(null) // State added by Bilal
 const [tries, setTries] = useState(1) // State added by Bilal OTP tries count
 const [submitPassword, setSubmitPassword] = useState(false) // State added by Bilal
 const [newPass, setPass] = useState('');
-
 
 useEffect(()=>{
 
@@ -38,42 +41,42 @@ useEffect(()=>{
     if(!doWeHaveTargetEmail){
         return;
     }
-    (async ()=>{
+    // (async ()=>{
 
-        const response = await fetchValidResponse('/backend/apis/forget-password/request-otp', {
-            isJsonResponse: true,
-            post: {email: targetEmail}
-        });
-        if(!response) return;
+    //     const response = await fetchValidResponse('/backend/apis/forget-password/request-otp', {
+    //         isJsonResponse: true,
+    //         post: {email: targetEmail}
+    //     });
+    //     if(!response) return;
         
-        // Target email isn't needed now anymore
-        // setTargetEmail('');
+    //     // Target email isn't needed now anymore
+    //     // setTargetEmail('');
 
-        switch(response.msg){
-            case 'not-found':
-                toast.warn('Requested email Id is not in our records!');
-                setTimeout(()=>{
-                    navigator('/login');
-                }, 3000);
-                break;
-            case 'limit-reached':
-                toast.warn('Enough for today come back tomorrow for this email address!');
-                setTimeout(()=>{
-                    navigator('/login');
-                }, 3000);
-                break;
-            case 'sent':
-                toast.success('A 4 digit OTP is sent to your email, enter that here to continue!');
-                setRefId(response.refId);
-                setAllowReset(true);
-                break;
-            default:
-                toast.error('Something went wrong contact developers!');
-                break;
-        }
+    //     switch(response.msg){
+    //         case 'not-found':
+    //             toast.warn('Requested email Id is not in our records!');
+    //             setTimeout(()=>{
+    //                 navigator('/login');
+    //             }, 3000);
+    //             break;
+    //         case 'limit-reached':
+    //             toast.warn('Enough for today come back tomorrow for this email address!');
+    //             setTimeout(()=>{
+    //                 navigator('/login');
+    //             }, 3000);
+    //             break;
+    //         case 'sent':
+    //             toast.success('A 4 digit OTP is sent to your email, enter that here to continue!');
+    //             setRefId(response.refId);
+    //             setAllowReset(true);
+    //             break;
+    //         default:
+    //             toast.error('Something went wrong contact developers!');
+    //             break;
+    //     }
         
     
-    })();
+    // })();
 
 }, [doWeHaveTargetEmail]);
 
@@ -110,10 +113,11 @@ useEffect(()=>{
                 return;
             }
 
-            const response = await fetchValidResponse('/backend/apis/forget-password/verify-otp', {
-                isJsonResponse: true,
-                post: {refId, otpValue: resetCodeDoned}
-            });
+            let response;
+            // const response = await fetchValidResponse('/backend/apis/forget-password/verify-otp', {
+            //     isJsonResponse: true,
+            //     post: {refId, otpValue: resetCodeDoned}
+            // });
             if(!response) return;
 
             switch(response.msg){
@@ -168,10 +172,11 @@ useEffect(()=>{
                 return;
             }
 
-            const response = await fetchValidResponse('/backend/apis/forget-password/reset-password', {
-                isJsonResponse: true,
-                post: {authToken, newPassword: newPass}
-            });
+            let response;
+            // const response = await fetchValidResponse('/backend/apis/forget-password/reset-password', {
+            //     isJsonResponse: true,
+            //     post: {authToken, newPassword: newPass}
+            // });
             if(!response) return;
 
             switch(response.msg){
@@ -238,11 +243,11 @@ const resetPass = (e) => {
             <h1>reset password</h1>
             <p>Check your email for reset code. Dial given reset code below</p>
             <form onSubmit={resetPass}>
-                <label htmlFor="fp">Reset Code:</label>
+                <label>Reset Code:</label>
                 <div id="fp">
                     {
                         resetCode.map((code, ind) =>(
-                        <input required value={code} onChange={(e)=> handleReset(e, ind)}/>
+                        <input required value={code} key={ind} onChange={(e)=> handleReset(e, ind)}/>
                         ))
                     }
                 </div>
