@@ -98,13 +98,13 @@ export default function Dashboard() {
         // setfetchAdmin(sampleData);
 
         // industries
-        setIndustry([
-            "Information Technology (IT) & Software Development",
-            "Finance & Banking",
-            "Education & Training Services",
-            "Healthcare & Pharmaceuticals",
-            "Marketing, Advertising & Consulting",
-        ])
+        // setIndustry([
+        //     "Information Technology (IT) & Software Development",
+        //     "Finance & Banking",
+        //     "Education & Training Services",
+        //     "Healthcare & Pharmaceuticals",
+        //     "Marketing, Advertising & Consulting",
+        // ])
 
         // roles fetching
         let localRoles = ["leader", "peer", "sub Ordinate"]
