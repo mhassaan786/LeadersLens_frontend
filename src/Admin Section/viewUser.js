@@ -155,27 +155,53 @@ export default function ViewUser({
     document.body.style.overflow = "auto";
     }
     // editing / adding
-    const AddingUsers = (e) => {
-        e.preventDefault();
+    const AddingUsers = async (
+        formValues, // { name: string; email: string; }
+    ) => {
+        // e.preventDefault();
         // alert("Added");
 
-    if ( (addUser.email.trim() === "") || (addUser.name.trim() === "") ) {
-        setErrorN("Kindly fill email and name fields!")
-        return;
-    }
-    setErrorN("");
-    // adding new user
-    const isExist = users.some(
-    user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
-    );
+        const name = formValues.name.trim();
+        const email = formValues.email.trim();
 
+        // Validation checks
+        if (!formValues.email.length || !formValues.name.length) {
+            setErrorN("Kindly fill email and name fields!")
+            return;
+        }
+        setErrorN("");
+        // adding new user
+        const isExist = users.some(
+            user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
+        );
         if(isExist) {
             toast.warn("Users already exist...")
-        }else if(!isExist) {
-                setusers(pre => ( [...pre, {id: pre.length + 1, name: addUser.name, email: addUser.email} ]))
+            return;
+        }
+
+        // Connecting to the server
+        const response = await restApi('/auth/admins/add-user', {
+            body: {
+                name,
+                email
             }
+        }, toast, nav);
+        if (!response) return;
+        
+        // ===ResponseType===
+        // response.msg: 'exists' | 'success'
+        // ===ResponseType===
+
+        if (response.msg === 'exists')
+            toast.warn("Users already exist...")
+        else if (response.msg !== 'success')
+            toast.error(ERRORS.CNT_DEV);
+
+        
+        setusers(pre => [...pre, { name: addUser.name, email: addUser.email} ]);
         resetDialogue();
         resetingState();
+        toast.success('New user added to the company');
     }
     const EditingUser = (e) => {
         e.preventDefault();
@@ -298,7 +324,10 @@ export default function ViewUser({
                         (dialogue.purpose==="add") ? (
                         <div>
                         {/* if add case then */}
-                        <form id="adduser" onSubmit={AddingUsers}>
+                        <form id="adduser" onSubmit={(e) => {
+                            e.preventDefault();
+                            AddingUsers(addUser);
+                        }}>
                             <p style={{color: "#00AFB9"}}>{ErrorNoise}</p>
                             <div>
                                 <label htmlFor="username">User Name</label>
