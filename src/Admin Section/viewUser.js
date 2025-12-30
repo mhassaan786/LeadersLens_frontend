@@ -6,188 +6,224 @@ import { FaBuilding } from "react-icons/fa";
 import { PiUserPlusDuotone } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { ERRORS } from "../ext_components/env";
+import { restApi } from "../ext_components/fetch";
+
+// enum
+const EMPLOYEE = {
+    NAME: 0,
+    EMAIL: 1
+}
+
 
 export default function ViewUser(){
 
-const [essentialInfo, setEssentials] = useState([]);
-const [feedbacks, setfeedbacks] = useState([])
-const [users, setusers] = useState([])
-const [dialogue, setDialogue] = useState({
-    purpose: "",
-    index: "" /*for edit*/,
-    isopen: false
-});
-const [ErrorNoise, setErrorN] = useState("");
-// for add user
-const [addUser, setAddition] = useState({name: "", email:""});
-// for edit user
-const [editUser, setEdition] = useState({
-    id: (dialogue.index!=="") ? users[dialogue.index].id : "",
-    name: (dialogue.index!=="") ? users[dialogue.index].name : "",
-    email:(dialogue.index!=="") ? users[dialogue.index].email : "",
-});
-let nav = useNavigate();
-
-// reseting old state
-const resetingState = () => {
-    // for add user
-setAddition ({name: "", email:""});
-    // for edit user
-setEdition ({
-    id: (dialogue.index!=="") ? users[dialogue.index].id : "",
-    name: (dialogue.index!=="") ? users[dialogue.index].name : "",
-    email:(dialogue.index!=="") ? users[dialogue.index].email : "",
-});
-}
-
-// data retrieval
-useEffect(()=>{
-
-// sample data
-    let data = {
-        Admin_name: "Ashraf",
-        Comp_logo: null,
-    }
-    setEssentials(data);
-
-    let users = [
-        {id: 1, name: "Muhammad Hassaan", email:"mhassaan1234@gmail.com"},
-        {id: 2, name: "Syed Bilal Alam", email:"syedbilal22@gmail.com"},
-        {id: 3, name: "Muhammad Shiekh", email:"sheikh99@gmail.com"},
-    ]
-    setusers(users);
-}, [])
-
-// feedbacks recieve
-useEffect(()=>{
-    let feeds = [
-        "A", "B", 1, 2 /* shows some feedback */
-    ]
-    setfeedbacks(feeds)
-
-}, [])
-
-// data input
-const DataInput = (event, purpose) => {
-
-    /* for addition */
-    if (purpose==="add") {
-       let {name, value} = event.target;
-       setAddition((pre)=>({
-        ...pre,
-        [name]: value
-       }))
-    }
-
-    /* for edition */
-    if (purpose==="edit") {
-       let {name, value} = event.target;
-       setEdition((pre)=>({
-        ...pre,
-        [name]: value
-       }))
-    }
-    
-}
-
-const openDialog = (pur, ind) => {
-    // first setting essentials data
-    setDialogue({
-        purpose: pur,
-        index: ind,
-        isopen: true
-    })
-    if(pur=="edit") {
-        setEdition({
-            id: ind,
-            name: users[ind].name,
-            email: users[ind].email
-        })
-    }
-document.body.style.overflow = "hidden";
-setErrorN("");
-}
-
-
-// reset
-const resetDialogue = () => {
-    setDialogue({
+    const [essentialInfo, setEssentials] = useState([]);
+    const [feedbacks, setfeedbacks] = useState([])
+    const [users, setusers] = useState([
+        // name: string,
+        // email: string
+    ]);
+    const [dialogue, setDialogue] = useState({
         purpose: "",
-        index:"",
+        index: "" /*for edit*/,
         isopen: false
-    })
-document.body.style.overflow = "auto";
-}
-// editing / adding
-const AddingUsers = (e) => {
-    e.preventDefault();
-    // alert("Added");
+    });
+    const [ErrorNoise, setErrorN] = useState("");
+    // for add user
+    const [addUser, setAddition] = useState({name: "", email:""});
+    // for edit user
+    const [editUser, setEdition] = useState({
+        id: (dialogue.index!=="") ? users[dialogue.index].id : "",
+        name: (dialogue.index!=="") ? users[dialogue.index].name : "",
+        email:(dialogue.index!=="") ? users[dialogue.index].email : "",
+    });
+    let nav = useNavigate();
 
-if ( (addUser.email.trim() === "") || (addUser.name.trim() === "") ) {
-    setErrorN("Kindly fill email and name fields!")
-    return;
-}
-setErrorN("");
-// adding new user
-const isExist = users.some(
-  user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
-);
-
-    if(isExist) {
-        toast.warn("Users already exist...")
-    }else if(!isExist) {
-            setusers(pre => ( [...pre, {id: pre.length + 1, name: addUser.name, email: addUser.email} ]))
-        }
-    resetDialogue();
-    resetingState();
-}
-const EditingUser = (e) => {
-    e.preventDefault();
-
-let isdiff = true;
-
-for (let i = 0; i < editUser.length; i++) {
-    for (let j = 0; j < users.length; j++) {
-        if( (editUser[i].email.trim() === users[i].email.trim()) || (editUser[i].name.trim() === users[i].name.trim()) ){
-            setErrorN("You have not edit properly...")
-            return;
-        }        
+    // reseting old state
+    const resetingState = () => {
+        // for add user
+    setAddition ({name: "", email:""});
+        // for edit user
+    setEdition ({
+        id: (dialogue.index!=="") ? users[dialogue.index].id : "",
+        name: (dialogue.index!=="") ? users[dialogue.index].name : "",
+        email:(dialogue.index!=="") ? users[dialogue.index].email : "",
+    });
     }
-    
-}
 
-if ((editUser.email.trim() === "") || (editUser.name.trim() === "") && isdiff) {
-    setErrorN("Kindly fill email and name fields!")
-    return ;
-}
-setErrorN("");
-const isExist = users.some(
-  user => user.email.trim().toLowerCase() === editUser.email.trim().toLowerCase()
-);
+    // data retrieval
+    useEffect(()=>{
 
-    if(isExist) {
-        toast.info("No Edition happens!")
-    }else if(!isExist) {
-        let Users_Array = [...users];
-        Users_Array[editUser.id] = {id: editUser.id, name: editUser.name, email: editUser.email}
-        setusers(Users_Array);   
-    }    
-    resetDialogue();
-    resetingState();
-}
+        (async () => {
+            const response = await restApi('/auth/admins/list-employees', {}, toast, nav);
+            if (!response) return;
 
-const AddEdit = () => {
-    if(dialogue.purpose=="add") {document.querySelector("#adduser").requestSubmit()}
-    if(dialogue.purpose=="edit") {document.querySelector("#edituser").requestSubmit()}
-}
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
 
-// delete
-const DelUsers = (ind) => {
-    let con = window.confirm(`Are you sure to delete ${users[ind].name}`)
-    if(con) {
-        setusers(users.filter((_, i) => i != ind))
-    }else {return false}
-}
+            // ===ResponseType===
+            // response.list
+            // response.list = [
+            //     'name',
+            //     'email'
+            // ][]
+            // response.nextPage
+            // ===ResponseType===
+
+            setusers(response.list.map(data => ({
+                name: data[EMPLOYEE.NAME],
+                email: data[EMPLOYEE.EMAIL]
+            })));
+        })();
+        
+    // sample data
+        let data = {
+            Admin_name: "Ashraf",
+            Comp_logo: null,
+        }
+        setEssentials(data);
+
+        // let users = [
+        //     {id: 1, name: "Muhammad Hassaan", email:"mhassaan1234@gmail.com"},
+        //     {id: 2, name: "Syed Bilal Alam", email:"syedbilal22@gmail.com"},
+        //     {id: 3, name: "Muhammad Shiekh", email:"sheikh99@gmail.com"},
+        // ]
+        // setusers(users);
+    }, [])
+
+    // feedbacks recieve
+    useEffect(()=>{
+        let feeds = [
+            "A", "B", 1, 2 /* shows some feedback */
+        ]
+        setfeedbacks(feeds)
+
+    }, [])
+
+    // data input
+    const DataInput = (event, purpose) => {
+
+        /* for addition */
+        if (purpose==="add") {
+        let {name, value} = event.target;
+        setAddition((pre)=>({
+            ...pre,
+            [name]: value
+        }))
+        }
+
+        /* for edition */
+        if (purpose==="edit") {
+        let {name, value} = event.target;
+        setEdition((pre)=>({
+            ...pre,
+            [name]: value
+        }))
+        }
+        
+    }
+
+    const openDialog = (pur, ind) => {
+        // first setting essentials data
+        setDialogue({
+            purpose: pur,
+            index: ind,
+            isopen: true
+        })
+        if(pur=="edit") {
+            setEdition({
+                id: ind,
+                name: users[ind].name,
+                email: users[ind].email
+            })
+        }
+    document.body.style.overflow = "hidden";
+    setErrorN("");
+    }
+
+
+    // reset
+    const resetDialogue = () => {
+        setDialogue({
+            purpose: "",
+            index:"",
+            isopen: false
+        })
+    document.body.style.overflow = "auto";
+    }
+    // editing / adding
+    const AddingUsers = (e) => {
+        e.preventDefault();
+        // alert("Added");
+
+    if ( (addUser.email.trim() === "") || (addUser.name.trim() === "") ) {
+        setErrorN("Kindly fill email and name fields!")
+        return;
+    }
+    setErrorN("");
+    // adding new user
+    const isExist = users.some(
+    user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
+    );
+
+        if(isExist) {
+            toast.warn("Users already exist...")
+        }else if(!isExist) {
+                setusers(pre => ( [...pre, {id: pre.length + 1, name: addUser.name, email: addUser.email} ]))
+            }
+        resetDialogue();
+        resetingState();
+    }
+    const EditingUser = (e) => {
+        e.preventDefault();
+
+    let isdiff = true;
+
+    for (let i = 0; i < editUser.length; i++) {
+        for (let j = 0; j < users.length; j++) {
+            if( (editUser[i].email.trim() === users[i].email.trim()) || (editUser[i].name.trim() === users[i].name.trim()) ){
+                setErrorN("You have not edit properly...")
+                return;
+            }        
+        }
+        
+    }
+
+    if ((editUser.email.trim() === "") || (editUser.name.trim() === "") && isdiff) {
+        setErrorN("Kindly fill email and name fields!")
+        return ;
+    }
+    setErrorN("");
+    const isExist = users.some(
+    user => user.email.trim().toLowerCase() === editUser.email.trim().toLowerCase()
+    );
+
+        if(isExist) {
+            toast.info("No Edition happens!")
+        }else if(!isExist) {
+            let Users_Array = [...users];
+            Users_Array[editUser.id] = {id: editUser.id, name: editUser.name, email: editUser.email}
+            setusers(Users_Array);   
+        }    
+        resetDialogue();
+        resetingState();
+    }
+
+    const AddEdit = () => {
+        if(dialogue.purpose=="add") {document.querySelector("#adduser").requestSubmit()}
+        if(dialogue.purpose=="edit") {document.querySelector("#edituser").requestSubmit()}
+    }
+
+    // delete
+    const DelUsers = (ind) => {
+        let con = window.confirm(`Are you sure to delete ${users[ind].name}`)
+        if(con) {
+            setusers(users.filter((_, i) => i != ind))
+        }else {return false}
+    }
     return(
         <div className="view-users">
                         {/* image or logo */}
