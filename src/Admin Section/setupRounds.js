@@ -3,13 +3,25 @@ import "../CombinedCSS/admin/rounds_Setup.css"
 
 import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import { restApi } from "../ext_components/fetch"
+import { ERRORS } from "../ext_components/env"
+
+// enum
+const USER = {
+    NAME: 0,
+    EMAIL: 1
+}
 
 // first setup
 export function SetUpOne() {
 
     const nav = useNavigate()
-    const usersTable = useRef(null)
-    const [isOpen, setOpen] = useState(false)
+    const usersTable = useRef(null);
+    const [isOpen, setOpen] = useState(false);
+    const [users, setUsers] = useState([
+        // name: string,
+        // email: string
+    ]);
 
     const [data, setData] = useState({
         target_User: {
@@ -17,60 +29,83 @@ export function SetUpOne() {
             email: '',
         },
         deadline: ""
-    })
+    });
 
-    const [users, setUsers] = useState([])
+    // fetching sample data
+    useEffect(()=>{
+
+        (async () => {
+
+            // Fetching company users
+            const response = await restApi('/auth/admins/list-employees', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list
+            // response.list = [
+            //     'name',
+            //     'email'
+            // ][]
+            // response.nextPage
+            // ===ResponseType===
+
+            setUsers(response.list);
+        })();
+        
+        // const sampleUsers = [
+        //     // [Name, Email]
+        //     ["Muhammad Hassaan", "mhassaan3786@gmail.com"],
+        //     ["Muhammad Masharib", "mmsh22@hotmail.com"],
+        //     ["Ali Khan Sheikh", "alisk@yahoo.com"],
+        //     ["Syed Ahsir Ali", "syedashirali@gmail.com"],
+        //     ["Mubeen Khan", "mnkhan@govern.com"],
+        // ]
+        // setUsers(sampleUsers);
+    }, [])
+
     
 
-const AddRev = () => {
-    document.querySelector("#setupOne").requestSubmit()
-}
-const DeadlineChoose = (e) => {
-    const {value} = e.target;
-    setData(pre => ({
-        ...pre, deadline: value
-    }))
-}
-const SubmitOne = (e) => {
-    e.preventDefault();
-    if( (data.target_User.name.trim() === "") || (data.target_User.email.trim() === "")) {toast.warn("You are requested to select target user!"); return}
-    if(data.deadline === "") {toast.warn("No deadline selected!"); return}    
-        nav("/admin/add-rounds-two", {state: {  dataset: data, userSet: users  }})
-}
-// functions to manipulate form
-const openUserTable = () => {
-    if(!isOpen){
-        usersTable.current.style.visibility = "visible";
-        setOpen(true)
-    }else {
-        usersTable.current.style.visibility = "hidden";
+    const AddRev = () => {
+        document.querySelector("#setupOne").requestSubmit()
+    }
+    const DeadlineChoose = (e) => {
+        const {value} = e.target;
+        setData(pre => ({
+            ...pre, deadline: value
+        }))
+    }
+    const SubmitOne = (e) => {
+        e.preventDefault();
+        if( (data.target_User.name.trim() === "") || (data.target_User.email.trim() === "")) {toast.warn("You are requested to select target user!"); return}
+        if(data.deadline === "") {toast.warn("No deadline selected!"); return}    
+            nav("/admin/add-rounds-two", {state: {  dataset: data, userSet: users  }})
+    }
+    // functions to manipulate form
+    const openUserTable = () => {
+        if(!isOpen){
+            usersTable.current.style.visibility = "visible";
+            setOpen(true)
+        }else {
+            usersTable.current.style.visibility = "hidden";
+            setOpen(false)
+        }
+    }
+    const selectTargetUser = (ind) => {
+        setData((pre) => ({
+            ...pre,
+            target_User: {
+                name: users[ind][USER.NAME],
+                email: users[ind][USER.EMAIL],
+            }
+        }));
+        usersTable.current.style.visibility = "hidden"
         setOpen(false)
     }
-}
-const selectTargetUser = (ind) => {
-    setData((pre) => ({
-        ...pre,
-        target_User: {
-            name: users[ind][1],
-            email: users[ind][2],
-        }
-    }));
-    usersTable.current.style.visibility = "hidden"
-    setOpen(false)
-}
-
-// fetching sample data
-useEffect(()=>{
-    const sampleUsers = [
-        // [id, Name, Email]
-        [1, "Muhammad Hassaan", "mhassaan3786@gmail.com"],
-        [2, "Muhammad Masharib", "mmsh22@hotmail.com"],
-        [3, "Ali Khan Sheikh", "alisk@yahoo.com"],
-        [5, "Syed Ahsir Ali", "syedashirali@gmail.com"],
-        [6, "Mubeen Khan", "mnkhan@govern.com"],
-    ]
-    setUsers(sampleUsers);
-}, [])
 
     return (
         <div className="rounds_way">
@@ -98,8 +133,8 @@ useEffect(()=>{
                                 {
                                     users.map((item, ind)=>(
                                         <li onClick={()=>selectTargetUser(ind)} key={ind}>
-                                            <p>{item[1]}</p>
-                                            <p>{item[2]}</p>
+                                            <p>{item[USER.NAME]}</p>
+                                            <p>{item[USER.EMAIL]}</p>
                                         </li>
                                     ))
                                 }
