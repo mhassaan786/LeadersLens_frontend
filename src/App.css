@@ -49,6 +49,7 @@ word-spacing: 1.5pt;
   text-align: center;
   padding: 5px;
   width: 50%;
+  cursor: pointer;
   background-color: var(--primaryColor);
   color: white;
   border: none;

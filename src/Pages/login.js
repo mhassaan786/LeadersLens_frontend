@@ -55,8 +55,9 @@ export default function Login({ setTargetEmail }) {
             toast.warn('Enter valid email address to reset its password!');
             return;
         }
-        setTargetEmail(username);
-        nav('/forgotPwd');
+        // setTargetEmail(username);
+        nav('/forgotpwd', {state: {targetemail: username} });
+        // console.log(username)
     }
 
     const handleLogin = async (email, pass) => {
