@@ -89,20 +89,35 @@ export default function Dashboard(
         // ])
 
         // roles fetching
-        let localRoles = ["leader", "peer", "sub Ordinate"]
-        setRoles(localRoles);
+        // let localRoles = ["leader", "peer", "sub Ordinate"]
+        // setRoles(localRoles);
 
         // users gotten
-        let sampleUsersgotten = [
-            [33, "Muhammad Khan Ali", "mkhAli@gmail.com"],
-            [34, "Maham Khashaf", "mkhAli@gmail.com"],
-            [35, "Javeria Masoor", "mkhAli@gmail.com"],
-        ]
-        setUsersGot(sampleUsersgotten);
+        // let sampleUsersgotten = [
+        //     [33, "Muhammad Khan Ali", "mkhAli@gmail.com"],
+        //     [34, "Maham Khashaf", "mkhAli@gmail.com"],
+        //     [35, "Javeria Masoor", "mkhAli@gmail.com"],
+        // ]
+        // setUsersGot(sampleUsersgotten);
     }, [])
 
     // fetching sample data
     useEffect(()=>{
+
+        (async () => {
+
+            const response = await restApi('', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            
+            
+        })();
+        
         let Samplefeedbacks = [
             {id: 1, ReviewedName: "Muhammad Hassaan", selffeed: 2, deadline: "24-Aug-2025",
                 ReviewerNames: [

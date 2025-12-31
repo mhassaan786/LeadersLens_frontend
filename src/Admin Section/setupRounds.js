@@ -54,7 +54,7 @@ export function SetUpOne() {
         (async () => {
 
             // Fetching company users
-            const response = await restApi('/auth/admins/list-employees', {}, toast, nav);
+            const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
             if (!response) return;
 
             if (response.msg !== 'ok') {
