@@ -454,10 +454,13 @@ export function SetUpLast() {
         switch(value) {
             case 'Leader':
                 enumValue = ROLE.LEADER
+                break;
             case 'Sub Ordinate':
                 enumValue = ROLE.SUBORDINATE
+                break;
             case 'Peer':
                 enumValue = ROLE.PEER
+                break;
         }
 
         return enumValue;
@@ -468,7 +471,7 @@ export function SetUpLast() {
         setKrein(true);
         document.body.style.overflow = "hidden";
         if (deadline.current.duration === null) return;
-        
+
         const response = await restApi('/auth/admin/add-round', {
             body: {
                 deadline: deadline.current.duration,

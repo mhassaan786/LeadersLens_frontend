@@ -6,6 +6,35 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { restApi } from "../ext_components/fetch";
 import { BACKEND, ERRORS } from "../ext_components/env";
+import { secsToFormattedDate } from "../ext_components/unix_time";
+
+// enums
+const ROUND_MEMBER = {
+    NAME: 0,
+    ROLE: 1,
+    STATUS: 2
+}
+const TARGET_USER = {
+    NAME: 0,
+    MEMBER_STATUS: 1
+}
+const ROLE_NAME = [
+    'SELF',
+    'PEER',
+    'SUBORDINATE',
+    'MANAGER',
+    'LEADER'
+];
+const STATUS = {
+    NOT_STARTED: 0,
+    IN_PROGRESS: 1,
+    COMPLETED: 2
+}
+const STATUS_NAME = [
+    'NOT_STARTED',
+    'IN_PROGRESS',
+    'COMPLETED'
+]
 
 export default function Dashboard(
     adminInfo   // obj: { name: string; formality: string; }
@@ -18,11 +47,6 @@ export default function Dashboard(
         const usersTable = useRef(null)
         const rolesTable = useRef(null)
 
-    // toggler for opening 
-    const Caraoxel = (index) => {
-        if(index === indexOpen) {setOpenByIndex(-1)}
-        else {setOpenByIndex(index)}
-    }
     const [isOpen, setOpen] = useState(false)
     const [isROpen, setROpen] = useState(false)
     // states for data
@@ -52,6 +76,7 @@ export default function Dashboard(
                 name: ''
             }
         });
+        
 
     // data retrieve
     useEffect(()=>{
@@ -106,7 +131,7 @@ export default function Dashboard(
 
         (async () => {
 
-            const response = await restApi('', {}, toast, nav);
+            const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -114,33 +139,110 @@ export default function Dashboard(
                 return;
             }
 
-            
+            // ===ResponseType===
+            // response.list: FEEDBACK_ROUND_ID[] | string[]
+            // response.nextPage: number
+            // ===ResponseType===
+
+            setFeedbacks(response.list.map(data => ({
+                id: data,
+                ReviewedName: null,
+                selffed: null,
+                deadline: null,
+                ReviewerNames: null
+            })));
             
         })();
         
-        let Samplefeedbacks = [
-            {id: 1, ReviewedName: "Muhammad Hassaan", selffeed: 2, deadline: "24-Aug-2025",
-                ReviewerNames: [
-                {name: "Syed Bilal Alam", status: 0, role: "peer"},
-                {name: "Imran Khan", status: 1, role: "leader"},
-                {name: "Hunain Khan", status: 2, role: "sub ordinate"},
-            ]},
-            {id: 2, ReviewedName: "Muhammad Ali", selffeed: 1, deadline: "14-jan-2026",
-                ReviewerNames: [
-                {name: "Syed Bilal Alam", status: 0, role: "peer"},
-                {name: "Imran Khan", status: 2, role: "leader"},
-                {name: "Hunain Khan", status: 2, role: "sub ordinate"},
-            ]},
-            {id: 3, ReviewedName: "Muhammad Kashif", selffeed: 0, deadline: "14-feb-2026",
-                ReviewerNames: [
-                {name: "Syed Bilal Alam", status: 0, role: "peer"},
-                {name: "Imran Khan", status: 2, role: "leader"},
-                {name: "Hunain Khan", status: 1, role: "sub ordinate"},
-            ]}
-        ];
-        setFeedbacks(Samplefeedbacks);
-    }, [])
+        // let Samplefeedbacks = [
+        //     {id: 1, ReviewedName: "Muhammad Hassaan", selffed: 2, deadline: "24-Aug-2025",
+        //         ReviewerNames: [
+        //         {name: "Syed Bilal Alam", status: 0, role: "peer"},
+        //         {name: "Imran Khan", status: 1, role: "leader"},
+        //         {name: "Hunain Khan", status: 2, role: "sub ordinate"},
+        //     ]},
+        //     {id: 2, ReviewedName: "Muhammad Ali", selffed: 1, deadline: "14-jan-2026",
+        //         ReviewerNames: [
+        //         {name: "Syed Bilal Alam", status: 0, role: "peer"},
+        //         {name: "Imran Khan", status: 2, role: "leader"},
+        //         {name: "Hunain Khan", status: 2, role: "sub ordinate"},
+        //     ]},
+        //     {id: 3, ReviewedName: "Muhammad Kashif", selffed: 0, deadline: "14-feb-2026",
+        //         ReviewerNames: [
+        //         {name: "Syed Bilal Alam", status: 0, role: "peer"},
+        //         {name: "Imran Khan", status: 2, role: "leader"},
+        //         {name: "Hunain Khan", status: 1, role: "sub ordinate"},
+        //     ]}
+        // ];
+        // setFeedbacks(Samplefeedbacks);
+    }, []);
+    
+    useEffect(() => {
+        if (indexOpen === -1) return;
 
+        const target = feedbacks[indexOpen];
+        if (target.ReviewedName !== null) return;
+
+        (async () => {
+            const response = await restApi('/auth/admins/read-round', {
+                body: {
+                    roundId: target.id
+                }
+            }, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.roundMembers: [name, role, member_status] | [string, number, number]
+            // response.roundInfo: { targetUser: [name, member_status] | [string, number], deadline: number } | undefined(if page is not first)
+            // response.nextPage: number | null
+            // ===ResponseType===
+
+            const deadline = secsToFormattedDate(response.roundInfo.deadline);
+            const selfData = (() => {
+                const selfData = response.roundMembers.filter(
+                    data => ROLE_NAME[data[ROUND_MEMBER.ROLE]] === 'SELF'
+                );
+                if (selfData[0]) return selfData[0];
+                return null;
+            })();
+            const selffed = selfData ? selfData[ROUND_MEMBER.STATUS] : -1;
+
+            feedbacks[indexOpen] = {
+                ...target,
+                ReviewedName: response.roundInfo.targetUser[TARGET_USER.NAME],
+                selffed,
+                deadline,
+                ReviewerNames: response.roundMembers.filter(
+                    data => ROLE_NAME[data[ROUND_MEMBER.ROLE]] !== 'SELF'
+                ).map(data => ({
+                    name: data[ROUND_MEMBER.NAME],
+                    status: data[ROUND_MEMBER.STATUS],
+                    role: ROLE_NAME[data[ROUND_MEMBER.ROLE]]
+                }))
+            }
+            setFeedbacks([...feedbacks]);
+
+        })();
+    }, [feedbacks, indexOpen]);
+
+    // toggler for opening 
+    const Caraoxel = (index) => {
+        if(index === indexOpen) {
+            setOpenByIndex(-1)
+            return;
+        }
+
+        // Fetching data from server if not present
+        
+        
+        setOpenByIndex(index);
+    }
+    
     // functions for drop down
     const handleSelect = (industry) => {
         setForm((pre)=>({
@@ -234,18 +336,18 @@ export default function Dashboard(
     const CapturePart = (e) => {
         e.preventDefault();
         let ind = uId.current;
-    setFeedbacks(pre =>
-        pre.map((feedback, index) => {
-        if (index == ind) {
-            return {
-            ...feedback,
-            ReviewerNames: [
-                ...feedback.ReviewerNames,
-                { name: addP.rev.name, status: 0, role: addP.role }
-            ]
-            };
-        }
-        return feedback;
+        setFeedbacks(
+            pre => pre.map((feedback, index) => {
+            if (index == ind) {
+                return {
+                ...feedback,
+                ReviewerNames: [
+                    ...feedback.ReviewerNames,
+                    { name: addP.rev.name, status: 0, role: addP.role }
+                ]
+                };
+            }
+            return feedback;
         })
     );
 
@@ -527,47 +629,53 @@ export default function Dashboard(
                         {
                             feedbacks.map((item, index)=> {
                                 let completedfeeds = 0;
-                                item.ReviewerNames.forEach(items => {
+                                const fullData = item.ReviewedName !== null;
+                                fullData && item.ReviewerNames.forEach(items => {
                                     if(items.status === 2) {completedfeeds +=1}
                                 });
-                                if (item.selffeed === 2) {completedfeeds += 1}
-                                let total = item.ReviewerNames.length + 1 /*plus one for self feedback*/
+                                if (item.selffed === 2) {completedfeeds += 1}
+                                let total = fullData ? item.ReviewerNames.length + 1 : 0 /*plus one for self feedback*/
 
-                            return(
-                            <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
-                                <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
-                                {
-                                (indexOpen===index) && (
-                                <div className="cmdes">
-                                <div className="classic-feeds">
+                                return(
+                                <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
+                                    <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
+                                    {
+                                    (indexOpen===index && fullData) && (
+                                        <div className="cmdes">
+                                        <div className="classic-feeds">
 
-                                <div>
-                                    <div> <b>Reviewed Name:</b> <p>{item.ReviewedName}</p></div>  
-                                    <div><p className={(item.selffeed===0)?"alert":(item.selffeed===1)?"warn":"comp"}>{(item.selffeed===0)?"Not Started":(item.selffeed===1)?"In Progress":"Completed"}</p></div> 
-                                </div>
-                                
-                                <div> <b>Reviewer Names: </b>    
-                                {
-                                    item.ReviewerNames.map((subitem, subind)=>(
-                                    <div key={subind}> <p>{subitem.name}  ({subitem.role})</p> <p className={(subitem.status===0)?"alert":(subitem.status===1)?"warn":"comp"}>{(subitem.status===0)?"Not Started":(subitem.status===1)?"In Progress":"Completed"}</p> </div>
-                                    ))
-                                }                                
-                                </div>
+                                        <div>
+                                            <div> <b>Reviewed Name:</b> <p>{item.ReviewedName}</p></div>  
+                                            <div>
+                                                {item.selffed !== -1 && (
+                                                    <p className={(item.selffed===STATUS.NOT_STARTED)?"alert":(item.selffed===STATUS.IN_PROGRESS)?"warn":"comp"}>{(item.selffed===STATUS.NOT_STARTED)?"Not Started":(item.selffed===STATUS.IN_PROGRESS)?"In Progress":"Completed"}</p>
+                                                )}
+                                            </div> 
+                                        </div>
+                                        
+                                        <div> <b>Reviewer Names: </b>    
+                                        {
+                                            item.ReviewerNames.map((subitem, subind)=>(
+                                            <div key={subind}> <p>{subitem.name}  ({subitem.role})</p> <p className={(subitem.status===0)?"alert":(subitem.status===1)?"warn":"comp"}>{(subitem.status===STATUS.NOT_STARTED)?"Not Started":(subitem.status===STATUS.IN_PROGRESS)?"In Progress":"Completed"}</p> </div>
+                                            ))
+                                        }                                
+                                        </div>
 
-                                <div>
-                                    <p className="bluring">{completedfeeds} out of {total} feedbacks are completed</p> <p className="deadline"><b>Deadline</b>: {item.deadline}</p>
-                                </div>
+                                        <div>
+                                            <p className="bluring">{completedfeeds} out of {total} feedbacks are completed</p> <p className="deadline"><b>Deadline</b>: {item.deadline}</p>
+                                        </div>
 
-                                <div className="edit-participants">
-                                <button onClick={()=>EditParticipant(index)} className="op-btn">Add Participants</button>
-                                </div>
+                                        <div className="edit-participants">
+                                        <button onClick={()=>EditParticipant(index)} className="op-btn">Add Participants</button>
+                                        </div>
 
-                                </div>
-                                </div>)
-                                }
-                            </section>
-                            )}
-                            )
+                                        </div>
+                                        </div>
+                                    )
+                                    }
+                                </section>
+                                )
+                            })
                         }
                     </div>
                 )

@@ -9,3 +9,13 @@ export function getUnix(
 
     return unixSeconds;
 }
+
+export function secsToFormattedDate(
+    time    // number | (time in secs)
+) {
+    const date = new Date(time * 1000)
+        .toISOString()
+        .split("T")[0];
+
+    return date;
+}
