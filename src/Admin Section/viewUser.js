@@ -1,7 +1,7 @@
 import "../CombinedCSS/admin/ViewUsers.css";
 import "../CombinedCSS/admin/dialogues.css"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { FaBuilding } from "react-icons/fa";
 import { PiUserPlusDuotone } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +40,8 @@ export default function ViewUser({
         name: (dialogue.index!=="") ? users[dialogue.index].name : "",
         email:(dialogue.index!=="") ? users[dialogue.index].email : "",
     });
+    const EditingUser = useRef(() => {});
+    
     let nav = useNavigate();
 
     // reseting old state
@@ -170,73 +172,112 @@ export default function ViewUser({
             return;
         }
         setErrorN("");
-        // adding new user
-        const isExist = users.some(
-            user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
-        );
-        if(isExist) {
-            toast.warn("Users already exist...")
-            return;
-        }
 
-        // Connecting to the server
-        const response = await restApi('/auth/admins/add-user', {
-            body: {
-                name,
-                email
+
+            // adding new user
+            const isExist = users.some(
+                user => user.email.trim().toLowerCase() === addUser.email.trim().toLowerCase()
+            );
+            if(isExist) {
+                toast.warn("Users already exist...")
+                return;
             }
-        }, toast, nav);
-        if (!response) return;
-        
-        // ===ResponseType===
-        // response.msg: 'exists' | 'success'
-        // ===ResponseType===
 
-        if (response.msg === 'exists')
-            toast.warn("Users already exist...")
-        else if (response.msg !== 'success')
-            toast.error(ERRORS.CNT_DEV);
+            // Connecting to the server
+            const response = await restApi('/auth/admins/add-user', {
+                body: {
+                    name,
+                    email
+                }
+            }, toast, nav);
+            if (!response) return;
+            
+            // ===ResponseType===
+            // response.msg: 'exists' | 'success'
+            // ===ResponseType===
 
-        
-        setusers(pre => [...pre, { name: addUser.name, email: addUser.email} ]);
-        resetDialogue();
-        resetingState();
-        toast.success('New user added to the company');
+            if (response.msg === 'exists') {
+                toast.warn("Users already exist...")
+                return;
+            }
+            else if (response.msg !== 'success') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            
+            setusers(pre => [...pre, { name: addUser.name, email: addUser.email} ]);
+            resetDialogue();
+            resetingState();
+            toast.success('New user added to the company');
+        // {
+
+
+        // }
+
     }
-    const EditingUser = (e) => {
-        e.preventDefault();
+    useEffect(() => {
 
-    let isdiff = true;
+        EditingUser.current = async () => {
 
-    for (let i = 0; i < editUser.length; i++) {
-        for (let j = 0; j < users.length; j++) {
-            if( (editUser[i].email.trim() === users[i].email.trim()) || (editUser[i].name.trim() === users[i].name.trim()) ){
+            let isdiff = true;
+            const name = editUser.name.trim();
+            const email = editUser.email.trim().toLowerCase();
+
+            if(name === users[editUser.id].name){
                 setErrorN("You have not edit properly...")
                 return;
-            }        
-        }
-        
-    }
+            }
+            // for (let i = 0; i < editUser.length; i++) {
+            //     for (let j = 0; j < users.length; j++) {
+            //         if( (email === users.email.trim()) || (editUser[i].name.trim() === users[i].name.trim()) ){
+            //             setErrorN("You have not edit properly...")
+            //             return;
+            //         }        
+            //     }
+                
+            // }
 
-    if ((editUser.email.trim() === "") || (editUser.name.trim() === "") && isdiff) {
-        setErrorN("Kindly fill email and name fields!")
-        return ;
-    }
-    setErrorN("");
-    const isExist = users.some(
-    user => user.email.trim().toLowerCase() === editUser.email.trim().toLowerCase()
-    );
+            if ((email === "") || (name === "") && isdiff) {
+                setErrorN("Kindly fill email and name fields!")
+                return ;
+            }
+            setErrorN("");
+            const isExist = users.some(
+                (user, index) => user.email.toLowerCase() === email && index !== editUser.id
+            );
 
-        if(isExist) {
-            toast.info("No Edition happens!")
-        }else if(!isExist) {
+            if(isExist) {
+                toast.info("No Edition happens!")
+                return;
+            }
+
+            const response = await restApi('/auth/admins/edit-user', {
+                body: {
+                    name,                               // Updated name
+                    email: users[editUser.id].email,    // Old email
+                    newEmail: email                     // Updated email
+                }
+            }, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'success') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+            
             let Users_Array = [...users];
             Users_Array[editUser.id] = {id: editUser.id, name: editUser.name, email: editUser.email}
-            setusers(Users_Array);   
-        }    
-        resetDialogue();
-        resetingState();
-    }
+            setusers(Users_Array);
+            
+            resetDialogue();
+            resetingState();
+
+            // Sending success response
+            toast.success('User information updated');
+        }
+    }, [editUser, users]);
+
 
     const AddEdit = () => {
         if(dialogue.purpose=="add") {document.querySelector("#adduser").requestSubmit()}
@@ -342,7 +383,10 @@ export default function ViewUser({
                         ) : (
                         <div>
                         {/* if edit case then */}
-                        <form id="edituser" onSubmit={EditingUser}>
+                        <form id="edituser" onSubmit={(e) => {
+                                e.preventDefault();
+                                EditingUser.current();
+                            }}>
                             <p style={{color: "#00AFB9"}}>{ErrorNoise}</p>                            
                             <div> 
                                 <label htmlFor="username">User Name</label>
