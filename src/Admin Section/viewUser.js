@@ -41,6 +41,7 @@ export default function ViewUser({
         email:(dialogue.index!=="") ? users[dialogue.index].email : "",
     });
     const EditingUser = useRef(() => {});
+    const DelUsers = useRef(() => {});
     
     let nav = useNavigate();
 
@@ -285,12 +286,29 @@ export default function ViewUser({
     }
 
     // delete
-    const DelUsers = (ind) => {
-        let con = window.confirm(`Are you sure to delete ${users[ind].name}`)
-        if(con) {
+    useEffect(() => {
+        DelUsers.current = async (ind) => {
+            let con = window.confirm(`Are you sure to delete ${users[ind].name}`);
+            if (!con) return;
+
+            const response = await restApi('/auth/admins/remove-user', {
+                body: {
+                    email: users[ind].email
+                }
+            }, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'success') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // Taking actions on frontend
             setusers(users.filter((_, i) => i != ind))
-        }else {return false}
-    }
+            toast.info('User removed');
+        }
+    }, [users]);
+
     return(
         <div className="view-users">
                         {/* image or logo */}
@@ -316,7 +334,7 @@ export default function ViewUser({
                                     </div>
                                     <div>
                                         <button style={{backgroundColor:"var(--success)"}} onClick={()=>openDialog("edit", index)}>Edit</button>
-                                        <button style={{backgroundColor:"var(--danger"}} onClick={()=>DelUsers(index)}>Delete</button>
+                                        <button style={{backgroundColor:"var(--danger"}} onClick={()=>DelUsers.current(index)}>Delete</button>
                                     </div>
                                 </li>
                                 ))           

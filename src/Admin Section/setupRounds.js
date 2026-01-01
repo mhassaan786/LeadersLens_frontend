@@ -223,7 +223,8 @@ export function SetUpTwo() {
     const [users, setUsers] = useState(loc.state?.userSet || [])
     const [revData, setRevData] = useState([])
 
-    if( (data.length === 0) || (users.length === 0)){
+    // if( (data.length === 0) || (users.length === 0)){
+    if(!data){
         nav("/admin/add-rounds-one", {replace: true})
     }
 
