@@ -19,7 +19,8 @@ const ROUND_MEMBER = {
 }
 const TARGET_USER = {
     NAME: 0,
-    MEMBER_STATUS: 1
+    EMAIL: 1,
+    MEMBER_STATUS: 2
 }
 const ROLE_NAME = [
     'SELF',
@@ -159,6 +160,7 @@ export default function Dashboard(
                 return response.list.map(data => ({
                     id: data,
                     ReviewedName: null,
+                    targetUserEmail: null,
                     selffed: null,
                     deadline: null,
                     ReviewerNames: null
@@ -255,6 +257,7 @@ export default function Dashboard(
             feedbacks[indexOpen] = {
                 ...target,
                 ReviewedName: response.roundInfo.targetUser[TARGET_USER.NAME],
+                targetUserEmail: response.roundInfo.targetUser[TARGET_USER.EMAIL],
                 selffed,
                 deadline,
                 ReviewerNames: response.roundMembers.filter(
@@ -796,9 +799,12 @@ export default function Dashboard(
                                             usersGotten.map((item, ind)=> {
                                                 const recordFound = feedbacks[isReqAdd].ReviewerNames.find(
                                                     data => data.email === item[USER.EMAIL]
-                                                ) === undefined;
+                                                ) !== undefined;
 
-                                                if (recordFound) return (
+                                                const selfUser = feedbacks[isReqAdd].selffed !== -1
+                                                    && feedbacks[isReqAdd].targetUserEmail === item[USER.EMAIL];
+                                                
+                                                if (!recordFound && !selfUser) return (
 
                                                     <li onClick={()=>selectRev(ind)} key={ind}>
                                                         <p>{item[USER.NAME]}</p>
