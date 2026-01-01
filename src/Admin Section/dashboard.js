@@ -706,10 +706,10 @@ export default function Dashboard(
                                 let completedfeeds = 0;
                                 const fullData = item.ReviewedName !== null;
                                 fullData && item.ReviewerNames.forEach(items => {
-                                    if(items.status === 2) {completedfeeds +=1}
+                                    if(items.status === STATUS.COMPLETED) completedfeeds++;
                                 });
-                                if (item.selffed === 2) {completedfeeds += 1}
-                                let total = fullData ? item.ReviewerNames.length + 1 : 0 /*plus one for self feedback*/
+                                if (item.selffed === STATUS.COMPLETED) completedfeeds += 1;
+                                const total = fullData ? item.ReviewerNames.length + (item.selffed !== -1 ? 1 : 0) : 0 /*plus one for self feedback*/
 
                                 return(
                                 <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
