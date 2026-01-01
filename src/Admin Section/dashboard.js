@@ -7,12 +7,15 @@ import { useNavigate } from "react-router-dom";
 import { restApi } from "../ext_components/fetch";
 import { BACKEND, ERRORS } from "../ext_components/env";
 import { secsToFormattedDate } from "../ext_components/unix_time";
+import { USER } from "./setupRounds";
+import isEmail from "validator/lib/isEmail";
 
 // enums
 const ROUND_MEMBER = {
     NAME: 0,
-    ROLE: 1,
-    STATUS: 2
+    EMAIL: 1,
+    ROLE: 2,
+    STATUS: 3
 }
 const TARGET_USER = {
     NAME: 0,
@@ -25,6 +28,13 @@ const ROLE_NAME = [
     'MANAGER',
     'LEADER'
 ];
+const ROLE = {
+    SELF: 0,
+    PEER: 1,
+    SUBORDINATE: 2,
+    MANAGER: 3,
+    LEADER: 4
+}
 const STATUS = {
     NOT_STARTED: 0,
     IN_PROGRESS: 1,
@@ -57,7 +67,7 @@ export default function Dashboard(
             },
             role:""
         })
-        const [rolesDef, setRoles] = useState([]);
+        const [rolesDef, setRoles] = useState(["LEADER", "PEER", "SUBORDINATE"]);
         const [usersGotten, setUsersGot] = useState([]);
         const uId = useRef(null);
         const [essentials, setEssentials] = useState({
@@ -114,7 +124,7 @@ export default function Dashboard(
         // ])
 
         // roles fetching
-        // let localRoles = ["leader", "peer", "sub Ordinate"]
+        // let localRoles = 
         // setRoles(localRoles);
 
         // users gotten
@@ -131,27 +141,57 @@ export default function Dashboard(
 
         (async () => {
 
-            const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
-            if (!response) return;
+            const feedbacksInfo = await (async () => {
 
-            if (response.msg !== 'ok') {
-                toast.error(ERRORS.CNT_DEV);
-                return;
-            }
+                const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
+                if (!response) return;
 
-            // ===ResponseType===
-            // response.list: FEEDBACK_ROUND_ID[] | string[]
-            // response.nextPage: number
-            // ===ResponseType===
+                if (response.msg !== 'ok') {
+                    toast.error(ERRORS.CNT_DEV);
+                    return;
+                }
 
-            setFeedbacks(response.list.map(data => ({
-                id: data,
-                ReviewedName: null,
-                selffed: null,
-                deadline: null,
-                ReviewerNames: null
-            })));
-            
+                // ===ResponseType===
+                // response.list: FEEDBACK_ROUND_ID[] | string[]
+                // response.nextPage: number
+                // ===ResponseType===
+                
+                return response.list.map(data => ({
+                    id: data,
+                    ReviewedName: null,
+                    selffed: null,
+                    deadline: null,
+                    ReviewerNames: null
+                }));
+                
+            })();
+
+            const usersInfo = await (async () => {
+
+                // Fetching company users
+                const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
+                if (!response) return;
+
+                if (response.msg !== 'ok') {
+                    toast.error(ERRORS.CNT_DEV);
+                    return;
+                }
+
+                // ===ResponseType===
+                // response.list
+                // response.list = [
+                //     'name',
+                //     'email'
+                // ][]
+                // response.nextPage
+                // ===ResponseType===
+                
+                return response.list;
+            })();
+
+            // Updating frontend components
+            setFeedbacks(feedbacksInfo);
+            setUsersGot(usersInfo);
         })();
         
         // let Samplefeedbacks = [
@@ -197,7 +237,7 @@ export default function Dashboard(
             }
 
             // ===ResponseType===
-            // response.roundMembers: [name, role, member_status] | [string, number, number]
+            // response.roundMembers: [name, email, role, member_status] | [string, string, number, number]
             // response.roundInfo: { targetUser: [name, member_status] | [string, number], deadline: number } | undefined(if page is not first)
             // response.nextPage: number | null
             // ===ResponseType===
@@ -221,6 +261,7 @@ export default function Dashboard(
                     data => ROLE_NAME[data[ROUND_MEMBER.ROLE]] !== 'SELF'
                 ).map(data => ({
                     name: data[ROUND_MEMBER.NAME],
+                    email: data[ROUND_MEMBER.EMAIL],
                     status: data[ROUND_MEMBER.STATUS],
                     role: ROLE_NAME[data[ROUND_MEMBER.ROLE]]
                 }))
@@ -333,32 +374,65 @@ export default function Dashboard(
     document.body.style.overflow = "auto";
         setAddR(-1);
     }
-    const CapturePart = (e) => {
-        e.preventDefault();
-        let ind = uId.current;
-        setFeedbacks(
-            pre => pre.map((feedback, index) => {
-            if (index == ind) {
-                return {
-                ...feedback,
-                ReviewerNames: [
-                    ...feedback.ReviewerNames,
-                    { name: addP.rev.name, status: 0, role: addP.role }
-                ]
-                };
-            }
-            return feedback;
-        })
-    );
+    const CapturePart = async (
+        roundId,    // string
+        name,       // string
+        email,      // string
+        role        // string | ('PEER', 'MANAGER', 'SUBORDINATE', 'LEADER')
+    ) => {
+        name = name.trim();
+        if (name.length < 3) return;
+        if (!ROLE_NAME.includes(role)) return;
+        if (!isEmail(email)) return;
 
-    setAP({
-        rev: {
-            name:"",
-            email:""
-        },
-        role:""
-    })
-    uId.current = null
+        const roleIndex = ROLE[role];
+
+        const response = await restApi('/auth/admins/add-participant', {
+            body: {
+                roundId,
+                email,
+                role: roleIndex
+            }
+        }, toast, nav);
+        if (!response) return;
+
+        if (response.msg !== 'success') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+
+        let ind = uId.current;
+        feedbacks[ind].ReviewerNames.push({
+            name,
+            status: 0,
+            role
+        });
+        setFeedbacks([...feedbacks]);
+
+        
+        // setFeedbacks(
+        //     pre => pre.map((feedback, index) => {
+        //     if (index == ind) {
+        //         return {
+        //         ...feedback,
+        //         ReviewerNames: [
+        //             ...feedback.ReviewerNames,
+        //             { name: addP.rev.name, status: 0, role: addP.role }
+        //         ]
+        //         };
+        //     }
+        //     return feedback;
+        // })
+        setAP({
+            rev: {
+                name:"",
+                email:""
+            },
+            role:""
+        })
+        uId.current = null
+
+        toast.success('Participant added');
     }
 
     const AddPar = () => {
@@ -370,8 +444,9 @@ export default function Dashboard(
         // resseting state
         document.body.style.overflow = "auto";
         setAddR(-1)
-        }
-        const EditParticipant = (index) => {
+    }
+
+    const EditParticipant = (index) => {
         document.body.style.overflow = "hidden";
         uId.current = index
         setAddR(index)
@@ -384,8 +459,8 @@ export default function Dashboard(
         setAP(pre => ({
             ...pre,
             rev: {
-                name: usersGotten[ind][1] || "",
-                email: usersGotten[ind][2] || ""
+                name: usersGotten[ind][USER.NAME] || "",
+                email: usersGotten[ind][USER.EMAIL] || ""
             }
         }))
     }
@@ -699,7 +774,16 @@ export default function Dashboard(
                         <div className="opendialogue">
                             <button onClick={resetDialogue} className="navBtn">Cancel</button>
                             <h2 style={{textAlign:"center", color:"var(--textColor)", margin:"15px 7px"}}>Add Participants</h2>
-                            <form id="addUser" onSubmit={CapturePart}>
+                            <form id="addUser" onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const target = feedbacks[isReqAdd];
+                                    CapturePart(
+                                        target.id,
+                                        addP.rev.name,
+                                        addP.rev.email,
+                                        addP.role
+                                    );
+                                }}>
                                 <div>
                                     <label>Participant</label>
                                     <input readOnly onClick={openUserTable} value={addP.rev.name} style={{cursor:"pointer"}} placeholder="select participant you want to add"/>
@@ -709,19 +793,28 @@ export default function Dashboard(
                                         <div>
                                         <ul style={{maxHeight:"75px"}}>
                                         {
-                                            usersGotten.map((item, ind)=>(
-                                                <li onClick={()=>selectRev(ind)} key={ind}>
-                                                    <p>{item[1]}</p>
-                                                    <p>{item[2]}</p>
-                                                </li>
-                                            ))
+                                            usersGotten.map((item, ind)=> {
+                                                const recordFound = feedbacks[isReqAdd].ReviewerNames.find(
+                                                    data => data.email === item[USER.EMAIL]
+                                                ) === undefined;
+
+                                                if (recordFound) return (
+
+                                                    <li onClick={()=>selectRev(ind)} key={ind}>
+                                                        <p>{item[USER.NAME]}</p>
+                                                        <p>{item[USER.EMAIL]}</p>
+                                                    </li>
+                                                );
+
+                                                // return (<></>);
+                                            })
                                         }
                                         </ul>
                                         <div>
                                             Add users, if doesn't exist
                                             <button onClick={(e)=>{ nav("/admin/view-users"); e.preventDefault();}} className="nav_btn">Add Users</button>
                                         </div>
-                                        </div>
+                                    </div>
 
                                 </div>
                                     </div>
@@ -744,12 +837,11 @@ export default function Dashboard(
                                         </ul>
                                         </div>
 
-                                </div>
                                     </div>
-
                                 </div>
+                                </div>
+                                <button style={{marginLeft: "auto", width:"max-content"}} className="navBtn" onClick={AddPar} type="button">Add Participant</button>
                             </form>
-                            <button style={{marginLeft: "auto", width:"max-content"}} className="navBtn" onClick={AddPar} type="submit">Add Participant</button>
                         </div>
                     </div>
                 )

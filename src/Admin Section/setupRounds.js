@@ -8,7 +8,7 @@ import { ERRORS } from "../ext_components/env"
 import { getUnix } from "../ext_components/unix_time"
 
 // enums
-const USER = {
+export const USER = {
     NAME: 0,
     EMAIL: 1
 }
