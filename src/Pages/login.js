@@ -3,7 +3,7 @@ import "../CombinedCSS/login.css"
 import { isEmail } from 'validator';
 import { useNavigate } from "react-router-dom";
 import { restApi } from '../ext_components/fetch';
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import { saveLoginStateAs, clearLoginState, getLoginState } from '../ext_components/login_state';
 import { LOGIN_PARAM_NAME } from "../ext_components/env";
@@ -11,7 +11,7 @@ import { LOGIN_PARAM_NAME } from "../ext_components/env";
 const DASHBOARD_URL = {
     FOUNDER: '/founder',
     ADMIN: '/admin',
-    USER: '/user'
+    USER: '/users'
 }
 
 export default function Login({ setTargetEmail }) {
@@ -38,6 +38,8 @@ export default function Login({ setTargetEmail }) {
                 nav(DASHBOARD_URL.FOUNDER, { replace: true });
             case 'ADMIN':
                 nav(DASHBOARD_URL.ADMIN, { replace: true });
+            case 'USER':
+                nav(DASHBOARD_URL.USER, { replace: true });
         }
 
         if (notifyLogout === 'true') {
@@ -92,7 +94,7 @@ export default function Login({ setTargetEmail }) {
                 toast.success(LOGIN_MSGS.SUCCESS)
                 saveLoginStateAs('USER');
                 setTimeout(() => {
-                    nav("/user/self", { replace: true });
+                    nav(DASHBOARD_URL.USER, { replace: true });
                 }, 2000)
                 break;
 
@@ -100,7 +102,7 @@ export default function Login({ setTargetEmail }) {
                 saveLoginStateAs('ADMIN');
                 toast.success(LOGIN_MSGS.SUCCESS)
                 setTimeout(() => {
-                    nav("/admin", { replace: true });
+                    nav(DASHBOARD_URL.ADMIN, { replace: true });
                 }, 2000)
                 break;
 

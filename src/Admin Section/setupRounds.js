@@ -225,7 +225,7 @@ export function SetUpTwo() {
 
     // if( (data.length === 0) || (users.length === 0)){
     if(!data){
-        nav("/admin/add-rounds-one", {replace: true})
+        nav("/admin/add-rounds-one", { replace: true })
     }
 
     // making data more clearer
