@@ -5,6 +5,9 @@ import "../CombinedCSS/users/overviewSec.css"
 import { Chart, ArcElement, Tooltip, Legend, DoughnutController } from "chart.js";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { restApi } from "../ext_components/fetch";
+import { toast } from "react-toastify";
+import { ERRORS } from "../ext_components/env";
 // import {fetchValidResponse} from "../validate-response.js";
 
 export default function Overview({ userData, setUserData }) {
@@ -65,8 +68,26 @@ export default function Overview({ userData, setUserData }) {
   }, [statesData]);
 
   // Fetching the chart information for the server
-  useEffect(()=>{
-    (async ()=>{
+  useEffect(() => {
+    (async () => {
+
+      const response = await restApi('/auth/users/get/overview', {}, toast, nav);
+      if (!response) return;
+
+      if (response.msg !== 'ok') {
+        toast.error(ERRORS.CNT_DEV);
+        return;
+      }
+
+      // ===ResponseType===
+      // response.indivisualFeedbacks: number
+      // response.avgScore: number
+      // response.leaders: number
+      // response.managers: number
+      // response.subordinates: number
+      // response.peers: number
+      // ===ResponseType===
+      
       /* const response = await fetchValidResponse('/auth/backend/apis/user/overview', {
         isJsonResponse: true
       });
@@ -92,14 +113,17 @@ export default function Overview({ userData, setUserData }) {
      
       // Dummy data
       setStates({
-        leaders: 2,
-        managers: 3,
-        subOr: 5,
-        peers: 8
+        leaders: response.leaders,
+        managers: response.managers,
+        subOr: response.subordinates,
+        peers: response.peers
       });
-      setIndFeed(13);
-      setAvg(4.5);
-      setLeaders(2);
+      setIndFeed(response.indivisualFeedbacks);
+      setAvg(response.avgScore);
+      setLeaders(response.leaders);
+      // setIndFeed(13);
+      // setAvg(4.5);
+      // setLeaders(2);
     })();
   }, []);
 
