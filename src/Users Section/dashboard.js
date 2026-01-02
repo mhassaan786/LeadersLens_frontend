@@ -12,14 +12,15 @@ const TASK = {
     USER_NAME: 1,
     STATUS: 2
 }
+const LARGE_REC = {
+    SELF: 0,
+    COLL: 1,
+    TEAM: 2
+}
 
-export default function Dashboard() {
+export default function Dashboard({userData}) {
 
     // states for data
-    const [userData, setUsersData] = useState({
-        name: "loading...",
-        status: false,
-    })
 
     // records
     const [total, setTotal] = useState(0);
@@ -33,25 +34,6 @@ export default function Dashboard() {
     //data retrival
     useEffect(()=>{
         (async () => {
-            await (async () => {
-                const response = await restApi('/auth/users/get/name', {}, toast, navigation);
-                if (!response) return;
-
-                if (response.msg !== 'ok') {
-                    toast.error(ERRORS.CNT_DEV);
-                    return;
-                }
-
-                // ===ResponseType===
-                // response.name: string
-                // ===ResponseType===
-
-                setUsersData({
-                    name: response.name,
-                    status: true
-                });
-            })();
-
             await (async () => {
                 const response = await restApi('/auth/users/get/tasks', {
                     body: {
@@ -81,19 +63,22 @@ export default function Dashboard() {
                 const teamReview = response.tasks.team.list.length ? true : false;
                 setLargeRecs([
                     {
+                        id: selfInfo ? selfInfo[TASK.ID] : null,
                         selfData: userData,
                         status: selfReview ? selfInfo[TASK.STATUS] : 0,
                         require: selfReview
                     },
                     {
                         colleagues: response.tasks.colleagues.list.map(data => ({
-                        name: data[TASK.USER_NAME],
-                        status: data[TASK.STATUS]
+                            id: data[TASK.ID],
+                            name: data[TASK.USER_NAME],
+                            status: data[TASK.STATUS]
                         })),
                         require: collReview
                     },
                     {
                         team: response.tasks.team.list.map(data => ({
+                            id: data[TASK.ID],
                             name: data[TASK.USER_NAME],
                             status: data[TASK.STATUS]
                         })),
@@ -164,6 +149,7 @@ export default function Dashboard() {
     // utilizations
     const HandleQuiz = (reqData) => {
     navigation("./feedbackquestions", {state: {QuizData: {
+        id: reqData.id,
         name: reqData.name,
         role: reqData.role,
     }}})
@@ -184,7 +170,7 @@ export default function Dashboard() {
                     <div className="self_sec">
                     <h3>Self</h3>
                     <div>
-                        <button  disabled={largeRec[0]?.status===2} className={largeRec[0]?.status === 2  && "comp_but"} onClick={()=>HandleQuiz({name: userData.name, role: "self"} )}>{largeRec[0]?.status===0 ? "Get Started" : (largeRec[0].status===1) ? "Continue" : "Completed"}</button>
+                        <button  disabled={largeRec[0]?.status===2} className={largeRec[0]?.status === 2  && "comp_but"} onClick={()=>HandleQuiz({id: largeRec[LARGE_REC.SELF].id, name: userData.name, role: "self"} )}>{largeRec[0]?.status===0 ? "Get Started" : (largeRec[0].status===1) ? "Continue" : "Completed"}</button>
                     </div>
                     </div>
                     )
@@ -196,8 +182,8 @@ export default function Dashboard() {
                     }
                     <ul>
                         {
-                            (largeRec[1]?.require) && 
-                            largeRec[1]?.colleagues.map((item, ind)=>{
+                            (largeRec[LARGE_REC.COLL]?.require) && 
+                            largeRec[LARGE_REC.COLL]?.colleagues.map((item, ind)=>{
                                 let className, textName, btnText;
                                 switch (item.status) {
                                     case 0:
@@ -223,11 +209,11 @@ export default function Dashboard() {
                                         break;
                                 }
                                 return(
-                                <li key={ind}>
-                                <p> {item.name} </p>
-                                <p className={className}>{textName}</p>
-                                <button className={item.status===2 && "comp_but"} disabled={item.status===2} onClick={()=>HandleQuiz({name: item.name, role: "peer"} )}>{btnText}</button>
-                                </li>
+                                    <li key={ind}>
+                                    <p> {item.name} </p>
+                                    <p className={className}>{textName}</p>
+                                    <button className={item.status===2 && "comp_but"} disabled={item.status===2} onClick={()=>HandleQuiz({id: item.id, name: item.name, role: "peer"} )}>{btnText}</button>
+                                    </li>
                                 )
                             })
                         }
@@ -236,12 +222,12 @@ export default function Dashboard() {
                 {/* team */}
                 <div className="team_sec">
                     {
-                        (largeRec[2]?.require) && (<h3>Your Team</h3>)
+                        (largeRec[LARGE_REC.TEAM]?.require) && (<h3>Your Team</h3>)
                     }
                     <ul>
                         {
-                            (largeRec[2]?.require) && 
-                            largeRec[2]?.team.map((item, ind)=>{
+                            (largeRec[LARGE_REC.TEAM]?.require) && 
+                            largeRec[LARGE_REC.TEAM]?.team.map((item, ind)=>{
                                 let className, textName, btnText;
                                 switch (item.status) {
                                     case 0:
@@ -267,11 +253,11 @@ export default function Dashboard() {
                                         break;
                                 }
                                 return(
-                                <li key={ind}>
-                                <p> {item.name} </p>
-                                <p className={className}>{textName}</p>
-                                <button className={item.status===2 && "comp_but"} disabled={item.status===2} onClick={()=>HandleQuiz({name: item.name, role: "Manager / Leader"} )}>{btnText}</button>
-                                </li>
+                                    <li key={ind}>
+                                    <p> {item.name} </p>
+                                    <p className={className}>{textName}</p>
+                                    <button className={item.status===2 && "comp_but"} disabled={item.status===2} onClick={()=>HandleQuiz({id: item.id, name: item.name, role: "Manager / Leader"} )}>{btnText}</button>
+                                    </li>
                                 )
                             })
                         }

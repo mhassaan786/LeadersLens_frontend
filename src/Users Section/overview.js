@@ -10,7 +10,7 @@ import { toast } from "react-toastify";
 import { ERRORS } from "../ext_components/env";
 // import {fetchValidResponse} from "../validate-response.js";
 
-export default function Overview({ userData, setUserData }) {
+export default function Overview({ userData }) {
 
   const nav = useNavigate();
   // states
@@ -128,9 +128,9 @@ export default function Overview({ userData, setUserData }) {
   }, []);
 
   // Dummy data
-  const usersData = {
-    name: "Muhammad Hassaan"
-  }
+  // const userData = {
+  //   name: "Muhammad Hassaan"
+  // }
 
   return (
     <>
@@ -138,7 +138,7 @@ export default function Overview({ userData, setUserData }) {
       <div>
         <button className="nav_btn" onClick={() => nav(-1)}> <FaArrowLeft /> Back </button>
         {/* <h1>Welcome {userData.name}!</h1> */}
-        <h1>Welcome {usersData.name}!</h1>
+        <h1>Welcome {userData.name}!</h1>
         <div className="ovBody">
           {/* stastics */}
           <div id="tray">

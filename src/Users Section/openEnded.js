@@ -4,149 +4,183 @@ import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import { useNavigate, useLocation } from "react-router-dom";
 import "../CombinedCSS/users/userSec.css"
+import { QUESTION } from "./quiz";
+import { ERRORS } from "../ext_components/env";
+import { restApi } from "../ext_components/fetch";
 
 export default function OpenEnded() {
-const nav = useNavigate(), loc = useLocation(); 
-const [EssentialData, setEssential] = useState({name: "loading...", role: "loading..."});
-const {ActualValues} = loc.state || {}
-const [openendedfaqs, setopenendedfaqs] = useState([]);
-const [OpenResponse, setopenres] = useState({});
-const [error, seterror] = useState({});
-const textRef = useRef([]);
-const dialog = useRef(0);
+  const nav = useNavigate(), loc = useLocation(); 
+  const [EssentialData, setEssential] = useState({name: "loading...", role: "loading..."});
+  const {ActualValues} = loc.state || {}
+  const [remarks, setRemarks] = useState([]);
+  const [openendedfaqs, setopenendedfaqs] = useState([]);
+  const [OpenResponse, setopenres] = useState([]);
+  const [error, seterror] = useState({});
+  const textRef = useRef([]);
+  const dialog = useRef(0);
 
-// fetching real time data
-useEffect(()=>{
-    setEssential({
-        name: ActualValues.name,
-        role: ActualValues.role
-    })
-}, [])
-console.log(EssentialData.name);
-// dynamically added bootstrap
-useEffect(() => {    
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href =
-      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
-    link.id = "bootstrap-css";
-    document.head.appendChild(link);
-    console.log("Bootstrap CSS loaded");
+  // fetching real time data
+  useEffect(()=>{
+      setEssential({
+          name: ActualValues.name,
+          role: ActualValues.role
+      });
+      setRemarks(ActualValues.remarks);
+      setopenendedfaqs(ActualValues.openEndedFaqs);
+      setopenres(ActualValues.openEndedFaqs.map(data => [data[QUESTION.ID], '']));
+  }, [])
 
-    return () => {
-      const existing = document.getElementById("bootstrap-css");
-      if (existing) {
-        existing.remove();
-        console.log("Bootstrap CSS removed");
-      }
-    };
-  }, []);
+  // dynamically added bootstrap
+  useEffect(() => {    
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href =
+        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
+      link.id = "bootstrap-css";
+      document.head.appendChild(link);
+      console.log("Bootstrap CSS loaded");
 
-// sample data require
-useEffect(()=>{
-    setopenendedfaqs([
-        [0, "Is he such a crazy?"],
-        [1, "How they response better?"],
-    ])
-}, [])
+      return () => {
+        const existing = document.getElementById("bootstrap-css");
+        if (existing) {
+          existing.remove();
+          console.log("Bootstrap CSS removed");
+        }
+      };
+    }, []);
 
-// openended functions
-const ChangeResponse = (qid, value) => {
-    setopenres((pre)=>({...pre, [qid]: value}))
-}
-const checkError = (id, index) => {
-  const rawValue = OpenResponse[id] || "";
-  const trimmed = rawValue.trim();
-  const words = trimmed.split(/\s+/).filter(Boolean);
+  // sample data require
+  // useEffect(()=>{
+  //     setopenendedfaqs([
+  //         [0, "Is he such a crazy?"],
+  //         [1, "How they response better?"],
+  //     ])
+  // }, [])
 
-  if (words.length < 3) {
-    // set the specific error for this id
+  // openended functions
+  const ChangeResponse = (index, value) => {
+      OpenResponse[index][QUESTION.TEXT] = value;
+      setopenres([...OpenResponse]);
+  }
+  const checkError = (id, index) => {
+    const rawValue = OpenResponse[index][QUESTION.TEXT] || "";
+    const trimmed = rawValue.trim();
+    const words = trimmed.split(/\s+/).filter(Boolean);
+
+    if (words.length < 3) {
+      // set the specific error for this id
+      seterror((prev) => ({
+        ...prev,
+        [id]: "Answer must have at least 3 words.",
+      }));
+      return;
+    }
+
+    // clear any error for this id
     seterror((prev) => ({
       ...prev,
-      [id]: "Answer must have at least 3 words.",
+      [id]: "",
     }));
-    return;
-  }
 
-  // clear any error for this id
-  seterror((prev) => ({
-    ...prev,
-    [id]: "",
-  }));
+    // Move to next textarea if exists
+    if (index < openendedfaqs.length - 1) {
+      const nextTextarea = textRef.current[index + 1];
+      if (nextTextarea) nextTextarea.focus();
+    }
+  };
 
-  // Move to next textarea if exists
-  if (index < openendedfaqs.length - 1) {
-    const nextTextarea = textRef.current[index + 1];
-    if (nextTextarea) nextTextarea.focus();
-  }
-};
+  //Helper to get specific error message
+  //   const getErrorMsg = (id) => {
+  //     const found = error.find((e) => e.id === id);
+  //     return found ? found.msg : null;
+  //   };
+  const getErrorMsg = (id) => error[id] || null;
 
- //Helper to get specific error message
-//   const getErrorMsg = (id) => {
-//     const found = error.find((e) => e.id === id);
-//     return found ? found.msg : null;
-//   };
-const getErrorMsg = (id) => error[id] || null;
+  // verfication check
+  const verificationCheck = () => {
+      let hasError = false;
+      openendedfaqs.forEach(([id, questions], index) => {
+      let resp = OpenResponse[index][QUESTION.TEXT]?.trim() || "";
+      // Count words
+      const wordCount = resp.split(/\s+/).filter(Boolean).length;
 
-// verfication check
-const verificationCheck = () => {
-    let hasError = false;
-    openendedfaqs.forEach(([id, questions], index) => {
-    let resp = OpenResponse[index]?.trim() || "";
-    // Count words
-    const wordCount = resp.split(/\s+/).filter(Boolean).length;
+      // Validation
+      if (wordCount < 3) {
+        hasError = true;
+        seterror((prev) => ({
+          ...prev,
+          [index]: "Answer must contain at least 3 words.",
+        }));
+      } else {
+        seterror((prev) => ({
+          ...prev,
+          [index]: "",
+        }));
+      }
+    });
 
-    // Validation
-    if (wordCount < 3) {
+    // Check if all are answered
+    // Ensure all are answered
+    if (openendedfaqs.length !== OpenResponse.length) {
       hasError = true;
-      seterror((prev) => ({
-        ...prev,
-        [index]: "Answer must contain at least 3 words.",
-      }));
-    } else {
-      seterror((prev) => ({
-        ...prev,
-        [index]: "",
-      }));
     }
-  });
 
-  // Check if all are answered
-  // Ensure all are answered
-  if (openendedfaqs.length !== Object.keys(OpenResponse).length) {
-    hasError = true;
+    return !hasError; // true = everything is valid
   }
 
-  return !hasError; // true = everything is valid
-}
+  // function execute on completion
+  const CompletedSession = async (remarks) => {
+      // e.preventDefault();
+      // verification check
+      let isValid = verificationCheck();
+      if (!isValid){
+          toast.warn("Please ensure to response all open ended questions!!!")
+          return;
+      }
+      if (!ActualValues.quizId) return;
+      
+      dialog.current.style.visibility = "visible";
+      
+      const remarkBased = remarks.map(data => [data.id, data.remark]);
 
-// function execute on completion
-const CompletedSession = (e) => {
-    e.preventDefault();
-    // verification check
-    let isValid = verificationCheck();
+      const response = await restApi('/auth/users/submit-task', {
+        body: {
+          roundId: ActualValues.quizId,
+          remarkBased,
+          openEnded: OpenResponse
+        }
+      }, toast, nav);
+      if (!response) return;
 
-    if(isValid){
-        dialog.current.style.visibility = "visible";
-        setTimeout(()=>{
-        nav("/users/")
-        }, 1500);   //timeout to get smooth response!
-    }else {
-        toast.warn("Please ensure to response all open ended questions!!!")
-    }
-}
+      if (response.msg === 'new-questions-detected') {
+        toast.warn('Please restart the feedback again as some question are updated');
+        return;
+      }
+      else if (response.msg !== 'success') {
+        toast.error(ERRORS.CNT_DEV);
+        return;
+      }
+
+      setTimeout(()=>{
+        nav("/users")
+      }, 1500);   //timeout to get smooth response!
+      toast.success('Feedback submitted');
+  }
     return(
         <div className="openended">
             <button className="nav_btn me-auto" onClick={()=>nav(-1)}> <FaArrowLeft /> Back </button>
         <ToastContainer />        
         {/* content */}
         <div className="questions">
-            <form id="openendedFeedback" onSubmit={CompletedSession}>
+            <form id="openendedFeedback" onSubmit={(e) => {
+                e.preventDefault();
+                CompletedSession(remarks);
+              }}>
                 {
                     (openendedfaqs.length > 0) ? openendedfaqs.map(([id, question], index)=>(
                     <div>
                     <p><b>Q{index + 1}</b> {question} </p>
-                    <b>Ans</b><textarea onBlur={()=>checkError(id, index)} value={OpenResponse[index]} onChange={(e)=>ChangeResponse(index, e.target.value)} placeholder="Write your response here..."></textarea>
+                    <b>Ans</b><textarea onBlur={()=>checkError(id, index)} value={OpenResponse[index][QUESTION.TEXT]} onChange={(e)=>ChangeResponse(index, e.target.value)} placeholder="Write your response here..."></textarea>
                     {/* error */}
                 {
                 /* {
