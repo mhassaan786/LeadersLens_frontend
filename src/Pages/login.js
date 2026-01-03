@@ -27,6 +27,7 @@ export default function Login({ setTargetEmail }) {
         if (clearLoginInfo === 'true') {
             clearLoginState();
             url.searchParams.delete(LOGIN_PARAM_NAME.CLEAR_PREV_SESSION);
+            console.log(`${url.pathname}${url.search}`);
             nav(`${url.pathname}${url.search}`, { replace: true });
             return;
         }
