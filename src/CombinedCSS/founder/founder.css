@@ -65,7 +65,7 @@
     text-wrap: nowrap;
     border-spacing: 10px;
     margin: 15px 5px;
-    background-color: var(--lightColor);
+    background-color: var(--textColor);
     color: var(--darkColor);
 }
 .table_comp tbody td {
@@ -164,7 +164,7 @@
     margin: 0 0 0 auto;
     font-weight: 600;
     color: var(--darkColor);
-    background-color: var(--lightColor);
+    background-color: var(--textColor);
     border: none;
     border-radius: 7px;
     cursor: pointer;
@@ -223,13 +223,16 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    background-color: var(--lightColor);
+    background-color: var(--textColor);
     color: var(--darkColor);
     font-family: Arial, Helvetica, sans-serif;
     margin: 7px auto;
     padding: 7px;
     border-radius: 7px;
     width: 100%;
+}
+.manage-comp > ul > li > div:hover {
+    background-color: var(--lightColor);
 }
 .manage-cont p {margin: 0px 7px; padding: 3px;}
 .manage-cont p:nth-child(2) {
