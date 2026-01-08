@@ -120,7 +120,8 @@ export default function ViewReports() {
             setguide(response.list.map(data => [
                 data[USER_REPORT.ID],
                 data[USER_REPORT.USER_NAME],
-                data[USER_REPORT.COMPANY_NAME]
+                data[USER_REPORT.COMPANY_NAME],
+                'GUIDE'                             // Report type as required by USER_REPORT structure
             ]));
         };
 
@@ -186,19 +187,21 @@ export default function ViewReports() {
         filename    // Download filename
     ) => {
         // handled by backend
+        const type = item[USER_REPORT.TYPE];
         const fileData = await restApi('/auth/founders/download/user-report', {
             body: {
                 id: item[USER_REPORT.ID],
-                type: item[USER_REPORT.TYPE]
+                type
             },
             responseType: 'BLOB'
         }, toast, navs);
 
         if (!fileData) return;
+        const fileExt = type === 'CALCULATION' ? 'xlsx' : 'pdf';
         const url = URL.createObjectURL(fileData);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${filename}.xlsx`;
+        a.download = `${filename}.${fileExt}`;
         a.click();
         URL.revokeObjectURL(url);
     }

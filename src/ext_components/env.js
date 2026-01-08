@@ -1,8 +1,6 @@
-const HOST = 'localhost:3001';
 const BACKEND = {
     URL: {
-        HOST,
-        ORIGIN: `http://${HOST}`
+        ORIGIN: process.env.REACT_APP_BACKEND_ORIGIN
     }
 }
 export const LOCAL_STORAGE_KEYS = {
