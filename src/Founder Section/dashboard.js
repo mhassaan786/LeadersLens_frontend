@@ -9,6 +9,16 @@ import { restApi } from "../ext_components/fetch"
 import { ERRORS } from "../ext_components/env"
 import { formatUnixToDate } from "../ext_components/data_format"
 
+// Enums and constants
+const ADMIN_LOG_DATA = {
+    COMPANY_NAME: 0,
+    ADMIN_NAMES: 1,
+    ROUNDS_IN_PROG: 2,
+    PARTICIPANTS: 3,
+    COMPLETION: 4,
+    LAST_LOGIN: 5
+}
+
 export default function Dashboard() {
 
     // data from backend
@@ -62,13 +72,6 @@ export default function Dashboard() {
             //     ][],
             //     nextPage: number | null
             // };
-            const ADMIN_LOG_DATA = {
-                COMPANY_NAME: 0,
-                ADMIN_NAME: 1,
-                ROUNDS_IN_PROG: 2,
-                COMPLETION: 3,
-                LAST_LOGIN: 4
-            }
             // ===ResponseType===
 
             // Updating dashboard nav values
@@ -81,12 +84,13 @@ export default function Dashboard() {
 
             // Updating dashboard table values
             settablecontent(response.adminLogs.data.map(data => {
-                const lastLoginDate = formatUnixToDate(data[ADMIN_LOG_DATA.LAST_LOGIN])
+                const lastLoginRawInfo = data[ADMIN_LOG_DATA.LAST_LOGIN];
+                const lastLoginDate = lastLoginRawInfo ? formatUnixToDate(lastLoginRawInfo) : 'N/A';
                 return {
                     comp_name: data[ADMIN_LOG_DATA.COMPANY_NAME],
-                    admins: [data[ADMIN_LOG_DATA.ADMIN_NAME]],
+                    admins: data[ADMIN_LOG_DATA.ADMIN_NAMES],
                     rounds: data[ADMIN_LOG_DATA.ROUNDS_IN_PROG],
-                    participants: 1,
+                    participants: data[ADMIN_LOG_DATA.PARTICIPANTS],
                     completions: data[ADMIN_LOG_DATA.COMPLETION],
                     llogin: lastLoginDate
                 }
@@ -117,32 +121,32 @@ export default function Dashboard() {
         /* table of content [
         // {comp_name: company name, admin: [a1, a2,..], rounds: progress, participants: number of participants, completion: rate of complition, llogin: last login]
         ] */
-        const contTable = [
-            {
-                comp_name: "Samsung ORG",
-                admins : ["Ali Zubair Khan", "Kashif Ali"],
-                rounds: 148,
-                participants: 120,
-                completions: 70,
-                llogin: "09-Dec-2025"
-            },
-            {
-                comp_name: "XYZ Globals",
-                admins : ["Ali Muhammad Umer"],
-                rounds: 100,
-                participants: 90,
-                completions: 50,
-                llogin: "11-Dec-2025"
-            },
-            {
-                comp_name: "ABC Head office",
-                admins : ["Faisal Rasheed"],
-                rounds: 10,
-                participants: 3,
-                completions: 80,
-                llogin: "21-Dec-2025"
-            },
-        ]
+        // const contTable = [
+        //     {
+        //         comp_name: "Samsung ORG",
+        //         admins : ["Ali Zubair Khan", "Kashif Ali"],
+        //         rounds: 148,
+        //         participants: 120,
+        //         completions: 70,
+        //         llogin: "09-Dec-2025"
+        //     },
+        //     {
+        //         comp_name: "XYZ Globals",
+        //         admins : ["Ali Muhammad Umer"],
+        //         rounds: 100,
+        //         participants: 90,
+        //         completions: 50,
+        //         llogin: "11-Dec-2025"
+        //     },
+        //     {
+        //         comp_name: "ABC Head office",
+        //         admins : ["Faisal Rasheed"],
+        //         rounds: 10,
+        //         participants: 3,
+        //         completions: 80,
+        //         llogin: "21-Dec-2025"
+        //     },
+        // ]
         // settablecontent(contTable);
 
     }, [])
