@@ -116,13 +116,13 @@ export default function Dashboard(
         // setfetchAdmin(sampleData);
 
         // industries
-        // setIndustry([
-        //     "Information Technology (IT) & Software Development",
-        //     "Finance & Banking",
-        //     "Education & Training Services",
-        //     "Healthcare & Pharmaceuticals",
-        //     "Marketing, Advertising & Consulting",
-        // ])
+        setIndustry([
+            "Information Technology (IT) & Software Development",
+            "Finance & Banking",
+            "Education & Training Services",
+            "Healthcare & Pharmaceuticals",
+            "Marketing, Advertising & Consulting",
+        ])
 
         // roles fetching
         // let localRoles = 
@@ -139,12 +139,13 @@ export default function Dashboard(
 
     // fetching sample data
     useEffect(()=>{
-
+        if (!essentials.completeFormality) return;
         const loadFeedbackRounds = async () => {
             const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
             if (!response) return;
 
             if (response.msg !== 'ok') {
+                console.log('from here');
                 toast.error(ERRORS.CNT_DEV);
                 return;
             }
@@ -217,7 +218,7 @@ export default function Dashboard(
         //     ]}
         // ];
         // setFeedbacks(Samplefeedbacks);
-    }, []);
+    }, [essentials.completeFormality]);
     
     useEffect(() => {
         if (indexOpen === -1) return;

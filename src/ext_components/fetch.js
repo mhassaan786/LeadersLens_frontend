@@ -6,7 +6,8 @@ export async function restApi(
     {
         body = null,            // Accepts object for post requests
         responseType = 'JSON',   // 'JSON' | 'TEXT' | 'BLOB'
-        downloadPopOnBlob = true
+        downloadPopOnBlob = true,
+        notFoundPossible = false
     } = {},
     toast,
     nav
@@ -34,6 +35,8 @@ export async function restApi(
             toastId = toast.loading('Downloading...');
         }
         const response = await fetch(url, opt);
+        if (notFoundPossible && response.status === 404)
+            return 'NOT_FOUND';
         if (response.status !== 200) throw { responseCode: response.status };
 
         if (responseType === 'JSON') {
