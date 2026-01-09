@@ -172,7 +172,7 @@ h1 {
     border-radius: 15px;
 }
 .diaForm button:hover {
-    background-color: var(--HighlightColor);
+    background-color: var(--highlightColor);
 }
 
 /* mobile */

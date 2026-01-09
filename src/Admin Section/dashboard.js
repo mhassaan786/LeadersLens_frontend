@@ -294,6 +294,7 @@ export default function Dashboard(
             ...pre,
             industry: industry
         }))
+        setdrop(false)
     }
 
     const handleChange = (e) => {
@@ -562,7 +563,7 @@ export default function Dashboard(
                 (essentials.Comp_logo) ? <img src={essentials.Comp_logo}/> : <i> <FaBuilding /> </i>
             }
             {/* admin greetings */}
-            <h2>Hey {(essentials.Admin_name) ? essentials.Admin_name + "," : "loading..."}</h2>
+            <h2 style={{marginBottom:"15px"}}>Hey {(essentials.Admin_name) ? essentials.Admin_name + "," : "loading..."}</h2>
             {/* no formal info */}
             {
                 (!(essentials.completeFormality)) && (
