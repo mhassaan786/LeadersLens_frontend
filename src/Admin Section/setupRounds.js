@@ -36,6 +36,10 @@ export function SetUpOne() {
         // name: string,
         // email: string
     ]);
+    const [unreviewedUsers, setUnreviewedUsers] = useState([
+        // name: string,
+        // email: string
+    ]);
 
     const [data, setData] = useState({
         target_User: {
@@ -51,7 +55,7 @@ export function SetUpOne() {
     // fetching sample data
     useEffect(()=>{
 
-        (async () => {
+        const loadEmployees = async () => {
 
             // Fetching company users
             const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
@@ -72,6 +76,32 @@ export function SetUpOne() {
             // ===ResponseType===
 
             setUsers(response.list);
+        }
+        const loadUnreviewedEmployees = async () => {
+
+            // Fetching company users
+            const response = await restApi('/auth/admins/get/unreviewed-employees', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list
+            // response.list = [
+            //     'name',
+            //     'email'
+            // ][]
+            // response.nextPage
+            // ===ResponseType===
+
+            setUnreviewedUsers(response.list);
+        }
+        (async () => {
+            await loadEmployees();
+            await loadUnreviewedEmployees();
         })();
         
         // const sampleUsers = [
@@ -166,7 +196,7 @@ export function SetUpOne() {
                                 <div>
                                 <ul>
                                 {
-                                    users.map((item, ind)=>(
+                                    unreviewedUsers.map((item, ind)=>(
                                         <li onClick={()=>selectTargetUser(ind)} key={ind}>
                                             <p>{item[USER.NAME]}</p>
                                             <p>{item[USER.EMAIL]}</p>

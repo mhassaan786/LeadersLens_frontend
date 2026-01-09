@@ -65,9 +65,11 @@ export default function AdminRouter(){
 
             const response = await restApi('/auth/admins/get/company-logo', {
                 responseType: 'BLOB',
-                downloadPopOnBlob: false
+                downloadPopOnBlob: false,
+                notFoundPossible: true
             }, toast, nav);
             if (!response) return returnValue;
+            if (response === 'NOT_FOUND') return returnValue;
             
             returnValue.logo = URL.createObjectURL(response);
             return returnValue
