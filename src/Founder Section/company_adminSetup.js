@@ -134,7 +134,7 @@ export default function CompanySetup() {
         let {name, value} = e.target
         setAdminData(pre => ({
             ...pre,
-            [name]: value.trim()
+            [name]: value
         }))
     }
 
@@ -413,7 +413,7 @@ export default function CompanySetup() {
                                                         <li key={subindex}>
                                                             <p> {subitem[1]} </p> <p>{subitem[2]}</p>
                                                         </li>
-                                            ))
+                                                    ))
                                                 )
                                             }
                                         </ul>
@@ -448,7 +448,7 @@ export default function CompanySetup() {
                             }}>
                                 <label htmlFor="name">Admin Name</label>
                                 <input id="name" name="admin_name" type="text" onChange={handleInp} value={dataRec.admin_name} placeholder="Enter Admin Name"/>
-                                <label htmlFor="email">Admin Name</label>
+                                <label htmlFor="email">Admin Email</label>
                                 <input id="email" required name="admin_email" type="email" onChange={handleInp} value={dataRec.admin_email} placeholder="Enter Admin Email"/>
                                 <div className="cus-btn">
                                     <button onClick={FormSubmit}>Add Admin</button>                                    

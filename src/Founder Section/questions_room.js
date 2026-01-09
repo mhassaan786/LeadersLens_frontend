@@ -122,7 +122,8 @@ export default function QuestionsRoom() {
         CustomizeQO.current = () => {
             // e.preventDefault();
 
-            if (GottenIndex !== undefined && inputquestion === (questions[GottenIndex][1])) {
+            const questionText = inputquestion.trim();
+            if (GottenIndex !== undefined && questionText === (questions[GottenIndex][1])) {
                 setErrorExist("You have not edit the question yet!")
                 return;
             }
@@ -134,7 +135,7 @@ export default function QuestionsRoom() {
                     const response = await restApi('/auth/founders/add-question', {
                         body: {
                             companyId: compDat.id,
-                            questionText: inputquestion,
+                            questionText,
                             questionType
                         }
                     }, toast, navs);
@@ -169,7 +170,7 @@ export default function QuestionsRoom() {
                     const response = await restApi('/auth/founders/edit-question', {
                         body: {
                             questionId: questions[GottenIndex][QUESTION.ID],
-                            questionText: inputquestion
+                            questionText
                         }
                     }, toast, navs);
                     if (!response) return;
@@ -323,7 +324,13 @@ export default function QuestionsRoom() {
     }
     const inputChanges = (e) => {
         let { value } = e.target
-        setInputquestion(value.trim());
+        
+        // New line not allowed
+        while (value.includes("\n"))
+            value = value.slice(0, -1);
+
+        // Rendering
+        setInputquestion(value);
     }
 
     const Addquestions = (op) => {
