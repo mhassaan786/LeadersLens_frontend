@@ -20,7 +20,7 @@ export default function AdminRouter(){
 
     const nav = useNavigate();
     const [autoAuth, setAutoAuth] = useState(false);
-    const [adminInfo, setAdminInfo] = useState(null);   // { name: string; formality: boolean } | null
+    const [adminInfo, setAdminInfo] = useState(null);   // { name: string; formality: boolean; logo: string | null } | null
 
     useEffect(() => {
         // Auto Authentication
@@ -35,7 +35,7 @@ export default function AdminRouter(){
     useEffect(() => {
         if (!autoAuth) return;
 
-        (async () => {
+        const loadAdminInfo = async () => {
             const response = await restApi('/auth/admins/get-name', {}, toast, nav);
             if (!response) return;
 
@@ -55,9 +55,31 @@ export default function AdminRouter(){
             //     Admin_name: response.name,
             //     completeFormality: response.adminEdit
             // }));
-            setAdminInfo({
+            return {
                 name: response.name,
-                formality: response.adminEdit
+                formality: response.adminEdit,
+            }
+        }
+        const loadCompanyLogo = async () => {
+            let returnValue = { logo: null };
+
+            const response = await restApi('/auth/admins/get/company-logo', {
+                responseType: 'BLOB',
+                downloadPopOnBlob: false
+            }, toast, nav);
+            if (!response) return returnValue;
+            
+            returnValue.logo = URL.createObjectURL(response);
+            return returnValue
+        }
+        
+        (async () => {
+            const adminInfo = await loadAdminInfo();
+            const companyLogo = await loadCompanyLogo();
+
+            setAdminInfo({
+                ...adminInfo,
+                ...companyLogo
             });
         })();
 
@@ -72,7 +94,7 @@ export default function AdminRouter(){
 
                 <Routes>
                     <Route path="/" element={<Dashboard {...adminInfo} />}/>
-                    <Route path="/view-users" element={<ViewUser adminName={adminInfo.name} />}/>
+                    <Route path="/view-users" element={<ViewUser {...adminInfo} />}/>
                     <Route path="/add-rounds-one" element={<SetUpOne />}/>
                     <Route path="/add-rounds-two" element={<SetUpTwo />}/>
                     <Route path="/add-rounds-finalize" element={<SetUpLast />}/>

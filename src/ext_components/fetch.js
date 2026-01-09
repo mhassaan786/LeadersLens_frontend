@@ -5,7 +5,8 @@ export async function restApi(
     absoluteUrl, // string
     {
         body = null,            // Accepts object for post requests
-        responseType = 'JSON'   // 'JSON' | 'TEXT' | 'BLOB'
+        responseType = 'JSON',   // 'JSON' | 'TEXT' | 'BLOB'
+        downloadPopOnBlob = true
     } = {},
     toast,
     nav
@@ -29,7 +30,7 @@ export async function restApi(
     }
     try {
         let toastId = null;
-        if (responseType === 'BLOB') {
+        if (responseType === 'BLOB' && downloadPopOnBlob) {
             toastId = toast.loading('Downloading...');
         }
         const response = await fetch(url, opt);

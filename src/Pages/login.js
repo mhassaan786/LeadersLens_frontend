@@ -37,10 +37,13 @@ export default function Login({ setTargetEmail }) {
         switch (prevSession) {
             case 'FOUNDER':
                 nav(DASHBOARD_URL.FOUNDER, { replace: true });
+                break;
             case 'ADMIN':
                 nav(DASHBOARD_URL.ADMIN, { replace: true });
+                break;
             case 'USER':
                 nav(DASHBOARD_URL.USER, { replace: true });
+                break;
         }
 
         if (notifyLogout === 'true') {

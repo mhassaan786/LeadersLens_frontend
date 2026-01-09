@@ -16,10 +16,9 @@ const EMPLOYEE = {
 }
 
 
-export default function ViewUser({
-    adminName   // string
-}){
-
+export default function ViewUser(
+    adminInfo   // obj: { name: string; formality: string; logo: string | null }
+){
     const [essentialInfo, setEssentials] = useState([]);
     const [feedbacks, setfeedbacks] = useState([])
     const [users, setusers] = useState([
@@ -85,8 +84,8 @@ export default function ViewUser({
         })();
         
         setEssentials({
-            Admin_name: adminName,
-            Comp_logo: null,
+            Admin_name: adminInfo.name,
+            Comp_logo: adminInfo.logo,
         });
 
         // let users = [

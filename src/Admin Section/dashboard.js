@@ -48,7 +48,7 @@ const STATUS_NAME = [
 ]
 
 export default function Dashboard(
-    adminInfo   // obj: { name: string; formality: string; }
+    adminInfo   // obj: { name: string; formality: string; logo: string | null }
 ) {
     const nav = useNavigate();
     // for styling & convienent
@@ -73,7 +73,7 @@ export default function Dashboard(
         const uId = useRef(null);
         const [essentials, setEssentials] = useState({
             Admin_name: adminInfo.name,
-            Comp_logo: null,
+            Comp_logo: adminInfo.logo,
             completeFormality: adminInfo.formality
         });
         const [feedbacks, setFeedbacks] = useState([]);
@@ -140,56 +140,56 @@ export default function Dashboard(
     // fetching sample data
     useEffect(()=>{
 
+        const loadFeedbackRounds = async () => {
+            const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list: FEEDBACK_ROUND_ID[] | string[]
+            // response.nextPage: number
+            // ===ResponseType===
+            
+            return response.list.map(data => ({
+                id: data,
+                ReviewedName: null,
+                targetUserEmail: null,
+                selffed: null,
+                deadline: null,
+                ReviewerNames: null
+            }));
+        }
+        const loadEmployees = async () => {
+
+            // Fetching company users
+            const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list
+            // response.list = [
+            //     'name',
+            //     'email'
+            // ][]
+            // response.nextPage
+            // ===ResponseType===
+            
+            return response.list;
+        }
+
         (async () => {
 
-            const feedbacksInfo = await (async () => {
-
-                const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
-                if (!response) return;
-
-                if (response.msg !== 'ok') {
-                    toast.error(ERRORS.CNT_DEV);
-                    return;
-                }
-
-                // ===ResponseType===
-                // response.list: FEEDBACK_ROUND_ID[] | string[]
-                // response.nextPage: number
-                // ===ResponseType===
-                
-                return response.list.map(data => ({
-                    id: data,
-                    ReviewedName: null,
-                    targetUserEmail: null,
-                    selffed: null,
-                    deadline: null,
-                    ReviewerNames: null
-                }));
-                
-            })();
-
-            const usersInfo = await (async () => {
-
-                // Fetching company users
-                const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
-                if (!response) return;
-
-                if (response.msg !== 'ok') {
-                    toast.error(ERRORS.CNT_DEV);
-                    return;
-                }
-
-                // ===ResponseType===
-                // response.list
-                // response.list = [
-                //     'name',
-                //     'email'
-                // ][]
-                // response.nextPage
-                // ===ResponseType===
-                
-                return response.list;
-            })();
+            const feedbacksInfo = await loadFeedbackRounds();
+            const usersInfo = await loadEmployees();
 
             // Updating frontend components
             setFeedbacks(feedbacksInfo);
