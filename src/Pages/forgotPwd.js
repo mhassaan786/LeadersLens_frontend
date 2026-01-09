@@ -239,6 +239,8 @@ export default function ForgotPassword ({setTargetEmail}) {
         if(resetCode.length === 4) {        
         setFinal(resetCode.join(''))
         setSubmit(true)
+        // added correct
+        setCorrect(true)
         }else {
             const error = document.getElementById("myError")
             error.textContent = "Please Complete All Input boxes"
@@ -290,7 +292,7 @@ const NewPassWord = ({pass, setpass, setSubmitPassword}) => {
         <div className="dialogSt">
         <div className="content">
         <h3>Carefully Set New Password</h3>
-        <p style={{color: "#DC3545"}}>It must contain atleast six characters</p>
+        <p style={{color: "var(--secondaryColor)", margin: "7px auto"}}>It must contain atleast six characters</p>
         <form onSubmit={handlePass} className="diaForm">
             <input autoComplete="off" required type="password" value={pass} onChange={(e) => setpass(e.target.value)} placeholder="set your newly password" maxLength="80" />
             <button type="Submit">Set</button>
