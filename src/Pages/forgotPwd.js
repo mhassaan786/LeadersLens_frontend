@@ -74,6 +74,8 @@ export default function ForgotPassword ({setTargetEmail}) {
                             refId: response.refId
                         }
                     });
+                    setRefId(response.refId);
+                    setAllowReset(true);
                     break;
                 default:
                     toast.error(ERRORS.CNT_DEV);
