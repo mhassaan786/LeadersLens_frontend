@@ -3,7 +3,15 @@ import "../CombinedCSS/users/userSec.css"
 import { useState, useEffect, useRef } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { restApi } from "../ext_components/fetch";
+import { ERRORS } from "../ext_components/env";
 // import { fetchValidResponse } from "../validate-response.js";
+
+// enums
+export const QUESTION = {
+    ID: 0,
+    TEXT: 1
+}
 
 export default function Quiz({ userData, setUserData }) {
     const nav = useNavigate(), location = useLocation();
@@ -11,6 +19,7 @@ export default function Quiz({ userData, setUserData }) {
     const { QuizData } = location.state || {};  //dummy user    
     const [targetInfo, setTargetInfo] = useState({ name: 'Loading...', role: 'Loading...' });
     const [questions, setQuestions] = useState([]);
+    const [openEndedFaqs, setOpenEndedFaqs] = useState([]);
     const [Remarks, setRemarks] = useState([]);
     const [renderQuestions, updateRenderingOfQuestions] = useState(1);
     const dialog = useRef(0);
@@ -153,50 +162,85 @@ export default function Quiz({ userData, setUserData }) {
     //     })();
     // }, [renderQuestions]);
 
-// dynamically added bootstrap
-useEffect(() => {    
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href =
-      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
-    link.id = "bootstrap-css";
-    document.head.appendChild(link);
-    console.log("Bootstrap CSS loaded");
+    // dynamically added bootstrap
+    useEffect(() => {    
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href =
+        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
+        link.id = "bootstrap-css";
+        document.head.appendChild(link);
+        console.log("Bootstrap CSS loaded");
 
-    return () => {
-      const existing = document.getElementById("bootstrap-css");
-      if (existing) {
-        existing.remove();
-        console.log("Bootstrap CSS removed");
-      }
-    };
-  }, []);
+        return () => {
+        const existing = document.getElementById("bootstrap-css");
+        if (existing) {
+            existing.remove();
+            console.log("Bootstrap CSS removed");
+        }
+        };
+    }, []);
 
-// dummy useffect Model
-useEffect(()=>{
-    // set target info about user
-    setTargetInfo({
-        name: QuizData.name || "unknown",
-        role: QuizData.role || "unknown", 
+    // dummy useffect Model
+    useEffect(()=>{
+        
+        (async () => {
+            if (!QuizData.id) return;
+
+            const response = await restApi('/auth/users/load-task', {
+                body: {
+                    roundId: QuizData.id
+                }
+            }, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.remarkBased: [questionId: string, questionText: string][]
+            // response.openEnded: [questionId: string, questionText: string][]
+            // ===ResponseType===
+
+            // questions
+            setQuestions(response.remarkBased.map(data => [
+                data[QUESTION.ID],
+                data[QUESTION.TEXT]
+            ]));
+            setOpenEndedFaqs(response.openEnded.map(data => [
+                data[QUESTION.ID],
+                data[QUESTION.TEXT]
+            ]));
+        })();
+
+        // set target info about user
+        setTargetInfo({
+            name: QuizData.name || "unknown",
+            role: QuizData.role || "unknown", 
+        })
+
+        
+        // questions
+        // setQuestions([
+        //     [0, "How they are acting?"],
+        //     [1, "Is they be happy or not!"],
+        // ]);
+    }, [])
+
+    // functions
+    const completed = (openEndedFaqs, remarks) => {
+        // do some work
+        nav("/users/openendedquestions", {state: {ActualValues: {
+            quizId: QuizData.id,
+            name: QuizData.name,
+            role: QuizData.role,
+            openEndedFaqs,
+            remarks
+        }} 
     })
-
-    // questions
-    setQuestions([
-        [0, "How they are acting?"],
-        [1, "Is they be happy or not!"],
-    ])
-}, [])
-
-// functions
-const completed = (e) => {
-    // do some work
-    e.preventDefault();
-    nav("/users/openendedquestions", {state: {ActualValues: {
-        name: QuizData.name,
-        role: QuizData.role
-    }} 
-})
-}
+    }
 
     return (
         <div>
@@ -215,7 +259,10 @@ const completed = (e) => {
                     </div>
                 </div>
 
-                <form id="surveyForm" className="table-responsive m-3" onSubmit={completed}>
+                <form id="surveyForm" className="table-responsive m-3" onSubmit={(e) => {
+                        e.preventDefault();
+                        completed(openEndedFaqs, Remarks);
+                    }}>
                     <table className="table text-center">
                         <thead>
                             <tr>
@@ -227,9 +274,9 @@ const completed = (e) => {
                             {
                                 questions.map((item, index) => (
                                     <tr key={index}>
-                                        <td>{item[1]}</td>
+                                        <td>{item[QUESTION.TEXT]}</td>
                                         <td className="w-25">
-                                            <input required onInput={(e) => updateRemarksList(item[0], e.target.value)} value={getRemarkByQuestionId(item[0])} type="number" max={5} min={1} name={`rem-${index}`} />
+                                            <input required onInput={(e) => updateRemarksList(item[QUESTION.ID], e.target.value)} value={getRemarkByQuestionId(item[QUESTION.ID])} type="number" max={5} min={1} name={`rem-${index}`} />
                                         </td>
                                     </tr>
                                 ))

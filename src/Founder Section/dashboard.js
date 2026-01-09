@@ -3,18 +3,36 @@ import { BiPlus, BiQuestionMark, BiUser } from "react-icons/bi"
 // importing css
 import "../CombinedCSS/founder/founder.css"
 import { useNavigate } from "react-router-dom"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "react-toastify"
 import { restApi } from "../ext_components/fetch"
 import { ERRORS } from "../ext_components/env"
 import { formatUnixToDate } from "../ext_components/data_format"
+
+// Enums and constants
+const ADMIN_LOG_DATA = {
+    COMPANY_NAME: 0,
+    ADMIN_NAMES: 1,
+    ROUNDS_IN_PROG: 2,
+    PARTICIPANTS: 3,
+    COMPLETION: 4,
+    LAST_LOGIN: 5
+}
+const COMPANY_INFO = {
+    ID: 0,
+    NAME: 1
+}
+const USER_INFO = {
+    ID: 0,
+    NAME: 1
+}
 
 export default function Dashboard() {
 
     // data from backend
     const nav = useNavigate();
     const [companiesData, setCompData] = useState([])
-    const [usersData, setUsersData] = useState([])
+    // const [usersData, setUsersData] = useState([])
     const [tableContent, settablecontent] = useState([])
     const [navsData, setNavsData] = useState([]);   //contain 4 items only
 
@@ -31,15 +49,16 @@ export default function Dashboard() {
     const [spin, setSpin] = useState(false)
     const [opendialog, setopening] = useState(false)
     const [deadline, setDeadline] = useState('')
+    const cachedUsersData = useRef(new Map());    // Map<string | companyId, [string | userId, string | userName][]> 
 
     // backend fetching
     useEffect(()=>{
         const numFormatter = new Intl.NumberFormat("en-US");
 
-        (async () => {
+        const loadDashboard = async () => {
 
             // Requesting backend data
-            const response = await restApi("/auth/founders/dashboard-components", {}, toast, nav);
+            const response = await restApi('/auth/founders/dashboard-components', {}, toast, nav);
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -62,13 +81,6 @@ export default function Dashboard() {
             //     ][],
             //     nextPage: number | null
             // };
-            const ADMIN_LOG_DATA = {
-                COMPANY_NAME: 0,
-                ADMIN_NAME: 1,
-                ROUNDS_IN_PROG: 2,
-                COMPLETION: 3,
-                LAST_LOGIN: 4
-            }
             // ===ResponseType===
 
             // Updating dashboard nav values
@@ -81,16 +93,41 @@ export default function Dashboard() {
 
             // Updating dashboard table values
             settablecontent(response.adminLogs.data.map(data => {
-                const lastLoginDate = formatUnixToDate(data[ADMIN_LOG_DATA.LAST_LOGIN])
+                const lastLoginRawInfo = data[ADMIN_LOG_DATA.LAST_LOGIN];
+                const lastLoginDate = lastLoginRawInfo ? formatUnixToDate(lastLoginRawInfo) : 'N/A';
                 return {
                     comp_name: data[ADMIN_LOG_DATA.COMPANY_NAME],
-                    admins: [data[ADMIN_LOG_DATA.ADMIN_NAME]],
+                    admins: data[ADMIN_LOG_DATA.ADMIN_NAMES],
                     rounds: data[ADMIN_LOG_DATA.ROUNDS_IN_PROG],
-                    participants: 1,
+                    participants: data[ADMIN_LOG_DATA.PARTICIPANTS],
                     completions: data[ADMIN_LOG_DATA.COMPLETION],
                     llogin: lastLoginDate
                 }
             }));
+        }
+        const loadCompanies = async () => {
+
+            // Requesting backend data
+            const response = await restApi('/auth/founders/get/formal-company-list', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.companyList: [string | id, string | name][]
+            // response.nextPage: number | null
+            // ===ResponseType===
+
+            // Updating dashboard nav values
+            setCompData(response.companyList);
+        }
+        
+        (async () => {
+            await loadDashboard();
+            await loadCompanies();
         })();
         
         // [comp_id, comp_name]     active companies
@@ -117,32 +154,32 @@ export default function Dashboard() {
         /* table of content [
         // {comp_name: company name, admin: [a1, a2,..], rounds: progress, participants: number of participants, completion: rate of complition, llogin: last login]
         ] */
-        const contTable = [
-            {
-                comp_name: "Samsung ORG",
-                admins : ["Ali Zubair Khan", "Kashif Ali"],
-                rounds: 148,
-                participants: 120,
-                completions: 70,
-                llogin: "09-Dec-2025"
-            },
-            {
-                comp_name: "XYZ Globals",
-                admins : ["Ali Muhammad Umer"],
-                rounds: 100,
-                participants: 90,
-                completions: 50,
-                llogin: "11-Dec-2025"
-            },
-            {
-                comp_name: "ABC Head office",
-                admins : ["Faisal Rasheed"],
-                rounds: 10,
-                participants: 3,
-                completions: 80,
-                llogin: "21-Dec-2025"
-            },
-        ]
+        // const contTable = [
+        //     {
+        //         comp_name: "Samsung ORG",
+        //         admins : ["Ali Zubair Khan", "Kashif Ali"],
+        //         rounds: 148,
+        //         participants: 120,
+        //         completions: 70,
+        //         llogin: "09-Dec-2025"
+        //     },
+        //     {
+        //         comp_name: "XYZ Globals",
+        //         admins : ["Ali Muhammad Umer"],
+        //         rounds: 100,
+        //         participants: 90,
+        //         completions: 50,
+        //         llogin: "11-Dec-2025"
+        //     },
+        //     {
+        //         comp_name: "ABC Head office",
+        //         admins : ["Faisal Rasheed"],
+        //         rounds: 10,
+        //         participants: 3,
+        //         completions: 80,
+        //         llogin: "21-Dec-2025"
+        //     },
+        // ]
         // settablecontent(contTable);
 
     }, [])
@@ -150,11 +187,12 @@ export default function Dashboard() {
     // backend programs for reports
     const BackCollRep = () => {
         // backend logic
-
-        setTimeout(() => {
-            toast.success("Your report(s) are available now!")        
+        //  backend logic is not here :)
+        // setTimeout(() => {
+            // toast.success("Your report(s) are available now!")   // Statment is a little change        
+            toast.success("Your report(s) will be avilable soon!")        
             resetBox();
-        }, 3000);
+        // }, 3000);
     };
 
     const navigate = useNavigate()
@@ -205,14 +243,40 @@ export default function Dashboard() {
             person: !touch.person
         }))
     }
-    const ColInfo = (id, name) => {
+    const ColInfo = async (id, name, loadUsers = false) => {
+
         setcompchoose([id, name]);
-        setseluser([])
+        // setseluser([])
         setTouch(pre => ({
             ...pre,
             col: false
-        }))
+        }));
         
+        if (!loadUsers || !id) return;
+        // Checking in local cache first
+        const usersList = cachedUsersData.current.get(id);
+        if (usersList !== undefined) {
+            setseluser(usersList);
+            return;
+        }
+        // Requesting backend data
+        const response = await restApi('/auth/founders/get/reports/pending-users', {
+            body: { companyId: id }
+        }, toast, nav);
+        if (!response) return;
+
+        if (response.msg !== 'ok') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+
+        // ===ResponseType===
+        // response.userList: [string | id, string | name][]
+        // response.nextPage: number | null
+        // ===ResponseType===
+        setseluser(response.userList);
+        // Caching user data
+        cachedUsersData.current.set(id, response.userList);
     }
     const IndInfo = (id, name, dl) => {
         setuserchoose([id, name]);
@@ -223,21 +287,38 @@ export default function Dashboard() {
         }))
         
     }
-    const GenerateCol = () => {
+    const GenerateCol = async () => {
         if(compchoose.length === 0) {
             toast.warn("Kindly choose company first")
             return;
         }
-            let desc = window.confirm(`Do you want to generate all reports belongs to ${compchoose[1]}`)
-        if(desc) {
-            BackCollRep();
-            document.body.style.pointerEvents = "none";
-            setSpin(true);        
+        const desc = window.confirm(`Do you want to generate all reports belongs to ${compchoose[1]}`)
+        if (!desc) return;
+        
+        const companyId = compchoose[COMPANY_INFO.ID];
+        if (!companyId) return;
+        
+        // Starting loading at frotend
+        document.body.style.pointerEvents = "none";
+        setSpin(true);
+        
+        const response = await restApi('/auth/founders/request-reports', {
+            body: {
+                companyId
+            }
+        }, toast, nav);
+        if (!response) return;
+
+        if (response.msg !== 'ok') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
         }
+
+        BackCollRep();
     }
 
     /* individual */
-    const GenerateInd = () => {
+    const GenerateInd = async () => {
         if(compchoose.length === 0) {
             toast.warn("Kindly choose company first")
             return;
@@ -245,20 +326,43 @@ export default function Dashboard() {
             toast.warn("Kindly choose user to proceed")
             return;
         }
-            let desc = window.confirm(`Do you want to generate reports belongs to ${userchoose[1]}`)
-        if(desc) {
-            BackCollRep();
-            document.body.style.pointerEvents = "none";
-            setSpin(true);        
-        }    
+        let desc = window.confirm(`Do you want to generate reports belongs to ${userchoose[USER_INFO.NAME]}`);
+        if (!desc) return;
+
+        const companyId = compchoose[COMPANY_INFO.ID];
+        const userId = userchoose[USER_INFO.ID];
+        if (!companyId || !userId) return;
+        
+        // Starting loading at frotend
+        document.body.style.pointerEvents = "none";
+        setSpin(true);
+        
+        const response = await restApi('/auth/founders/request-reports', {
+            body: {
+                companyId,
+                userId
+            }
+        }, toast, nav);
+        if (!response) return;
+
+        if (response.msg !== 'ok') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+
+        BackCollRep();
     }
 
     // f(x) for filtering
     useEffect(()=>{
-        setuserchoose([])
-        setDeadline('')
-        const seluserslist = usersData.filter((item, _) => item[0] === compchoose[0])
-        setseluser(seluserslist)
+        const companyId = compchoose[COMPANY_INFO.ID];
+        if (!companyId) return;
+
+        setuserchoose([]);
+        setDeadline('');
+        // const seluserslist = usersData.filter((item, _) => item[0] === compchoose[0])
+        // setseluser(seluserslist)
+
     }, [compchoose])
 
     return(
@@ -381,7 +485,9 @@ export default function Dashboard() {
                                         {
                                             (companiesData.length > 0) ? (
                                                 companiesData.map((item, index)=>(
-                                                    <li key={index} onClick={()=>ColInfo(item[0], item[1])}>{item[1]}</li>
+                                                    <li key={index} onClick={()=>ColInfo(item[COMPANY_INFO.ID], item[COMPANY_INFO.NAME])}>
+                                                        {item[COMPANY_INFO.NAME]}
+                                                    </li>
                                                 ))
                                             ) : (
                                                 <p style={{padding:"7px", textAlign:"center"}}>There is no company data to display</p>
@@ -418,7 +524,9 @@ export default function Dashboard() {
                                         {
                                             (companiesData.length > 0) ? (
                                                 companiesData.map((item, index)=>(
-                                                    <li key={index} onClick={()=>ColInfo(item[0], item[1])} >{item[1]}</li>
+                                                    <li key={index} onClick={()=>ColInfo(item[COMPANY_INFO.ID], item[COMPANY_INFO.NAME], true)} >
+                                                        {item[COMPANY_INFO.NAME]}
+                                                    </li>
                                                 ))
                                             ) : (
                                                 <p style={{padding:"7px", textAlign:"center"}}>There is no company data to display</p>
@@ -440,7 +548,10 @@ export default function Dashboard() {
                                         {
                                             ((seluser.length > 0)) ? (
                                                 seluser.map((item, index)=>(
-                                                    <li key={index} onClick={()=>IndInfo(item[1], item[2], item[3])}>{item[2]}</li>
+                                                    <li key={index} onClick={()=>IndInfo(item[USER_INFO.ID], item[USER_INFO.NAME], null)}>
+                                                        {item[USER_INFO.NAME]}
+                                                    </li>
+                                                    // <li key={index} onClick={()=>IndInfo(item[1], item[2], item[3])}>{item[2]}</li>
                                                 ))
                                             ) : (
                                                 <p style={{padding:"7px", textAlign:"center"}}>There are no pending users here to display</p>

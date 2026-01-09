@@ -3,74 +3,144 @@ import "../CombinedCSS/admin/rounds_Setup.css"
 
 import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import { restApi } from "../ext_components/fetch"
+import { ERRORS } from "../ext_components/env"
+import { getUnix } from "../ext_components/unix_time"
+
+// enums
+export const USER = {
+    NAME: 0,
+    EMAIL: 1
+}
+const ROLE = {
+    SELF: 0,
+    PEER: 1,
+    SUBORDINATE: 2,
+    MANAGER: 3,
+    LEADER: 4
+}
+
+// Constants
+const DEADLINE_DURATION = {
+    MAX: 15768000,  // 6 months in seconds
+    MIN: 864000     // 10 days in seconds
+}
 
 // first setup
 export function SetUpOne() {
 
     const nav = useNavigate()
-    const usersTable = useRef(null)
-    const [isOpen, setOpen] = useState(false)
+    const usersTable = useRef(null);
+    const [isOpen, setOpen] = useState(false);
+    const [users, setUsers] = useState([
+        // name: string,
+        // email: string
+    ]);
 
     const [data, setData] = useState({
         target_User: {
             name: '',
             email: '',
         },
-        deadline: ""
-    })
+        deadline: {
+            value: '',
+            duration: null    // number | null
+        }
+    });
 
-    const [users, setUsers] = useState([])
+    // fetching sample data
+    useEffect(()=>{
+
+        (async () => {
+
+            // Fetching company users
+            const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list
+            // response.list = [
+            //     'name',
+            //     'email'
+            // ][]
+            // response.nextPage
+            // ===ResponseType===
+
+            setUsers(response.list);
+        })();
+        
+        // const sampleUsers = [
+        //     // [Name, Email]
+        //     ["Muhammad Hassaan", "mhassaan3786@gmail.com"],
+        //     ["Muhammad Masharib", "mmsh22@hotmail.com"],
+        //     ["Ali Khan Sheikh", "alisk@yahoo.com"],
+        //     ["Syed Ahsir Ali", "syedashirali@gmail.com"],
+        //     ["Mubeen Khan", "mnkhan@govern.com"],
+        // ]
+        // setUsers(sampleUsers);
+    }, [])
+
     
 
-const AddRev = () => {
-    document.querySelector("#setupOne").requestSubmit()
-}
-const DeadlineChoose = (e) => {
-    const {value} = e.target;
-    setData(pre => ({
-        ...pre, deadline: value
-    }))
-}
-const SubmitOne = (e) => {
-    e.preventDefault();
-    if( (data.target_User.name.trim() === "") || (data.target_User.email.trim() === "")) {toast.warn("You are requested to select target user!"); return}
-    if(data.deadline === "") {toast.warn("No deadline selected!"); return}    
-        nav("/admin/add-rounds-two", {state: {  dataset: data, userSet: users  }})
-}
-// functions to manipulate form
-const openUserTable = () => {
-    if(!isOpen){
-        usersTable.current.style.visibility = "visible";
-        setOpen(true)
-    }else {
-        usersTable.current.style.visibility = "hidden";
+    const AddRev = () => {
+        document.querySelector("#setupOne").requestSubmit()
+    }
+    const DeadlineChoose = (e) => {
+        const {value} = e.target;
+        const parsed = getUnix(value);
+        const currentTime = Math.floor(Date.now() / 1000);  // Time in seconds
+        const duration = parsed - currentTime;
+
+        // Validation checks
+        if (
+            duration <= 0
+            || duration < DEADLINE_DURATION.MIN
+        ) {
+            toast.warn('Deadline must be greater than 10 days');
+            return;
+        }
+        else if (duration > DEADLINE_DURATION.MAX) {
+            toast.warn('Deadline cannot by greater than 6 months');
+            return;
+        }
+
+        setData(pre => ({
+            ...pre,
+            deadline: { value, duration: parsed },
+        }));
+    }
+    const SubmitOne = (e) => {
+        e.preventDefault();
+        if( (data.target_User.name.trim() === "") || (data.target_User.email.trim() === "")) {toast.warn("You are requested to select target user!"); return}
+        if(data.deadline.value === "") {toast.warn("No deadline selected!"); return}    
+            nav("/admin/add-rounds-two", {state: {  dataset: data, userSet: users  }})
+    }
+    // functions to manipulate form
+    const openUserTable = () => {
+        if(!isOpen){
+            usersTable.current.style.visibility = "visible";
+            setOpen(true)
+        }else {
+            usersTable.current.style.visibility = "hidden";
+            setOpen(false)
+        }
+    }
+    const selectTargetUser = (ind) => {
+        setData((pre) => ({
+            ...pre,
+            target_User: {
+                name: users[ind][USER.NAME],
+                email: users[ind][USER.EMAIL],
+            }
+        }));
+        usersTable.current.style.visibility = "hidden"
         setOpen(false)
     }
-}
-const selectTargetUser = (ind) => {
-    setData((pre) => ({
-        ...pre,
-        target_User: {
-            name: users[ind][1],
-            email: users[ind][2],
-        }
-    }));
-    usersTable.current.style.visibility = "hidden"
-    setOpen(false)
-}
-
-// fetching sample data
-useEffect(()=>{
-    const sampleUsers = [
-        // [id, Name, Email]
-        [1, "Muhammad Hassaan", "mhassaan3786@gmail.com"],
-        [2, "Muhammad Masharib", "mmsh22@hotmail.com"],
-        [3, "Ali Khan Sheikh", "alisk@yahoo.com"],
-        [5, "Syed Ahsir Ali", "syedashirali@gmail.com"],
-        [6, "Mubeen Khan", "mnkhan@govern.com"],
-    ]
-    setUsers(sampleUsers);
-}, [])
 
     return (
         <div className="rounds_way">
@@ -98,8 +168,8 @@ useEffect(()=>{
                                 {
                                     users.map((item, ind)=>(
                                         <li onClick={()=>selectTargetUser(ind)} key={ind}>
-                                            <p>{item[1]}</p>
-                                            <p>{item[2]}</p>
+                                            <p>{item[USER.NAME]}</p>
+                                            <p>{item[USER.EMAIL]}</p>
                                         </li>
                                     ))
                                 }
@@ -118,7 +188,7 @@ useEffect(()=>{
                         <fieldset>
                             <legend>Choose Deadline</legend>
                             <div style={{textAlign:"center"}}>
-                                <input onChange={DeadlineChoose} value={data.deadline} placeholder="Choose appropriate date as deadline" type="date"/>
+                                <input onChange={DeadlineChoose} value={data.deadline.value} placeholder="Choose appropriate date as deadline" type="date"/>
                             </div>
                         </fieldset>
                     </form>      
@@ -153,103 +223,104 @@ export function SetUpTwo() {
     const [users, setUsers] = useState(loc.state?.userSet || [])
     const [revData, setRevData] = useState([])
 
-if( (data.length === 0) || (users.length === 0)){
-    nav("/admin/add-rounds-one", {replace: true})
-}
-
-// making data more clearer
-useEffect(()=>{
-    setUsers((pre)=> pre.filter(item => item[2] != data.target_User.email))
-},[])
-
-const Review = () => {
-    if(revData.length === 0) {toast.info("At least one reviewer is required"); return;}
-    nav("/admin/add-rounds-finalize", {state: {reviewerData: revData, dataOne: data}, replace: true })
-}
-const SubmitTwo = (e) => {
-    e.preventDefault();
-    if( (rev.rev.name.trim() === "") || (rev.rev.email.trim() === "")) {toast.warn("You are requested to select target user's name!"); return}
-    if(rev.role.trim() === "") {toast.warn("No role defined!"); return}
-
-setUsers(pre => pre.filter((_, i) => i !== chosenInd))
-setInd('')
-
-// saving data
-setRevData((pre)=>([
-    ...pre,
-    { rev: {
-            name: rev.rev.name,
-            email: rev.rev.email
-        }, role:  rev.role    
-    }    
-]))
-
-// resettings state
-    setRev({
-        rev: {
-            name: "",
-            email: ""
-        },
-        role: ""
-    })
-
-}
-
-const Role = ["Leader", "Peer", "Sub Ordinate"]
-
-// functions to manipulate form
-const AddReviewer = () => {
-document.querySelector("#setupTwo").requestSubmit();
-}
-const openUserTable = () => {
-    if(!isOpen){
-        usersTable.current.style.visibility = "visible";
-        setOpen(true)
-
-        // if roles open
-        roleTable.current.style.visibility = "hidden";
-        setOpenRol(false)
-    }else {
-        usersTable.current.style.visibility = "hidden";
-        setOpen(false)
+    // if( (data.length === 0) || (users.length === 0)){
+    if(!data){
+        nav("/admin/add-rounds-one", { replace: true })
     }
-}
-const openRoles = () => {
-    if(!isOpenRol){
-        roleTable.current.style.visibility = "visible";
-        setOpenRol(true)
 
-        // if users open
-        usersTable.current.style.visibility = "hidden";
-        setOpen(false)
-    }else {
-        roleTable.current.style.visibility = "hidden";
-        setOpenRol(false)
+    // making data more clearer
+    useEffect(()=>{
+        setUsers((pre)=> pre.filter(item => item[2] != data.target_User.email))
+    },[])
+
+    const Review = () => {
+        if(revData.length === 0) {toast.info("At least one reviewer is required"); return;}
+        nav("/admin/add-rounds-finalize", {state: {reviewerData: revData, dataOne: data}, replace: true })
     }
-}
-const selectReviewer = (ind) => {
-    setInd(ind);
-        let selectedUser = users[ind]
-        setRev(pre => ({
+    const SubmitTwo = (e) => {
+        e.preventDefault();
+        if( (rev.rev.name.trim() === "") || (rev.rev.email.trim() === "")) {toast.warn("You are requested to select target user's name!"); return}
+        if(rev.role.trim() === "") {toast.warn("No role defined!"); return}
+
+    setUsers(pre => pre.filter((_, i) => i !== chosenInd))
+    setInd('')
+
+    // saving data
+    setRevData((pre)=>([
         ...pre,
-        rev: {
-            name: selectedUser[1],
-            email: selectedUser[2],
+        { rev: {
+                name: rev.rev.name,
+                email: rev.rev.email
+            }, role:  rev.role    
+        }    
+    ]))
+
+    // resettings state
+        setRev({
+            rev: {
+                name: "",
+                email: ""
+            },
+            role: ""
+        })
+
+    }
+
+    const Role = ["Leader", "Peer", "Sub Ordinate"]
+
+    // functions to manipulate form
+    const AddReviewer = () => {
+    document.querySelector("#setupTwo").requestSubmit();
+    }
+    const openUserTable = () => {
+        if(!isOpen){
+            usersTable.current.style.visibility = "visible";
+            setOpen(true)
+
+            // if roles open
+            roleTable.current.style.visibility = "hidden";
+            setOpenRol(false)
+        }else {
+            usersTable.current.style.visibility = "hidden";
+            setOpen(false)
         }
-    }));
+    }
+    const openRoles = () => {
+        if(!isOpenRol){
+            roleTable.current.style.visibility = "visible";
+            setOpenRol(true)
 
-    usersTable.current.style.visibility = "hidden"
-    setOpen(false)
-}
-const selectRole = (ind) => {
-    // alert(Role[ind])
-    setRev((pre) => ({
-        ...pre,
-        role: Role[ind]
-    }));
-    roleTable.current.style.visibility = "hidden"
-    setOpenRol(false)
-}
+            // if users open
+            usersTable.current.style.visibility = "hidden";
+            setOpen(false)
+        }else {
+            roleTable.current.style.visibility = "hidden";
+            setOpenRol(false)
+        }
+    }
+    const selectReviewer = (ind) => {
+        setInd(ind);
+            let selectedUser = users[ind]
+            setRev(pre => ({
+            ...pre,
+            rev: {
+                name: selectedUser[USER.NAME],
+                email: selectedUser[USER.EMAIL],
+            }
+        }));
+
+        usersTable.current.style.visibility = "hidden"
+        setOpen(false)
+    }
+    const selectRole = (ind) => {
+        // alert(Role[ind])
+        setRev((pre) => ({
+            ...pre,
+            role: Role[ind]
+        }));
+        roleTable.current.style.visibility = "hidden"
+        setOpenRol(false)
+    }
 
     return (
         <div className="rounds_way">
@@ -278,8 +349,8 @@ const selectRole = (ind) => {
                                 {
                                     users.map((item, ind)=>(
                                         <li onClick={()=>selectReviewer(ind)} key={ind}>
-                                            <p>{item[1]}</p>
-                                            <p>{item[2]}</p>
+                                            <p>{item[USER.NAME]}</p>
+                                            <p>{item[USER.EMAIL]}</p>
                                         </li>
                                     ))
                                 }
@@ -343,48 +414,90 @@ const selectRole = (ind) => {
 
 export function SetUpLast() {
 
-// vars to allocation
-let nav = useNavigate()
-let loc = useLocation()
+    // vars to allocation
+    let nav = useNavigate()
+    let loc = useLocation()
 
-const [openKrein, setKrein] = useState(false)
-const [dataSheet, setsheet] = useState(loc.state?.reviewerData || [])
+    const [openKrein, setKrein] = useState(false)
+    const [dataSheet, setsheet] = useState(loc.state?.reviewerData || [])
 
-// data to print
-const [targetUser, setTarget] = useState(loc.state?.dataOne.target_User || {})
-const [leaders, setLeaders] = useState([])
-const [peers, setPeers] = useState([])
-const [subordinates, setSubordinates] = useState([])
-const [deadline, setDeadline] = useState(loc.state?.dataOne.deadline || "")
+    // data to print
+    const [targetUser, setTarget] = useState(loc.state?.dataOne.target_User || {})
+    const [leaders, setLeaders] = useState([])
+    const [peers, setPeers] = useState([])
+    const [subordinates, setSubordinates] = useState([])
+    // const [deadline, setDeadline] = useState()
+    const deadline = useRef(loc.state?.dataOne.deadline || "");
 
 
-// extracting datas
-useEffect(()=>{
-let leader = dataSheet.filter( i => i.role === "Leader" )
-let peer = dataSheet.filter( i => i.role === "Peer" )
-let sub = dataSheet.filter( i => i.role === "Sub Ordinate" )
+    // extracting datas
+    useEffect(()=>{
+        let leader = dataSheet.filter( i => i.role === "Leader" )
+        let peer = dataSheet.filter( i => i.role === "Peer" )
+        let sub = dataSheet.filter( i => i.role === "Sub Ordinate" )
 
-setLeaders(leader)
-setPeers(peer)
-setSubordinates(sub)
+        setLeaders(leader)
+        setPeers(peer)
+        setSubordinates(sub)
 
-}, [])
+    }, [])
 
-// return if data not set
-if( (!targetUser) || (dataSheet.length === 0) || (deadline === "" ) ) {
-    nav("/admin/add-rounds-one")
-    return;
-}
+    // return if data not set
+    if( (!targetUser) || (dataSheet.length === 0) || (deadline.current.value === "" ) ) {
+        nav("/admin/add-rounds-one")
+        return;
+    }
 
-// launch our 
-const Launch = () => {
-    setKrein(true);
-    document.body.style.overflow = "hidden";
-    setTimeout(() => {
-        document.body.style.overflow = "auto";
-        nav("/admin", {replace: true})
-    }, 3000);
-}
+    const getRoleEnum = (
+        value   // string
+    ) => {
+        let enumValue = null;
+        switch(value) {
+            case 'Leader':
+                enumValue = ROLE.LEADER
+                break;
+            case 'Sub Ordinate':
+                enumValue = ROLE.SUBORDINATE
+                break;
+            case 'Peer':
+                enumValue = ROLE.PEER
+                break;
+        }
+
+        return enumValue;
+    }
+    
+    // launch our 
+    const Launch = async () => {
+        setKrein(true);
+        document.body.style.overflow = "hidden";
+        if (deadline.current.duration === null) return;
+
+        const response = await restApi('/auth/admin/add-round', {
+            body: {
+                deadline: deadline.current.duration,
+                targetUser: targetUser.email,
+                reviewers: dataSheet.map(data => {
+                    const role = getRoleEnum(data.role);
+                    if (role === null) throw new Error(ERRORS.CNT_DEV);
+                    return [data.rev.email, role]
+                })
+            }
+        }, toast, nav);
+        if (!response) return;
+
+        if (response.msg !== 'success') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+        
+        // Taking actions of frontend on backend sucess response
+        toast.success('Action successful!');
+        setTimeout(() => {
+            document.body.style.overflow = "auto";
+            nav("/admin", {replace: true})
+        }, 1000);
+    }
     return(
         <div className="rounds_way">
         <h1>SETUP UP ROUND</h1>
@@ -455,7 +568,7 @@ const Launch = () => {
             <div className="launchings" style={{margin:"15px auto", maxWidth:"350px", textAlign:"center"}}>
             <h4>Deadline</h4>
             <ul className="rev_list">
-                <li>{deadline}</li>
+                <li>{deadline.current.value}</li>
             </ul>
             </div>
                 <button onClick={Launch} className="nav_btn" style={{marginLeft: "auto"}} >Launch</button>

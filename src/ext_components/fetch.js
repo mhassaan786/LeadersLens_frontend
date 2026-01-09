@@ -4,8 +4,9 @@ import { BACKEND, ERRORS, LOGIN_PARAM_NAME } from './env';
 export async function restApi(
     absoluteUrl, // string
     {
-        body = null, // Accepts object for post requests
-        responseType = 'JSON'
+        body = null,            // Accepts object for post requests
+        responseType = 'JSON',   // 'JSON' | 'TEXT' | 'BLOB'
+        downloadPopOnBlob = true
     } = {},
     toast,
     nav
@@ -28,6 +29,10 @@ export async function restApi(
         }
     }
     try {
+        let toastId = null;
+        if (responseType === 'BLOB' && downloadPopOnBlob) {
+            toastId = toast.loading('Downloading...');
+        }
         const response = await fetch(url, opt);
         if (response.status !== 200) throw { responseCode: response.status };
 
@@ -37,18 +42,29 @@ export async function restApi(
         else if (responseType === 'TEXT') {
             respData = await response.text();
         }
+        else if (responseType === 'BLOB') {
+            if (toastId !== null) {
+                toast.update(toastId, {
+                    render: 'Downloaded',
+                    type: 'success',
+                    isLoading: false,
+                    autoClose: 3000
+                });
+            }
+            respData = await response.blob();
+        }
     }
     catch (e) {
         if (typeof e === 'object' && typeof e.responseCode === 'number') {
             if (e.responseCode === 400)
                 toast.warn('Try updating your broswer or refresh the page');
-            else if (e.responseCode === 401)
+            else if (e.responseCode === 401) {
                 nav(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true`, { replace: true });
+            }
             else
                 toast.error(ERRORS.CNT_DEV);
         }
         else {
-            console.log(e);
             toast.error('Failed to connect to the servers');
         }
     }

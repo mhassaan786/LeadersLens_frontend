@@ -6,8 +6,50 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { restApi } from "../ext_components/fetch";
 import { BACKEND, ERRORS } from "../ext_components/env";
+import { secsToFormattedDate } from "../ext_components/unix_time";
+import { USER } from "./setupRounds";
+import isEmail from "validator/lib/isEmail";
 
-export default function Dashboard() {
+// enums
+const ROUND_MEMBER = {
+    NAME: 0,
+    EMAIL: 1,
+    ROLE: 2,
+    STATUS: 3
+}
+const TARGET_USER = {
+    NAME: 0,
+    EMAIL: 1,
+    MEMBER_STATUS: 2
+}
+const ROLE_NAME = [
+    'SELF',
+    'PEER',
+    'SUBORDINATE',
+    'MANAGER',
+    'LEADER'
+];
+const ROLE = {
+    SELF: 0,
+    PEER: 1,
+    SUBORDINATE: 2,
+    MANAGER: 3,
+    LEADER: 4
+}
+const STATUS = {
+    NOT_STARTED: 0,
+    IN_PROGRESS: 1,
+    COMPLETED: 2
+}
+const STATUS_NAME = [
+    'NOT_STARTED',
+    'IN_PROGRESS',
+    'COMPLETED'
+]
+
+export default function Dashboard(
+    adminInfo   // obj: { name: string; formality: string; logo: string | null }
+) {
     const nav = useNavigate();
     // for styling & convienent
         const [drop, setdrop] = useState(false);
@@ -16,11 +58,6 @@ export default function Dashboard() {
         const usersTable = useRef(null)
         const rolesTable = useRef(null)
 
-    // toggler for opening 
-    const Caraoxel = (index) => {
-        if(index === indexOpen) {setOpenByIndex(-1)}
-        else {setOpenByIndex(index)}
-    }
     const [isOpen, setOpen] = useState(false)
     const [isROpen, setROpen] = useState(false)
     // states for data
@@ -31,13 +68,13 @@ export default function Dashboard() {
             },
             role:""
         })
-        const [rolesDef, setRoles] = useState([]);
+        const [rolesDef, setRoles] = useState(["LEADER", "PEER", "SUBORDINATE"]);
         const [usersGotten, setUsersGot] = useState([]);
         const uId = useRef(null);
         const [essentials, setEssentials] = useState({
-            Admin_name: "...",
-            Comp_logo: null,
-            completeFormality: true
+            Admin_name: adminInfo.name,
+            Comp_logo: adminInfo.logo,
+            completeFormality: adminInfo.formality
         });
         const [feedbacks, setFeedbacks] = useState([]);
         const [fetchAdmin, setfetchAdmin] = useState([]);
@@ -50,31 +87,12 @@ export default function Dashboard() {
                 name: ''
             }
         });
+        
 
     // data retrieve
     useEffect(()=>{
 
-        (async () => {
-            const response = await restApi('/auth/admins/get-name', {}, toast, nav);
-            if (!response) return;
-
-            if (response.msg !== 'ok') {
-                toast.error(ERRORS.CNT_DEV);
-                return;
-            }
-
-            // ===ResponseType===
-            // response.name: string
-            // response.login: boolean
-            // response.adminEdit: boolean
-            // ===ResponseType===
-            
-            setEssentials(prev => ({
-                ...prev,
-                Admin_name: response.name,
-                completeFormality: response.adminEdit
-            }));
-        })();
+        
         
         // let essentialInfo = {
         //     Admin_name: "Ashraf",
@@ -98,52 +116,177 @@ export default function Dashboard() {
         // setfetchAdmin(sampleData);
 
         // industries
-        setIndustry([
-            "Information Technology (IT) & Software Development",
-            "Finance & Banking",
-            "Education & Training Services",
-            "Healthcare & Pharmaceuticals",
-            "Marketing, Advertising & Consulting",
-        ])
+        // setIndustry([
+        //     "Information Technology (IT) & Software Development",
+        //     "Finance & Banking",
+        //     "Education & Training Services",
+        //     "Healthcare & Pharmaceuticals",
+        //     "Marketing, Advertising & Consulting",
+        // ])
 
         // roles fetching
-        let localRoles = ["leader", "peer", "sub Ordinate"]
-        setRoles(localRoles);
+        // let localRoles = 
+        // setRoles(localRoles);
 
         // users gotten
-        let sampleUsersgotten = [
-            [33, "Muhammad Khan Ali", "mkhAli@gmail.com"],
-            [34, "Maham Khashaf", "mkhAli@gmail.com"],
-            [35, "Javeria Masoor", "mkhAli@gmail.com"],
-        ]
-        setUsersGot(sampleUsersgotten);
+        // let sampleUsersgotten = [
+        //     [33, "Muhammad Khan Ali", "mkhAli@gmail.com"],
+        //     [34, "Maham Khashaf", "mkhAli@gmail.com"],
+        //     [35, "Javeria Masoor", "mkhAli@gmail.com"],
+        // ]
+        // setUsersGot(sampleUsersgotten);
     }, [])
 
     // fetching sample data
     useEffect(()=>{
-        let Samplefeedbacks = [
-            {id: 1, ReviewedName: "Muhammad Hassaan", selffeed: 2, deadline: "24-Aug-2025",
-                ReviewerNames: [
-                {name: "Syed Bilal Alam", status: 0, role: "peer"},
-                {name: "Imran Khan", status: 1, role: "leader"},
-                {name: "Hunain Khan", status: 2, role: "sub ordinate"},
-            ]},
-            {id: 2, ReviewedName: "Muhammad Ali", selffeed: 1, deadline: "14-jan-2026",
-                ReviewerNames: [
-                {name: "Syed Bilal Alam", status: 0, role: "peer"},
-                {name: "Imran Khan", status: 2, role: "leader"},
-                {name: "Hunain Khan", status: 2, role: "sub ordinate"},
-            ]},
-            {id: 3, ReviewedName: "Muhammad Kashif", selffeed: 0, deadline: "14-feb-2026",
-                ReviewerNames: [
-                {name: "Syed Bilal Alam", status: 0, role: "peer"},
-                {name: "Imran Khan", status: 2, role: "leader"},
-                {name: "Hunain Khan", status: 1, role: "sub ordinate"},
-            ]}
-        ];
-        setFeedbacks(Samplefeedbacks);
-    }, [])
 
+        const loadFeedbackRounds = async () => {
+            const response = await restApi('/auth/admins/get/feedback-rounds', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list: FEEDBACK_ROUND_ID[] | string[]
+            // response.nextPage: number
+            // ===ResponseType===
+            
+            return response.list.map(data => ({
+                id: data,
+                ReviewedName: null,
+                targetUserEmail: null,
+                selffed: null,
+                deadline: null,
+                ReviewerNames: null
+            }));
+        }
+        const loadEmployees = async () => {
+
+            // Fetching company users
+            const response = await restApi('/auth/admins/get/employees', {}, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.list
+            // response.list = [
+            //     'name',
+            //     'email'
+            // ][]
+            // response.nextPage
+            // ===ResponseType===
+            
+            return response.list;
+        }
+
+        (async () => {
+
+            const feedbacksInfo = await loadFeedbackRounds();
+            const usersInfo = await loadEmployees();
+
+            // Updating frontend components
+            setFeedbacks(feedbacksInfo);
+            setUsersGot(usersInfo);
+        })();
+        
+        // let Samplefeedbacks = [
+        //     {id: 1, ReviewedName: "Muhammad Hassaan", selffed: 2, deadline: "24-Aug-2025",
+        //         ReviewerNames: [
+        //         {name: "Syed Bilal Alam", status: 0, role: "peer"},
+        //         {name: "Imran Khan", status: 1, role: "leader"},
+        //         {name: "Hunain Khan", status: 2, role: "sub ordinate"},
+        //     ]},
+        //     {id: 2, ReviewedName: "Muhammad Ali", selffed: 1, deadline: "14-jan-2026",
+        //         ReviewerNames: [
+        //         {name: "Syed Bilal Alam", status: 0, role: "peer"},
+        //         {name: "Imran Khan", status: 2, role: "leader"},
+        //         {name: "Hunain Khan", status: 2, role: "sub ordinate"},
+        //     ]},
+        //     {id: 3, ReviewedName: "Muhammad Kashif", selffed: 0, deadline: "14-feb-2026",
+        //         ReviewerNames: [
+        //         {name: "Syed Bilal Alam", status: 0, role: "peer"},
+        //         {name: "Imran Khan", status: 2, role: "leader"},
+        //         {name: "Hunain Khan", status: 1, role: "sub ordinate"},
+        //     ]}
+        // ];
+        // setFeedbacks(Samplefeedbacks);
+    }, []);
+    
+    useEffect(() => {
+        if (indexOpen === -1) return;
+
+        const target = feedbacks[indexOpen];
+        if (target.ReviewedName !== null) return;
+
+        (async () => {
+            const response = await restApi('/auth/admins/read-round', {
+                body: {
+                    roundId: target.id
+                }
+            }, toast, nav);
+            if (!response) return;
+
+            if (response.msg !== 'ok') {
+                toast.error(ERRORS.CNT_DEV);
+                return;
+            }
+
+            // ===ResponseType===
+            // response.roundMembers: [name, email, role, member_status] | [string, string, number, number]
+            // response.roundInfo: { targetUser: [name, member_status] | [string, number], deadline: number } | undefined(if page is not first)
+            // response.nextPage: number | null
+            // ===ResponseType===
+
+            const deadline = secsToFormattedDate(response.roundInfo.deadline);
+            const selfData = (() => {
+                const selfData = response.roundMembers.filter(
+                    data => ROLE_NAME[data[ROUND_MEMBER.ROLE]] === 'SELF'
+                );
+                if (selfData[0]) return selfData[0];
+                return null;
+            })();
+            const selffed = selfData ? selfData[ROUND_MEMBER.STATUS] : -1;
+
+            feedbacks[indexOpen] = {
+                ...target,
+                ReviewedName: response.roundInfo.targetUser[TARGET_USER.NAME],
+                targetUserEmail: response.roundInfo.targetUser[TARGET_USER.EMAIL],
+                selffed,
+                deadline,
+                ReviewerNames: response.roundMembers.filter(
+                    data => ROLE_NAME[data[ROUND_MEMBER.ROLE]] !== 'SELF'
+                ).map(data => ({
+                    name: data[ROUND_MEMBER.NAME],
+                    email: data[ROUND_MEMBER.EMAIL],
+                    status: data[ROUND_MEMBER.STATUS],
+                    role: ROLE_NAME[data[ROUND_MEMBER.ROLE]]
+                }))
+            }
+            setFeedbacks([...feedbacks]);
+
+        })();
+    }, [feedbacks, indexOpen]);
+
+    // toggler for opening 
+    const Caraoxel = (index) => {
+        if(index === indexOpen) {
+            setOpenByIndex(-1)
+            return;
+        }
+
+        // Fetching data from server if not present
+        
+        
+        setOpenByIndex(index);
+    }
+    
     // functions for drop down
     const handleSelect = (industry) => {
         setForm((pre)=>({
@@ -234,32 +377,65 @@ export default function Dashboard() {
     document.body.style.overflow = "auto";
         setAddR(-1);
     }
-    const CapturePart = (e) => {
-        e.preventDefault();
-        let ind = uId.current;
-    setFeedbacks(pre =>
-        pre.map((feedback, index) => {
-        if (index == ind) {
-            return {
-            ...feedback,
-            ReviewerNames: [
-                ...feedback.ReviewerNames,
-                { name: addP.rev.name, status: 0, role: addP.role }
-            ]
-            };
-        }
-        return feedback;
-        })
-    );
+    const CapturePart = async (
+        roundId,    // string
+        name,       // string
+        email,      // string
+        role        // string | ('PEER', 'MANAGER', 'SUBORDINATE', 'LEADER')
+    ) => {
+        name = name.trim();
+        if (name.length < 3) return;
+        if (!ROLE_NAME.includes(role)) return;
+        if (!isEmail(email)) return;
 
-    setAP({
-        rev: {
-            name:"",
-            email:""
-        },
-        role:""
-    })
-    uId.current = null
+        const roleIndex = ROLE[role];
+
+        const response = await restApi('/auth/admins/add-participant', {
+            body: {
+                roundId,
+                email,
+                role: roleIndex
+            }
+        }, toast, nav);
+        if (!response) return;
+
+        if (response.msg !== 'success') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
+
+        let ind = uId.current;
+        feedbacks[ind].ReviewerNames.push({
+            name,
+            status: 0,
+            role
+        });
+        setFeedbacks([...feedbacks]);
+
+        
+        // setFeedbacks(
+        //     pre => pre.map((feedback, index) => {
+        //     if (index == ind) {
+        //         return {
+        //         ...feedback,
+        //         ReviewerNames: [
+        //             ...feedback.ReviewerNames,
+        //             { name: addP.rev.name, status: 0, role: addP.role }
+        //         ]
+        //         };
+        //     }
+        //     return feedback;
+        // })
+        setAP({
+            rev: {
+                name:"",
+                email:""
+            },
+            role:""
+        })
+        uId.current = null
+
+        toast.success('Participant added');
     }
 
     const AddPar = () => {
@@ -271,8 +447,9 @@ export default function Dashboard() {
         // resseting state
         document.body.style.overflow = "auto";
         setAddR(-1)
-        }
-        const EditParticipant = (index) => {
+    }
+
+    const EditParticipant = (index) => {
         document.body.style.overflow = "hidden";
         uId.current = index
         setAddR(index)
@@ -285,8 +462,8 @@ export default function Dashboard() {
         setAP(pre => ({
             ...pre,
             rev: {
-                name: usersGotten[ind][1] || "",
-                email: usersGotten[ind][2] || ""
+                name: usersGotten[ind][USER.NAME] || "",
+                email: usersGotten[ind][USER.EMAIL] || ""
             }
         }))
     }
@@ -530,47 +707,53 @@ export default function Dashboard() {
                         {
                             feedbacks.map((item, index)=> {
                                 let completedfeeds = 0;
-                                item.ReviewerNames.forEach(items => {
-                                    if(items.status === 2) {completedfeeds +=1}
+                                const fullData = item.ReviewedName !== null;
+                                fullData && item.ReviewerNames.forEach(items => {
+                                    if(items.status === STATUS.COMPLETED) completedfeeds++;
                                 });
-                                if (item.selffeed === 2) {completedfeeds += 1}
-                                let total = item.ReviewerNames.length + 1 /*plus one for self feedback*/
+                                if (item.selffed === STATUS.COMPLETED) completedfeeds += 1;
+                                const total = fullData ? item.ReviewerNames.length + (item.selffed !== -1 ? 1 : 0) : 0 /*plus one for self feedback*/
 
-                            return(
-                            <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
-                                <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
-                                {
-                                (indexOpen===index) && (
-                                <div className="cmdes">
-                                <div className="classic-feeds">
+                                return(
+                                <section key={index} className="feed-box" style={(indexOpen==index) ? {border:"2px solid black"}: {}}>
+                                    <div className="main-head" onClick={()=>Caraoxel(index)}>Round {index+1}</div>
+                                    {
+                                    (indexOpen===index && fullData) && (
+                                        <div className="cmdes">
+                                        <div className="classic-feeds">
 
-                                <div>
-                                    <div> <b>Reviewed Name:</b> <p>{item.ReviewedName}</p></div>  
-                                    <div><p className={(item.selffeed===0)?"alert":(item.selffeed===1)?"warn":"comp"}>{(item.selffeed===0)?"Not Started":(item.selffeed===1)?"In Progress":"Completed"}</p></div> 
-                                </div>
-                                
-                                <div> <b>Reviewer Names: </b>    
-                                {
-                                    item.ReviewerNames.map((subitem, subind)=>(
-                                    <div key={subind}> <p>{subitem.name}  ({subitem.role})</p> <p className={(subitem.status===0)?"alert":(subitem.status===1)?"warn":"comp"}>{(subitem.status===0)?"Not Started":(subitem.status===1)?"In Progress":"Completed"}</p> </div>
-                                    ))
-                                }                                
-                                </div>
+                                        <div>
+                                            <div> <b>Reviewed Name:</b> <p>{item.ReviewedName}</p></div>  
+                                            <div>
+                                                {item.selffed !== -1 && (
+                                                    <p className={(item.selffed===STATUS.NOT_STARTED)?"alert":(item.selffed===STATUS.IN_PROGRESS)?"warn":"comp"}>{(item.selffed===STATUS.NOT_STARTED)?"Not Started":(item.selffed===STATUS.IN_PROGRESS)?"In Progress":"Completed"}</p>
+                                                )}
+                                            </div> 
+                                        </div>
+                                        
+                                        <div> <b>Reviewer Names: </b>    
+                                        {
+                                            item.ReviewerNames.map((subitem, subind)=>(
+                                            <div key={subind}> <p>{subitem.name}  ({subitem.role})</p> <p className={(subitem.status===0)?"alert":(subitem.status===1)?"warn":"comp"}>{(subitem.status===STATUS.NOT_STARTED)?"Not Started":(subitem.status===STATUS.IN_PROGRESS)?"In Progress":"Completed"}</p> </div>
+                                            ))
+                                        }                                
+                                        </div>
 
-                                <div>
-                                    <p className="bluring">{completedfeeds} out of {total} feedbacks are completed</p> <p className="deadline"><b>Deadline</b>: {item.deadline}</p>
-                                </div>
+                                        <div>
+                                            <p className="bluring">{completedfeeds} out of {total} feedbacks are completed</p> <p className="deadline"><b>Deadline</b>: {item.deadline}</p>
+                                        </div>
 
-                                <div className="edit-participants">
-                                <button onClick={()=>EditParticipant(index)} className="op-btn">Add Participants</button>
-                                </div>
+                                        <div className="edit-participants">
+                                        <button onClick={()=>EditParticipant(index)} className="op-btn">Add Participants</button>
+                                        </div>
 
-                                </div>
-                                </div>)
-                                }
-                            </section>
-                            )}
-                            )
+                                        </div>
+                                        </div>
+                                    )
+                                    }
+                                </section>
+                                )
+                            })
                         }
                     </div>
                 )
@@ -594,7 +777,16 @@ export default function Dashboard() {
                         <div className="opendialogue">
                             <button onClick={resetDialogue} className="navBtn">Cancel</button>
                             <h2 style={{textAlign:"center", color:"var(--textColor)", margin:"15px 7px"}}>Add Participants</h2>
-                            <form id="addUser" onSubmit={CapturePart}>
+                            <form id="addUser" onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const target = feedbacks[isReqAdd];
+                                    CapturePart(
+                                        target.id,
+                                        addP.rev.name,
+                                        addP.rev.email,
+                                        addP.role
+                                    );
+                                }}>
                                 <div>
                                     <label>Participant</label>
                                     <input readOnly onClick={openUserTable} value={addP.rev.name} style={{cursor:"pointer"}} placeholder="select participant you want to add"/>
@@ -604,19 +796,31 @@ export default function Dashboard() {
                                         <div>
                                         <ul style={{maxHeight:"75px"}}>
                                         {
-                                            usersGotten.map((item, ind)=>(
-                                                <li onClick={()=>selectRev(ind)} key={ind}>
-                                                    <p>{item[1]}</p>
-                                                    <p>{item[2]}</p>
-                                                </li>
-                                            ))
+                                            usersGotten.map((item, ind)=> {
+                                                const recordFound = feedbacks[isReqAdd].ReviewerNames.find(
+                                                    data => data.email === item[USER.EMAIL]
+                                                ) !== undefined;
+
+                                                const selfUser = feedbacks[isReqAdd].selffed !== -1
+                                                    && feedbacks[isReqAdd].targetUserEmail === item[USER.EMAIL];
+                                                
+                                                if (!recordFound && !selfUser) return (
+
+                                                    <li onClick={()=>selectRev(ind)} key={ind}>
+                                                        <p>{item[USER.NAME]}</p>
+                                                        <p>{item[USER.EMAIL]}</p>
+                                                    </li>
+                                                );
+
+                                                // return (<></>);
+                                            })
                                         }
                                         </ul>
                                         <div>
                                             Add users, if doesn't exist
                                             <button onClick={(e)=>{ nav("/admin/view-users"); e.preventDefault();}} className="nav_btn">Add Users</button>
                                         </div>
-                                        </div>
+                                    </div>
 
                                 </div>
                                     </div>
@@ -639,12 +843,11 @@ export default function Dashboard() {
                                         </ul>
                                         </div>
 
-                                </div>
                                     </div>
-
                                 </div>
+                                </div>
+                                <button style={{marginLeft: "auto", width:"max-content"}} className="navBtn" onClick={AddPar} type="button">Add Participant</button>
                             </form>
-                            <button style={{marginLeft: "auto", width:"max-content"}} className="navBtn" onClick={AddPar} type="submit">Add Participant</button>
                         </div>
                     </div>
                 )

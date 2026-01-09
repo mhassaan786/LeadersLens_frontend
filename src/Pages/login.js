@@ -11,13 +11,14 @@ import { LOGIN_PARAM_NAME } from "../ext_components/env";
 const DASHBOARD_URL = {
     FOUNDER: '/founder',
     ADMIN: '/admin',
-    USER: '/user'
+    USER: '/users'
 }
 
 export default function Login({ setTargetEmail }) {
     const nav = useNavigate();
     const [username, setname] = useState('');
     const [password, setpass] = useState('');
+    const handleForgetPassword = useRef(() => { });
     
     useEffect(() => {
         // Checking for session clear request
@@ -36,8 +37,13 @@ export default function Login({ setTargetEmail }) {
         switch (prevSession) {
             case 'FOUNDER':
                 nav(DASHBOARD_URL.FOUNDER, { replace: true });
+                break;
             case 'ADMIN':
                 nav(DASHBOARD_URL.ADMIN, { replace: true });
+                break;
+            case 'USER':
+                nav(DASHBOARD_URL.USER, { replace: true });
+                break;
         }
 
         if (notifyLogout === 'true') {
@@ -50,15 +56,19 @@ export default function Login({ setTargetEmail }) {
         }
     }, []);
     
-    const handleForgetPassword = () => {
-        if (!isEmail(username)) {
-            toast.warn('Enter valid email address to reset its password!');
-            return;
+    useEffect(() => {
+
+        handleForgetPassword.current = async () => {
+            if (!isEmail(username)) {
+                toast.warn('Enter valid email address to reset its password!');
+                return;
+            }
+
+            // setTargetEmail(username);
+            nav('/forgotpwd', {state: {targetemail: username} });
+            // console.log(username)
         }
-        // setTargetEmail(username);
-        nav('/forgotpwd', {state: {targetemail: username} });
-        // console.log(username)
-    }
+    }, [username]);
 
     const handleLogin = async (email, pass) => {
 
@@ -92,7 +102,7 @@ export default function Login({ setTargetEmail }) {
                 toast.success(LOGIN_MSGS.SUCCESS)
                 saveLoginStateAs('USER');
                 setTimeout(() => {
-                    nav("/user/self", { replace: true });
+                    nav(DASHBOARD_URL.USER, { replace: true });
                 }, 2000)
                 break;
 
@@ -100,7 +110,7 @@ export default function Login({ setTargetEmail }) {
                 saveLoginStateAs('ADMIN');
                 toast.success(LOGIN_MSGS.SUCCESS)
                 setTimeout(() => {
-                    nav("/admin", { replace: true });
+                    nav(DASHBOARD_URL.ADMIN, { replace: true });
                 }, 2000)
                 break;
 
@@ -133,7 +143,7 @@ export default function Login({ setTargetEmail }) {
                     <div>
                         <label htmlFor="password">Enter Password</label>
                         <input required id="password" type="password" value={password} onInput={(e) => { setpass(e.target.value) }} />
-                        <a style={{ cursor: "pointer" }} onClick={handleForgetPassword}>forgot password?</a>
+                        <a style={{ cursor: "pointer" }} onClick={handleForgetPassword.current}>forgot password?</a>
                     </div>
                 </form>
                 <input onClick={() => document.querySelector("#formlogin").requestSubmit()} className="submit" type="submit" value='SIGN IN' />

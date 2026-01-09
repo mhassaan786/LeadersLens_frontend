@@ -5,6 +5,18 @@ import { toast } from "react-toastify";
 import { restApi } from "../ext_components/fetch";
 import { ERRORS } from "../ext_components/env";
 
+// --ENUMS--
+const COMPANY_PARAM = {
+    ID: 0,
+    NAME: 1,
+    STATUS: 2,
+    ADMINS: 3
+}
+const ADMINS = {
+    NAME: 0,
+    EMAIL: 1
+}
+
 export default function CompanySetup() {
 
     const navs = useNavigate()
@@ -79,16 +91,6 @@ export default function CompanySetup() {
             // ===ResponseType===
             // response.list
             // response.nextPage
-            // --ENUMS--
-            const COMPANY_PARAM = {
-                ID: 0,
-                NAME: 1,
-                ADMINS: 2
-            }
-            const ADMINS = {
-                NAME: 0,
-                EMAIL: 1
-            }
             // ===ResponseType===
 
             // Feeding companies information
@@ -98,7 +100,7 @@ export default function CompanySetup() {
                 admins: data[COMPANY_PARAM.ADMINS].map(adminInfo => [
                     '0X1ff', adminInfo[ADMINS.NAME], adminInfo[ADMINS.EMAIL]
                 ]),
-                status: 1
+                status: data[COMPANY_PARAM.STATUS] ? 1 : 0
             })));
         })();
 
@@ -132,7 +134,7 @@ export default function CompanySetup() {
         let {name, value} = e.target
         setAdminData(pre => ({
             ...pre,
-            [name]: value.trim()
+            [name]: value
         }))
     }
 
@@ -296,29 +298,43 @@ export default function CompanySetup() {
         setFInd(id)
         document.body.style.overflow = "hidden"
     }
-    const StatusChange = (name_org, statusgot) => {
+    const StatusChange = async (orgId, orgName, statusgot) => {
         
-        const dec = window.confirm(`Are you sure to ${statusgot ? "Inactivate" : "Activate"} ${name_org}`)
+        const newDisplayStatus = statusgot ? "Inactivate" : "Activate";
+        const newStatus = statusgot ? 'INACTIVE' : 'ACTIVE';
+        const dec = window.confirm(`Are you sure to ${newDisplayStatus} ${orgName}`);
+        if (!dec) return;
+        if (!orgId) return;
+        const response = await restApi('/auth/founders/update-company-status', {
+            body: {
+                companyId: orgId,
+                status: newStatus
+            }
+        }, toast, navs);
+        if (!response) return;
+
+        if (response.msg !== 'success') {
+            toast.error(ERRORS.CNT_DEV);
+            return;
+        }
 
         let ind = 0;
-        for (let i = 0; i < companyData.length; i++) {    
-            if(companyData[i].org_name === name_org){
+        for (let i = 0; i < companyData.length; i++) {
+            if(companyData[i].org_name === orgName){
                 ind = i;
                 break;
             }
         }
-        if(dec){
-                setCompData(pre => 
+        setCompData(pre => 
             pre.map((item, index)=>
             index === ind ?
                 {...item, status: !statusgot}
                 : item 
             )
-        )
-        }else {
-            return;
-        }
+        );
 
+        // Sending sucess response
+        toast.success('Status updated');
     }
 
     return(
@@ -380,11 +396,11 @@ export default function CompanySetup() {
                                     {/* content */}
                                     <div className="manage-cont">
                                         <p>{index + 1}. {item.org_name}</p>
-                                        <p onClick={()=>StatusChange(item.org_name, item.status)} className={(item.status) ? "active" : "inactive"}>{(item.status) ? "Active" : "Inactive"}</p>
+                                        <p onClick={()=>StatusChange(item.org_id, item.org_name, item.status)} className={(item.status) ? "active" : "inactive"}>{(item.status) ? "Active" : "Inactive"}</p>
                                         <button onClick={() => {
-                                                
-                                                return AdminBox(index);
-                                            }}> <BiCaretDownCircle /> </button>
+                                            
+                                            return AdminBox(index);
+                                        }}> <BiCaretDownCircle /> </button>
                                     </div>
                                     {/* box for admins */}
                                     {
@@ -397,7 +413,7 @@ export default function CompanySetup() {
                                                         <li key={subindex}>
                                                             <p> {subitem[1]} </p> <p>{subitem[2]}</p>
                                                         </li>
-                                            ))
+                                                    ))
                                                 )
                                             }
                                         </ul>
@@ -432,7 +448,7 @@ export default function CompanySetup() {
                             }}>
                                 <label htmlFor="name">Admin Name</label>
                                 <input id="name" name="admin_name" type="text" onChange={handleInp} value={dataRec.admin_name} placeholder="Enter Admin Name"/>
-                                <label htmlFor="email">Admin Name</label>
+                                <label htmlFor="email">Admin Email</label>
                                 <input id="email" required name="admin_email" type="email" onChange={handleInp} value={dataRec.admin_email} placeholder="Enter Admin Email"/>
                                 <div className="cus-btn">
                                     <button onClick={FormSubmit}>Add Admin</button>                                    
