@@ -164,8 +164,8 @@ export function SetUpOne() {
         setData((pre) => ({
             ...pre,
             target_User: {
-                name: users[ind][USER.NAME],
-                email: users[ind][USER.EMAIL],
+                name: unreviewedUsers[ind][USER.NAME],
+                email: unreviewedUsers[ind][USER.EMAIL],
             }
         }));
         usersTable.current.style.visibility = "hidden"
@@ -206,7 +206,10 @@ export function SetUpOne() {
                                 </ul>
                                 <div>
                                     Add users, if doesn't exist
-                                    <button onClick={(e)=>{ nav("/admin/view-users"); e.preventDefault();}} className="nav_btn">Add Users</button>
+                                    <button onClick={(e)=>{
+                                        e.preventDefault();
+                                        nav("/admin/view-users");
+                                    }} className="nav_btn">Add Users</button>
                                 </div>
                                 </div>
 
