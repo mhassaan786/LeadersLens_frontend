@@ -6,6 +6,9 @@
     margin: 15px 7px;
 }
 .dashboard_admin i, .dashboard_admin img {
+    width: 100px;
+    aspect-ratio: 1/1;
+    border-radius: 50%;    
     font-size: 28px;
     margin: 15px auto;
     color: var(--darkColor);
