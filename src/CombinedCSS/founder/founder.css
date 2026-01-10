@@ -170,7 +170,7 @@
     cursor: pointer;
 }
 .rend-handler button:hover {
-    background-color: var(--primaryColor);
+    background-color: var(--highlightColor);
 }
 .comp_setup {
     position: relative;

@@ -3,11 +3,11 @@ import "../CombinedCSS/admin/dialogues.css"
 
 import { useEffect, useState, useRef } from "react"
 import { FaBuilding } from "react-icons/fa";
-import { PiUserPlusDuotone } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { ERRORS } from "../ext_components/env";
 import { restApi } from "../ext_components/fetch";
+import { BiArrowBack } from "react-icons/bi";
 
 // enum
 const EMPLOYEE = {
@@ -312,8 +312,10 @@ export default function ViewUser(
         <div className="view-users">
                         {/* image or logo */}
                         {        
-                            (essentialInfo.Comp_logo) ? <img src={essentialInfo.Comp_logo}/> : <i> <FaBuilding /> </i>
+                            (essentialInfo.Comp_logo) ? <img alt="company logo not found!" src={essentialInfo.Comp_logo}/> : <i> <FaBuilding /> </i>
                         }
+
+                        <button className="nav_btn" style={{padding:"7px 15px", marginRight:"auto"}} onClick={()=> nav(-1)}> <BiArrowBack /> <b>Back</b> </button>
 
                         {/* admin greetings */}
                         <h2>Hey {(essentialInfo.Admin_name) ? essentialInfo.Admin_name + "," : "loading..."}</h2>
@@ -424,8 +426,7 @@ export default function ViewUser(
                 </div>
                 </div>
             )
-        }
-        
+        }        
         </div>
     )
 }
