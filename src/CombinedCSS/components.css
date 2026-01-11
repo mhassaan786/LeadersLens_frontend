@@ -52,3 +52,37 @@
     background-color: var(--primaryColor);
     color: var(--textColor);
 }
+
+/* Loading bar css */
+.navs.navControls {
+    top: 46px;
+}
+.navHeader {
+    position: relative;
+    overflow: hidden;
+}
+.navHeader .logo,
+.navHeader .navigation {
+    position: static;
+    z-index: 2;
+}
+.navHeader .appLoadingBar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-image: linear-gradient(to right, var(--primaryColor), #1778a1);
+    /* background-image: linear-gradient(to right, var(--primaryColor), #54b5dd); */
+    /* background-image: linear-gradient(to right, #fff0, #ffffffba); */
+    height: 10px;
+    width: 0%;
+    height: 100%;
+    z-index: 1;
+}
+.navHeader .appLoadingBar.startLoad {
+    transition: 4s;
+    width: 70%;
+}
+.navHeader .appLoadingBar.endLoad {
+    transition: 3s;
+    width: 300%;
+}

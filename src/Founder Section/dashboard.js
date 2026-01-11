@@ -1,13 +1,13 @@
+import { useContext, useEffect, useRef, useState } from "react"
 import { BiPlus, BiQuestionMark, BiUser } from "react-icons/bi"
+import { toast } from "react-toastify"
+import { useNavigate } from "react-router-dom"
+import { ERRORS } from "../ext_components/env"
+import { formatUnixToDate } from "../ext_components/data_format"
+import { GlobalContext } from "../ext_components/global_context"
 
 // importing css
 import "../CombinedCSS/founder/founder.css"
-import { useNavigate } from "react-router-dom"
-import { useEffect, useRef, useState } from "react"
-import { toast } from "react-toastify"
-import { restApi } from "../ext_components/fetch"
-import { ERRORS } from "../ext_components/env"
-import { formatUnixToDate } from "../ext_components/data_format"
 
 // Enums and constants
 const ADMIN_LOG_DATA = {
@@ -50,6 +50,7 @@ export default function Dashboard() {
     const [opendialog, setopening] = useState(false)
     const [deadline, setDeadline] = useState('')
     const cachedUsersData = useRef(new Map());    // Map<string | companyId, [string | userId, string | userName][]> 
+    const { restApi } = useContext(GlobalContext);
 
     // backend fetching
     useEffect(()=>{
@@ -58,7 +59,7 @@ export default function Dashboard() {
         const loadDashboard = async () => {
 
             // Requesting backend data
-            const response = await restApi('/auth/founders/dashboard-components', {}, toast, nav);
+            const response = await restApi.fetch('/auth/founders/dashboard-components', {});
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -108,7 +109,7 @@ export default function Dashboard() {
         const loadCompanies = async () => {
 
             // Requesting backend data
-            const response = await restApi('/auth/founders/get/formal-company-list', {}, toast, nav);
+            const response = await restApi.fetch('/auth/founders/get/formal-company-list', {});
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -260,9 +261,9 @@ export default function Dashboard() {
             return;
         }
         // Requesting backend data
-        const response = await restApi('/auth/founders/get/reports/pending-users', {
+        const response = await restApi.fetch('/auth/founders/get/reports/pending-users', {
             body: { companyId: id }
-        }, toast, nav);
+        });
         if (!response) return;
 
         if (response.msg !== 'ok') {
@@ -302,11 +303,11 @@ export default function Dashboard() {
         document.body.style.pointerEvents = "none";
         setSpin(true);
         
-        const response = await restApi('/auth/founders/request-reports', {
+        const response = await restApi.fetch('/auth/founders/request-reports', {
             body: {
                 companyId
             }
-        }, toast, nav);
+        });
         if (!response) return;
 
         if (response.msg !== 'ok') {
@@ -337,12 +338,12 @@ export default function Dashboard() {
         document.body.style.pointerEvents = "none";
         setSpin(true);
         
-        const response = await restApi('/auth/founders/request-reports', {
+        const response = await restApi.fetch('/auth/founders/request-reports', {
             body: {
                 companyId,
                 userId
             }
-        }, toast, nav);
+        });
         if (!response) return;
 
         if (response.msg !== 'ok') {

@@ -1,12 +1,13 @@
 
 import { useLocation, useNavigate } from "react-router-dom"
+import { useState, useRef, useEffect, useContext } from "react"
 import "../CombinedCSS/components.css"
 import { FaUser } from "react-icons/fa"
-import { useState, useRef, useEffect } from "react"
 import { toast } from "react-toastify";
 import { ERRORS, LOGIN_PARAM_NAME } from "../ext_components/env";
 import { restApi } from "../ext_components/fetch";
 import { getLoginState } from "../ext_components/login_state";
+import { GlobalContext } from "../ext_components/global_context";
 
 // enum
 const API_NAMING = {
@@ -19,6 +20,9 @@ export default function Header({role}) {
 
     const [toggled, settoggleOpened] = useState(false);
     const NavigatePop = useRef(null)
+    const loadingFn = useRef(() => { });
+    const loadingBar = useRef(null);    // HTMLDivElement | null
+    const globalContext = useContext(GlobalContext);
 
     const Locs = useLocation()
     const Navigate = useNavigate();
@@ -29,6 +33,26 @@ export default function Header({role}) {
         toggleOptions();
     }
 
+    useEffect(() => {
+        loadingFn.current = (
+            state   // 'START_LOAD' | 'END_LOAD'
+        ) => {
+            if (state === 'START_LOAD') {
+                loadingBar.current.classList.remove('endLoad');
+                loadingBar.current.classList.add('startLoad');
+            }
+            else if (state === 'END_LOAD') {
+                loadingBar.current.classList.add('endLoad');
+                loadingBar.current.classList.remove('startLoad');
+                setTimeout(() => {
+                    loadingBar.current.classList.remove('endLoad');
+                }, 1000);
+            }
+        }
+        globalContext.restApi.updateNav(Navigate);
+        globalContext.restApi.updateLoader(loadingFn.current);
+    }, [loadingBar.current]);
+    
     //toggle navs
     useEffect(()=>{
         if (navs) {
@@ -89,17 +113,25 @@ export default function Header({role}) {
     }
 
     return(
-        <header className="navHeader">
-            {/* logo */}
-            <div className="logo">
-                LeaderLens 360° 
+        <header>
+            <div className="navHeader">
+                {/* Loading bar by Bilal */}
+                <div
+                    ref={loadingBar}
+                    className={'appLoadingBar'}
+                ></div>
+                {/* logo */}
+                <div className="logo">
+                    LeaderLens 360° 
+                </div>
+                {/* user icon */}
+                <div className="navigation">
+                    <FaUser onClick={toggleOptions} id="user_iconify"/>
+                </div>
             </div>
-            {/* user icon */}
-            <div className="navigation">
-                <FaUser onClick={toggleOptions} id="user_iconify"/>
             {/* navs */}
-                        
-            <nav className="navs" ref={NavigatePop}>
+                            
+            <nav className="navs navControls" ref={NavigatePop}>
             {
             toggled && (   
             <>
@@ -123,10 +155,8 @@ export default function Header({role}) {
             <li><button onClick={() => getLogout(true)}>Logout from all devices</button></li>
             </>
             )
-        }              
+            }              
             </nav>
-
-            </div>
         </header>
     )
     

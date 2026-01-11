@@ -1,19 +1,20 @@
 
+import { toast } from "react-toastify";
+import { isArray } from "chart.js/helpers";
 import { BiArrowBack } from "react-icons/bi"
 import { useNavigate } from "react-router-dom"
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { ERRORS } from "../ext_components/env";
+import { GlobalContext } from "../ext_components/global_context";
 
 import "../CombinedCSS/founder/btn_classic.css"
-import { isArray } from "chart.js/helpers";
-import { restApi } from "../ext_components/fetch";
-import { toast } from "react-toastify";
-import { ERRORS } from "../ext_components/env";
 
 export default function SelectionCompany() {
     
     const navs = useNavigate()
     
     const [regComp, setregcomps] = useState([]);
+    const { restApi } = useContext(GlobalContext);
 
     // fetching fake data;
     // data model [ [comp1_id, comp1_name], [comp2_id, comp2_name], ...  ]
@@ -24,7 +25,7 @@ export default function SelectionCompany() {
         // ]
         // setregcomps(data)
         (async () => {
-            const response = await restApi('/auth/founders/get/formal-company-list', {}, toast, navs);
+            const response = await restApi.fetch('/auth/founders/get/formal-company-list', {});
             if (!response) return;
 
             if (response.msg !== 'ok') {

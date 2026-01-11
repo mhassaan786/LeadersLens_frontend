@@ -76,17 +76,42 @@ export async function restApi(
 }
 
 
-class ApiMan {
-    #nav
+export class ApiMan {
+    #nav = () => { }
     #toast
-    constructor(nav, toast) {
+    #loader = () => { }
+    #tasks = []
+    #loading = false;
+    constructor({ nav, toast, loader } = {}) {
+        if (!toast) throw new Error('Toast function was not provided');
         this.#nav = nav;
         this.#toast = toast;
+        if (loader)
+            this.#loader = loader;
     }
-    fetch(
+    async fetch(
         absoluteUrl, // string
         opt          // options
     ) {
-        return restApi(absoluteUrl, opt, this.#toast, this.#nav);
+        if (!this.#tasks.length) {
+            this.#loader('START_LOAD');
+            // this.#loading = true;
+        }
+        const resp = restApi(absoluteUrl, opt, this.#toast, this.#nav);
+        this.#tasks.push(resp);
+        (async () => {
+            await Promise.all(this.#tasks);
+            if (!this.#tasks.length) return;
+            this.#loader('END_LOAD');
+            this.#tasks = [];
+            // this.#loading = false;
+        })();
+        return resp;
+    }
+    updateLoader(loaderFn) {
+        this.#loader = loaderFn;
+    }
+    updateNav(navFn) {
+        this.#nav = navFn;
     }
 }
