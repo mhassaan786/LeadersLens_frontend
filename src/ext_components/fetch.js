@@ -1,4 +1,3 @@
-import { replace } from 'react-router-dom';
 import { BACKEND, ERRORS, LOGIN_PARAM_NAME } from './env';
 
 export async function restApi(
@@ -32,7 +31,10 @@ export async function restApi(
     try {
         let toastId = null;
         if (responseType === 'BLOB' && downloadPopOnBlob) {
-            toastId = toast.loading('Downloading...');
+            toastId = toast.loading('Downloading...', {
+                position: 'bottom-left',
+                type: 'loading'
+            });
         }
         const response = await fetch(url, opt);
         if (notFoundPossible && response.status === 404)
@@ -77,11 +79,21 @@ export async function restApi(
 
 
 export class ApiMan {
-    #nav = () => { }
     #toast
-    #loader = () => { }
     #tasks = []
-    #loading = false;
+    #nav = () => { }
+    #loader = () => { }
+    #toastId = null // number | null
+    #msg = {
+        error: (
+            msg     // string
+        ) => this.#toastManager(msg, 'error'),
+        warn: (
+            msg     // string
+        ) => this.#toastManager(msg, 'warn'),
+        loading: (value, config) => this.#toast.loading(value, config),
+        update: (toastId, config) => this.#toast.update(toastId, config)
+    }
     constructor({ nav, toast, loader } = {}) {
         if (!toast) throw new Error('Toast function was not provided');
         this.#nav = nav;
@@ -95,16 +107,18 @@ export class ApiMan {
     ) {
         if (!this.#tasks.length) {
             this.#loader('START_LOAD');
-            // this.#loading = true;
         }
-        const resp = restApi(absoluteUrl, opt, this.#toast, this.#nav);
+        const resp = restApi(
+            absoluteUrl, opt,
+            this.#msg,
+            this.#nav
+        );
         this.#tasks.push(resp);
         (async () => {
             await Promise.all(this.#tasks);
             if (!this.#tasks.length) return;
             this.#loader('END_LOAD');
             this.#tasks = [];
-            // this.#loading = false;
         })();
         return resp;
     }
@@ -113,5 +127,26 @@ export class ApiMan {
     }
     updateNav(navFn) {
         this.#nav = navFn;
+    }
+    #toastManager(
+        msg,    // string
+        type    // string
+    ) {
+        const toastConfig = {
+            position: 'bottom-left',
+            render: msg,
+            type,
+            // isLoading: false,
+            // autoClose: 3000,
+        }
+        if (this.#toastId !== null && this.#toast.isActive(this.#toastId)) {
+            this.#toast.update(this.#toastId, toastConfig);
+            return;
+        }
+        // Launching new toast
+        console.log(toastConfig);
+        this.#toastId = this.#toast(msg, toastConfig);
+        // this.#toastId = this.#toast.update(null, toastConfig);
+        return this.#toastId;
     }
 }
