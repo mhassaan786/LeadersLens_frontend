@@ -93,10 +93,11 @@ export class ApiMan {
     }
     constructor({ nav, toast, loader } = {}) {
         if (!toast) throw new Error('Toast function was not provided');
-        this.#nav = nav;
         this.#toast = toast;
         if (loader)
             this.#loader = loader;
+        if (nav)
+            this.#nav = nav;
     }
     async fetch(
         absoluteUrl, // string
