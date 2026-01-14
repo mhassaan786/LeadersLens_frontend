@@ -99,7 +99,7 @@ export class ApiMan {
         if (nav)
             this.#nav = nav;
     }
-    async fetch(
+    fetch(
         absoluteUrl, // string
         opt          // options
     ) {
