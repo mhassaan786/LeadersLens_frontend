@@ -59,7 +59,7 @@ export async function restApi(
     catch (e) {
         if (typeof e === 'object' && typeof e.responseCode === 'number') {
             if (e.responseCode === 400)
-                toast.warn('Try updating your broswer or refresh the page');
+                toast.warn('Try updating your browser or refresh the page');
             else if (e.responseCode === 401) {
                 nav(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true`, { replace: true });
             }
