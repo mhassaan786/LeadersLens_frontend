@@ -31,10 +31,7 @@ export async function restApi(
     try {
         let toastId = null;
         if (responseType === 'BLOB' && downloadPopOnBlob) {
-            toastId = toast.loading('Downloading...', {
-                position: 'bottom-left',
-                type: 'loading'
-            });
+            toastId = toast.loading('Downloading...');
         }
         const response = await fetch(url, opt);
         if (notFoundPossible && response.status === 404)
@@ -133,7 +130,6 @@ export class ApiMan {
         type    // string
     ) {
         const toastConfig = {
-            position: 'bottom-left',
             render: msg,
             type,
             // isLoading: false,
