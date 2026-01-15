@@ -355,7 +355,7 @@ export default function Dashboard() {
         }
 
         // Uncaching this user if cached
-        cachedUsersData.current.delete(userId);
+        cachedUsersData.current?.delete(userId);
         // Frontend actions
         BackCollRep();
     }
