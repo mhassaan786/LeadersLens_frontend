@@ -315,6 +315,9 @@ export default function Dashboard() {
             return;
         }
 
+        // Uncaching all users
+        cachedUsersData.current = new Map();
+        // Frontend actions
         BackCollRep();
     }
 
@@ -351,6 +354,9 @@ export default function Dashboard() {
             return;
         }
 
+        // Uncaching this user if cached
+        cachedUsersData.current.delete(userId);
+        // Frontend actions
         BackCollRep();
     }
 
