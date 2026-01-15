@@ -1,10 +1,10 @@
 
-import { useNavigate } from "react-router-dom"
-import { BiArrowBack} from "react-icons/bi";
-import { useEffect, useRef, useState } from "react";
-import { restApi } from "../ext_components/fetch";
 import { toast } from "react-toastify";
+import { BiArrowBack} from "react-icons/bi";
+import { useNavigate } from "react-router-dom"
+import { useContext, useEffect, useRef, useState } from "react";
 import { ERRORS } from "../ext_components/env";
+import { GlobalContext } from "../ext_components/global_context";
 
 // enums
 const MASTER_DATA = {
@@ -37,6 +37,7 @@ export default function ViewReports() {
     const ref1 = useRef(null)
     const ref2 = useRef(null)
     const ref3 = useRef(null)
+    const { restApi } = useContext(GlobalContext);
 
     // making panels
     const panelLike = (category) => {
@@ -74,11 +75,11 @@ export default function ViewReports() {
     useEffect(()=>{
 
         const calcReports = async () => {
-            const response = await restApi('/auth/founders/get/reports-list', {
+            const response = await restApi.fetch('/auth/founders/get/reports-list', {
                 body: {
                     docsType: 'REPORT_AND_CALC'
                 }
-            }, toast, navs);
+            });
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -100,11 +101,11 @@ export default function ViewReports() {
         };
 
         const guideReports = async () => {
-            const response = await restApi('/auth/founders/get/reports-list', {
+            const response = await restApi.fetch('/auth/founders/get/reports-list', {
                 body: {
                     docsType: 'GUIDE'
                 }
-            }, toast, navs);
+            });
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -126,7 +127,7 @@ export default function ViewReports() {
         };
 
         const mastersReports = async () => {
-            const response = await restApi('/auth/founders/get/masters-reports', {}, toast, navs);
+            const response = await restApi.fetch('/auth/founders/get/masters-reports', {});
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -188,13 +189,13 @@ export default function ViewReports() {
     ) => {
         // handled by backend
         const type = item[USER_REPORT.TYPE];
-        const fileData = await restApi('/auth/founders/download/user-report', {
+        const fileData = await restApi.fetch('/auth/founders/download/user-report', {
             body: {
                 id: item[USER_REPORT.ID],
                 type
             },
             responseType: 'BLOB'
-        }, toast, navs);
+        });
 
         if (!fileData) return;
         const fileExt = type === 'CALCULATION' ? 'xlsx' : 'pdf';
@@ -212,10 +213,10 @@ export default function ViewReports() {
         const compName = item[MASTER_DATA.COMPANY_NAME];
         
         // handled by backend
-        const fileData = await restApi('/auth/founders/download/masters-report', {
+        const fileData = await restApi.fetch('/auth/founders/download/masters-report', {
             body: { id },
             responseType: 'BLOB'
-        }, toast, navs);
+        });
 
         if (!fileData) return;
         const url = URL.createObjectURL(fileData);

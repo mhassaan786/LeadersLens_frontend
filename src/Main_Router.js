@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useContext } from "react";
 
 //importing pages
 import App from "./App";
@@ -10,8 +12,13 @@ import FounderRouter from "./Founder Section/founderRouter";
 import PageNotFound from "./Pages/404PageNotFound";
 import ServerOverLoad from "./Pages/503ServerOverload";
 import ForgotPassword from "./Pages/forgotPwd";
+import { ApiMan } from "./ext_components/fetch";
+import { GlobalContext } from "./ext_components/global_context";
 
 export default function MainRouter(){
+    const globalContext = useContext(GlobalContext);
+    const apiMan = new ApiMan({ toast });
+    globalContext.restApi = apiMan;
 
     return (
         <BrowserRouter>

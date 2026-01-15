@@ -1,12 +1,12 @@
 
 import "../CombinedCSS/founder/questions_room.css"
 import "../CombinedCSS/founder/dialog.css"
-import { BiArrowBack } from "react-icons/bi";
-import { useEffect, useState, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom"
-import { restApi } from "../ext_components/fetch";
 import { toast } from "react-toastify";
+import { BiArrowBack } from "react-icons/bi";
+import { useEffect, useState, useRef, useContext } from "react";
 import { ERRORS } from "../ext_components/env";
+import { useLocation, useNavigate } from "react-router-dom"
+import { GlobalContext } from "../ext_components/global_context";
 
 // ENUM
 const COMPANY_DETAIL = {
@@ -37,7 +37,8 @@ export default function QuestionsRoom() {
 
     const CustomizeQO = useRef(() => { });
     const questionFormElem = useRef(null);
-
+    const { restApi } = useContext(GlobalContext);
+    
     let clientDetails = loc.state?.reg_comp || []
 
     // default behaviour & data extracting and questions
@@ -58,11 +59,11 @@ export default function QuestionsRoom() {
         if (!compDat.id) return;
 
         (async () => {
-            const response = await restApi('/auth/founders/get/company-questions', {
+            const response = await restApi.fetch('/auth/founders/get/company-questions', {
                 body: {
                     companyId: compDat.id
                 }
-            }, toast, navs);
+            });
             if (!response) return;
 
             if (response.msg !== 'ok') {
@@ -132,13 +133,13 @@ export default function QuestionsRoom() {
                 (async () => {
                     if (!compDat.id) return;
                     const questionType = modeofOper === 'Q' ? 'REMARK_BASED' : 'OPEN_ENDED';
-                    const response = await restApi('/auth/founders/add-question', {
+                    const response = await restApi.fetch('/auth/founders/add-question', {
                         body: {
                             companyId: compDat.id,
                             questionText,
                             questionType
                         }
-                    }, toast, navs);
+                    });
                     if (!response) return;
 
                     if (response.msg !== 'success') {
@@ -167,12 +168,12 @@ export default function QuestionsRoom() {
                         TEXT: 1
                     }
                     const questionType = modeofOper === 'Q' ? 'REMARK_BASED' : 'OPEN_ENDED';
-                    const response = await restApi('/auth/founders/edit-question', {
+                    const response = await restApi.fetch('/auth/founders/edit-question', {
                         body: {
                             questionId: questions[GottenIndex][QUESTION.ID],
                             questionText
                         }
-                    }, toast, navs);
+                    });
                     if (!response) return;
 
                     if (response.msg !== 'success') {
@@ -273,9 +274,9 @@ export default function QuestionsRoom() {
         const decision = window.confirm("Are you sure to delete this question?");
         if (!decision) return;
 
-        const response = await restApi('/auth/founders/delete-question', {
+        const response = await restApi.fetch('/auth/founders/delete-question', {
             body: { questionId }
-        }, toast, navs);
+        });
         if (!response) return;
 
         if (response.msg !== 'success') {

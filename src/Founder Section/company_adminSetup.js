@@ -1,9 +1,9 @@
 import { useNavigate, useLocation } from "react-router-dom"
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useContext } from "react";
 import { BiArrowBack, BiCaretDownCircle } from "react-icons/bi";
 import { toast } from "react-toastify";
-import { restApi } from "../ext_components/fetch";
 import { ERRORS } from "../ext_components/env";
+import { GlobalContext } from "../ext_components/global_context";
 
 // --ENUMS--
 const COMPANY_PARAM = {
@@ -43,6 +43,7 @@ export default function CompanySetup() {
 
     const ref1 = useRef(null)
     const ref2 = useRef(null)
+    const { restApi } = useContext(GlobalContext);
 
     // useEffect(()=>{
     // data model for comp data
@@ -81,7 +82,7 @@ export default function CompanySetup() {
     useEffect(() => {
         (async () => {
             if (mode !== 'manage' || companyData.length) return;
-            const response = await restApi('/auth/founders/get/company-management-list', {}, toast, navs);
+            const response = await restApi.fetch('/auth/founders/get/company-management-list', {});
             if (!response) return;
             if (response.msg !== 'ok') {
                 toast.error(ERRORS.CNT_DEV);
@@ -178,14 +179,14 @@ export default function CompanySetup() {
             (async () => {
 
                 // call function here to connect with database
-                const response = await restApi('/auth/founders/add-company', {
+                const response = await restApi.fetch('/auth/founders/add-company', {
                     body: {
                         adminName: adminFormData.admin_name,
                         adminEmail: adminFormData.admin_email,
                         orgName: adminFormData.org_name,
                         orgLocation: adminFormData.org_loc
                     }
-                }, toast, navs);
+                });
                 if (!response) return;
 
                 if (response.msg === 'success')
@@ -260,13 +261,13 @@ export default function CompanySetup() {
             // call function here to connect with database
             (async () => {
 
-                const response = await restApi('/auth/founders/add-another-admin', {
+                const response = await restApi.fetch('/auth/founders/add-another-admin', {
                     body: {
                         name: newAdminData.admin_name,
                         email: newAdminData.admin_email,
                         companyId: companyData[fetchingInd].org_id
                     }
-                }, toast, navs);
+                });
                 if (!response) return;
 
                 if (response.msg === 'success') {
@@ -305,12 +306,12 @@ export default function CompanySetup() {
         const dec = window.confirm(`Are you sure to ${newDisplayStatus} ${orgName}`);
         if (!dec) return;
         if (!orgId) return;
-        const response = await restApi('/auth/founders/update-company-status', {
+        const response = await restApi.fetch('/auth/founders/update-company-status', {
             body: {
                 companyId: orgId,
                 status: newStatus
             }
-        }, toast, navs);
+        });
         if (!response) return;
 
         if (response.msg !== 'success') {
