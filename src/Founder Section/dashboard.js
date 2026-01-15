@@ -30,7 +30,7 @@ const USER_INFO = {
 export default function Dashboard() {
 
     // data from backend
-    const nav = useNavigate();
+    // const nav = useNavigate();
     const [companiesData, setCompData] = useState([])
     // const [usersData, setUsersData] = useState([])
     const [tableContent, settablecontent] = useState([])
@@ -183,7 +183,7 @@ export default function Dashboard() {
         // ]
         // settablecontent(contTable);
 
-    }, [])
+    }, [restApi]);
 
     // backend programs for reports
     const BackCollRep = () => {
