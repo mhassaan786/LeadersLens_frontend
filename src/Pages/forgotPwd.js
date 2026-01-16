@@ -245,7 +245,7 @@ export default function ForgotPassword ({setTargetEmail}) {
         setCorrect(true)
         }else {
             const error = document.getElementById("myError")
-            error.textContent = "Please Complete All Input boxes"
+            error.textContent = "Please Complete All Input boxes!"
         }
     }
 
