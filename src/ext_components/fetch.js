@@ -1,4 +1,3 @@
-import { replace } from 'react-router-dom';
 import { BACKEND, ERRORS, LOGIN_PARAM_NAME } from './env';
 
 export async function restApi(
@@ -60,7 +59,7 @@ export async function restApi(
     catch (e) {
         if (typeof e === 'object' && typeof e.responseCode === 'number') {
             if (e.responseCode === 400)
-                toast.warn('Try updating your broswer or refresh the page');
+                toast.warn('Try updating your browser or refresh the page');
             else if (e.responseCode === 401) {
                 nav(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true`, { replace: true });
             }
@@ -76,17 +75,75 @@ export async function restApi(
 }
 
 
-class ApiMan {
-    #nav
+export class ApiMan {
     #toast
-    constructor(nav, toast) {
-        this.#nav = nav;
+    #tasks = []
+    #nav = () => { }
+    #loader = () => { }
+    #toastId = null // number | null
+    #msg = {
+        error: (
+            msg     // string
+        ) => this.#toastManager(msg, 'error'),
+        warn: (
+            msg     // string
+        ) => this.#toastManager(msg, 'warn'),
+        loading: (value, config) => this.#toast.loading(value, config),
+        update: (toastId, config) => this.#toast.update(toastId, config)
+    }
+    constructor({ nav, toast, loader } = {}) {
+        if (!toast) throw new Error('Toast function was not provided');
         this.#toast = toast;
+        if (loader)
+            this.#loader = loader;
+        if (nav)
+            this.#nav = nav;
     }
     fetch(
         absoluteUrl, // string
         opt          // options
     ) {
-        return restApi(absoluteUrl, opt, this.#toast, this.#nav);
+        if (!this.#tasks.length) {
+            this.#loader('START_LOAD');
+        }
+        const resp = restApi(
+            absoluteUrl, opt,
+            this.#msg,
+            this.#nav
+        );
+        this.#tasks.push(resp);
+        (async () => {
+            await Promise.all(this.#tasks);
+            if (!this.#tasks.length) return;
+            this.#loader('END_LOAD');
+            this.#tasks = [];
+        })();
+        return resp;
+    }
+    updateLoader(loaderFn) {
+        this.#loader = loaderFn;
+    }
+    updateNav(navFn) {
+        this.#nav = navFn;
+    }
+    #toastManager(
+        msg,    // string
+        type    // string
+    ) {
+        const toastConfig = {
+            render: msg,
+            type,
+            // isLoading: false,
+            // autoClose: 3000,
+        }
+        if (this.#toastId !== null && this.#toast.isActive(this.#toastId)) {
+            this.#toast.update(this.#toastId, toastConfig);
+            return;
+        }
+        // Launching new toast
+        console.log(toastConfig);
+        this.#toastId = this.#toast(msg, toastConfig);
+        // this.#toastId = this.#toast.update(null, toastConfig);
+        return this.#toastId;
     }
 }
