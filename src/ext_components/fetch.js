@@ -33,7 +33,19 @@ export async function restApi(
         if (responseType === 'BLOB' && downloadPopOnBlob) {
             toastId = toast.loading('Downloading...');
         }
-        const response = await fetch(url, opt);
+
+        // before ngrok issue
+        // const response = await fetch(url, opt);
+
+// ngrok issue handled
+        const response = await fetch(url, {
+    ...opt,
+    headers: {
+        ...(opt.headers || {}),
+        "ngrok-skip-browser-warning": "true"
+    }
+});
+
         if (notFoundPossible && response.status === 404)
             return 'NOT_FOUND';
         if (response.status !== 200) throw { responseCode: response.status };
