@@ -37,14 +37,13 @@ export async function restApi(
         // before ngrok issue
         // const response = await fetch(url, opt);
 
-// ngrok issue handled
         const response = await fetch(url, {
-    ...opt,
-    headers: {
-        ...(opt.headers || {}),
-        "ngrok-skip-browser-warning": "true"
-    }
-});
+            ...opt,
+            headers: {
+                ...(opt.headers || {}),
+                'ngrok-skip-browser-warning': 'true' // ngrok issue handled
+            }
+        });
 
         if (notFoundPossible && response.status === 404)
             return 'NOT_FOUND';
