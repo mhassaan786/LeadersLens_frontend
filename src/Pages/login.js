@@ -1,12 +1,16 @@
 import "../CombinedCSS/login.css"
 
 import { isEmail } from 'validator';
-import { useNavigate } from "react-router-dom";
 import { restApi } from '../ext_components/fetch';
 import { useState, useEffect, useRef } from "react";
 import { ToastContainer, toast } from "react-toastify";
-import { saveLoginStateAs, clearLoginState, getLoginState } from '../ext_components/login_state';
 import { LOGIN_PARAM_NAME } from "../ext_components/env";
+import { useNavigate, useLocation } from "react-router-dom";
+import {
+    getLoginState,
+    clearLoginState,
+    saveLoginStateAs
+} from '../ext_components/login_state';
 
 const DASHBOARD_URL = {
     FOUNDER: '/founder',
@@ -16,6 +20,7 @@ const DASHBOARD_URL = {
 
 export default function Login({ setTargetEmail }) {
     const nav = useNavigate();
+    const location = useLocation();
     const [username, setname] = useState('');
     const [password, setpass] = useState('');
     const handleForgetPassword = useRef(() => { });
@@ -46,6 +51,7 @@ export default function Login({ setTargetEmail }) {
                 break;
         }
 
+        // Checking for logout notification
         if (notifyLogout === 'true') {
             toast.success('Logged out!');
             setTimeout(() => {
@@ -54,7 +60,8 @@ export default function Login({ setTargetEmail }) {
             }, 3000);
             return;
         }
-    }, []);
+
+    }, [location.pathname, location.search]);
     
     useEffect(() => {
 
