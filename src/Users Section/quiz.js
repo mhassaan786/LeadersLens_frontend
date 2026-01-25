@@ -1,11 +1,11 @@
-import { useNavigate, useLocation } from "react-router-dom";
-import "../CombinedCSS/users/userSec.css"
 import { useState, useEffect, useRef } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-import { restApi } from "../ext_components/fetch";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ERRORS } from "../ext_components/env";
-// import { fetchValidResponse } from "../validate-response.js";
+import { restApi } from "../ext_components/fetch";
+// Styling files
+import "../CombinedCSS/users/userSec.css"
 
 // enums
 export const QUESTION = {
