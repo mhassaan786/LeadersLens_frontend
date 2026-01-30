@@ -74,6 +74,9 @@ export async function restApi(
             else if (e.responseCode === 401) {
                 nav(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true`, { replace: true });
             }
+            else if (e.responseCode === 503) {
+                nav('/serveroverload');
+            }
             else
                 toast.error(ERRORS.CNT_DEV);
         }
