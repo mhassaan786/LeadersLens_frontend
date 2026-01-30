@@ -47,7 +47,11 @@ export async function restApi(
 
         if (notFoundPossible && response.status === 404)
             return 'NOT_FOUND';
-        if (response.status !== 200) throw { responseCode: response.status };
+        if (response.status !== 200) {
+            const err = new Error(response.status.toString());
+            err.name = 'BadResponseCode';
+            throw err;
+        }
 
         if (responseType === 'JSON') {
             respData = await response.json();
@@ -67,14 +71,14 @@ export async function restApi(
             respData = await response.blob();
         }
     }
-    catch (e) {
-        if (typeof e === 'object' && typeof e.responseCode === 'number') {
-            if (e.responseCode === 400)
+    catch (err) {
+        if (err.name === 'BadResponseCode') {
+            if (err.message === '400')
                 toast.warn('Try updating your browser or refresh the page');
-            else if (e.responseCode === 401) {
+            else if (err.message === '401') {
                 nav(`/login?${LOGIN_PARAM_NAME.CLEAR_PREV_SESSION}=true`, { replace: true });
             }
-            else if (e.responseCode === 503) {
+            else if (err.message === '503') {
                 nav('/serveroverload');
             }
             else
