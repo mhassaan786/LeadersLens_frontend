@@ -158,8 +158,8 @@ export class ApiMan {
             this.#toast.update(this.#toastId, toastConfig);
             return;
         }
+
         // Launching new toast
-        console.log(toastConfig);
         this.#toastId = this.#toast(msg, toastConfig);
         // this.#toastId = this.#toast.update(null, toastConfig);
         return this.#toastId;
