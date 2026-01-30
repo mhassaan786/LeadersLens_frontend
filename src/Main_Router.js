@@ -24,14 +24,14 @@ export default function MainRouter(){
         <BrowserRouter>
             <Routes>
                 <Route index path="/" element={ <App/> }/>
-                <Route path="/support" element={<DevSupport /> }/>                
-                <Route path="/login" element={<Login setTargetEmail={"mhassaan786@gmail.com"}/>}/>
-                <Route path="/forgotpwd" element={<ForgotPassword />}/>
+                <Route path="/support" element={ <DevSupport /> }/>                
+                <Route path="/login" element={ <Login />} />
+                <Route path="/forgotpwd" element={ <ForgotPassword /> }/>
                 <Route path="/users/*" element={ <UserRouter /> }/>
                 <Route path="/admin/*" element={ <AdminRouter /> }/>
                 <Route path="/founder/*" element={<FounderRouter />}/>
-                <Route path="*" element={<PageNotFound />}/>
-                <Route path="/serveroverload" element={<ServerOverLoad />}/>
+                <Route path="*" element={ <PageNotFound />}/>
+                <Route path="/serveroverload" element={ <ServerOverLoad />}/>
             </Routes>
         </BrowserRouter>
     )
