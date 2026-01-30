@@ -18,7 +18,7 @@ const DASHBOARD_URL = {
     USER: '/users'
 }
 
-export default function Login({ setTargetEmail }) {
+export default function Login() {
     const nav = useNavigate();
     const location = useLocation();
     const [username, setname] = useState('');
