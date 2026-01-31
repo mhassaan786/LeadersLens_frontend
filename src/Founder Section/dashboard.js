@@ -401,11 +401,12 @@ export default function Dashboard() {
                 }
 
                 return (
-                <div className="nav_box">
-                <h3>{text}</h3>
-                <h2>{item}{index === 3 && "%"}</h2>
+                <div key={index} className="nav_box">
+                    <h3>{text}</h3>
+                    <h2>{item}{index === 3 && "%"}</h2>
                 </div>
-            )})
+                )
+            })
         }
         </div>
 
