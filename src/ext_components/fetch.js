@@ -81,8 +81,7 @@ export async function restApi(
             else if (err.message === '503') {
                 nav('/serveroverload');
             }
-            else
-                toast.error(ERRORS.CNT_DEV);
+            else toast.error(ERRORS.CNT_DEV);
         }
         else {
             toast.error('Failed to connect to the servers');
