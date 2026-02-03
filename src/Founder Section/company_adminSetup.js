@@ -144,7 +144,11 @@ export default function CompanySetup() {
         setAdminData({org_name: '', org_loc: '', admin_name: '', admin_email: ''})
         setError('')
     }
-    const SetupNewComp = (adminFormData) => {
+    const SetupNewComp = (adminFormData = {
+        org_name: '',
+        org_loc: '',
+        admin_name: ''
+    }) => {
         let vch = false;
 
         const nameRegex = /^[A-Za-z]+( [A-Za-z]+)*$/
@@ -164,14 +168,17 @@ export default function CompanySetup() {
         if(adminFormData.org_name.length < 3) {
             setError('Organization name length must be greater than 3 words')
             vch = true;
+        }else if(adminFormData.admin_name.length < 4){
+            setError('Admin name too short');
+            vch = true;
         }else if(adminFormData.org_loc.length < 9){
-            setError('Please specify organization location in detail')
+            setError('Please specify organization location in detail');
             vch = true;
         }else if(emailExist){
-            setError('This email already exists')
+            setError('This email already exists');
             vch = true;
         }else if( !nameRegex.test(adminFormData.admin_name) ){
-            setError('Please enter appropriate admin name')
+            setError('Please enter appropriate admin name');
             vch = true;
         }
 
