@@ -161,17 +161,19 @@
 }
 .rend-handler  div > p {width: 450px;}
 .rend-handler button{
+    font-size: 14px;
     padding: 7px 15px;
     margin: 0 0 0 auto;
-    font-weight: 600;
+    letter-spacing: 1.05px;
     color: var(--darkColor);
     background-color: var(--textColor);
     border: none;
-    border-radius: 7px;
+    border-radius: 10px;
     cursor: pointer;
 }
 .rend-handler button:hover {
-    background-color: var(--highlightColor);
+    background-color: var(--darkColor);
+    color: var(--lightColor);
 }
 .comp_setup {
     position: relative;
