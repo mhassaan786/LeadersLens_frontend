@@ -158,7 +158,10 @@ export default function ViewUser(
     }
     // editing / adding
     const AddingUsers = async (
-        formValues, // { name: string; email: string; }
+        formValues = {
+            name: '',
+            email: ''
+        },
     ) => {
         // e.preventDefault();
         // alert("Added");
@@ -167,8 +170,16 @@ export default function ViewUser(
         const email = formValues.email.trim();
 
         // Validation checks
-        if (!formValues.email.length || !formValues.name.length) {
+        if (!email.length || !name.length) {
             setErrorN("Kindly fill email and name fields!")
+            return;
+        }
+        else if (name.length > 100) {
+            setErrorN('User name too long');
+            return;
+        }
+        else if (name.length < 4) {
+            setErrorN('Name name too short');
             return;
         }
         setErrorN("");
@@ -225,7 +236,15 @@ export default function ViewUser(
             const email = editUser.email.trim().toLowerCase();
 
             if(name === users[editUser.id].name){
-                setErrorN("You have not edit properly...")
+                setErrorN("You have not edit properly...");
+                return;
+            }
+            else if (name.length > 100) {
+                setErrorN('User name too long');
+                return;
+            }
+            else if (name.length < 4) {
+                setErrorN('User name too short');
                 return;
             }
             // for (let i = 0; i < editUser.length; i++) {
