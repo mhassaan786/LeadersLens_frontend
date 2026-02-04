@@ -284,7 +284,6 @@ export default function Dashboard(
 
         // Fetching data from server if not present
         
-        
         setOpenByIndex(index);
     }
     
@@ -414,20 +413,6 @@ export default function Dashboard(
         });
         setFeedbacks([...feedbacks]);
 
-        
-        // setFeedbacks(
-        //     pre => pre.map((feedback, index) => {
-        //     if (index == ind) {
-        //         return {
-        //         ...feedback,
-        //         ReviewerNames: [
-        //             ...feedback.ReviewerNames,
-        //             { name: addP.rev.name, status: 0, role: addP.role }
-        //         ]
-        //         };
-        //     }
-        //     return feedback;
-        // })
         setAP({
             rev: {
                 name:"",
@@ -813,8 +798,6 @@ export default function Dashboard(
                                                         <p>{item[USER.EMAIL]}</p>
                                                     </li>
                                                 );
-
-                                                // return (<></>);
                                             })
                                         }
                                         </ul>

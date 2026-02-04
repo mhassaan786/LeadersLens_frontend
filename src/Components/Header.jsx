@@ -122,7 +122,7 @@ export default function Header({role}) {
                 ></div>
                 {/* logo */}
                 <div className="logo">
-                    LeaderLens 360° 
+                    Leader Lens 360 
                 </div>
                 {/* user icon */}
                 <div className="navigation">

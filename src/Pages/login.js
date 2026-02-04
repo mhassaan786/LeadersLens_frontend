@@ -81,8 +81,8 @@ export default function Login() {
 
         const response = await restApi('/apis/login', {
             body: {
-                email,
-                pass
+                email: email.trim(),
+                pass: pass.trim()
             },
             responseType: 'TEXT',
         }, toast, nav);
@@ -135,7 +135,7 @@ export default function Login() {
 
     return (
         <div className="login">
-            <header>LeaderLens 360°</header>
+            <header>Leader Lens 360</header>
             <ToastContainer />
             <main>
                 <p>WELCOME BACK</p>

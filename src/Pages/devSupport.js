@@ -45,7 +45,7 @@ export default function DevSupport() {
     
     return (
         <div className="super">
-        <header>LeaderLens 360°</header>
+        <header>Leader Lens 360</header>
         <ToastContainer />
         <main>
                 {

@@ -94,7 +94,7 @@
 .reports_build {
     position: relative;
     margin: 7px 15px;
-    padding-bottom: 50px;
+    padding: 25px 0px 50px;
     min-height: calc(100vh - 50px);
 }
 .reports_build h2, .reports_build > p {
@@ -106,6 +106,7 @@
     text-align: center;
     margin: 15px auto;
     padding: 0px 15px;
+    font-size: 14px;
     background-color: var(--primaryColor);
     color: var(--lightColor);
     border: none;
@@ -193,7 +194,6 @@
 .add-comp > div {display: grid; gap: 15px;}
 .add-comp > form {
     padding: 3px;
-    font-family: Arial, Helvetica, sans-serif;
 }
 .add-comp > form > div label {
     display: block;
@@ -228,7 +228,6 @@
     align-items: center;
     background-color: var(--textColor);
     color: var(--darkColor);
-    font-family: Arial, Helvetica, sans-serif;
     margin: 7px auto;
     padding: 7px;
     border-radius: 7px;
@@ -249,7 +248,7 @@
     background-color: var(--highlightColor);
 }
 .manage-cont button {
-    font-size: larger;
+    font-size: 16px;
     cursor: pointer;
 }
 .manage-cont .active {color: var(--success); background-color: #28A74550;}
@@ -275,7 +274,7 @@
     align-items: center;
 }
 .admin-displayer ul li > p {padding: 3px; word-wrap: break-word; max-width: calc(100vw - 85px);}
-.admin-displayer ul li > p:nth-child(2) {background-color: var(--highlightColor); font-size: 14px;}
+.admin-displayer ul li > p:nth-child(2) {background-color: var(--highlightColor); font-size: 16px;}
 .admin-displayer button {
     font-weight: 100;
     background-color: var(--darkColor);

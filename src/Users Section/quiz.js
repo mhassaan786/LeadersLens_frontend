@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -21,8 +21,8 @@ export default function Quiz({ userData, setUserData }) {
     const [questions, setQuestions] = useState([]);
     const [openEndedFaqs, setOpenEndedFaqs] = useState([]);
     const [Remarks, setRemarks] = useState([]);
-    const [renderQuestions, updateRenderingOfQuestions] = useState(1);
-    const dialog = useRef(0);
+    // const [renderQuestions, updateRenderingOfQuestions] = useState(1);
+    // const dialog = useRef(0);
     // if (!quizId) {
     //     nav('/user/self', { replace: true });
     // }
@@ -75,17 +75,17 @@ export default function Quiz({ userData, setUserData }) {
     // ]
 
     // data stored
-    const validateRemarks = (value) => {
-        const inputChar = value.slice(0, 1);
-        let num = Number(inputChar);
-        return !isNaN(num) && num >= 1 && num <= 5 ? num : ""
-    }
-    const insertValue = (index, value) => {
-        // const newRemarks = [...Remarks];
-        const validateValue = validateRemarks(value);
-        Remarks[index] = [questions[index][0], validateValue];
-        setRemarks(Remarks);
-    }
+    // const validateRemarks = (value) => {
+    //     const inputChar = value.slice(0, 1);
+    //     let num = Number(inputChar);
+    //     return !isNaN(num) && num >= 1 && num <= 5 ? num : ""
+    // }
+    // const insertValue = (index, value) => {
+    //     // const newRemarks = [...Remarks];
+    //     const validateValue = validateRemarks(value);
+    //     Remarks[index] = [questions[index][0], validateValue];
+    //     setRemarks(Remarks);
+    // }
 
     function getRemarkByQuestionId(questionId) {
         for (const { id, remark } of Remarks) {
@@ -99,7 +99,10 @@ export default function Quiz({ userData, setUserData }) {
     function updateRemarksList(questionId, remark) {
         // Ensuring remark is int
         let remarkInt = parseInt((remark.length > 1) ? remark.slice(1, 2) : remark);
-        if (remarkInt === NaN) {
+        // if (remarkInt === NaN) {
+        //     return false;
+        // }
+        if(isNaN(remarkInt)){
             return false;
         }
 

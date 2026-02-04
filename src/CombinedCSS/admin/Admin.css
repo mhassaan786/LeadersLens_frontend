@@ -17,6 +17,7 @@
     align-self: flex-start;
     margin: 7px 15px;
     color: var(--darkColor);
+    font-size: 20px;
 }
 .formality_check {
     display: flex;
@@ -32,7 +33,7 @@
 .formality_check > h3 {
     margin: 15px auto 50px;
     font-size: 24px;
-    font-family: Verdana, Geneva, Tahoma, sans-serif ;
+    font-family: 'Inter', sans-serif;
 }
 .formality_check > div {
     display: grid;
@@ -40,7 +41,7 @@
     width: calc(100% - 25px);
     margin: 15px auto;
 }
-.formality_check label {text-align: left; text-transform: uppercase; font-family:Verdana, Geneva, Tahoma, sans-serif;}
+.formality_check label {text-align: left; text-transform: uppercase; font-family: 'Inter', sans-serif;}
 .formality_check > div > .put {position: relative;}
 .formality_check > div input {
     position: relative;
@@ -114,7 +115,7 @@
     padding: 7px 15px;
     border-radius: 7px;
     border: none;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-family: 'Inter', sans-serif;
     min-width: fit-content;
     width: 125px;
     font-weight: 300;
@@ -122,7 +123,7 @@
 }
 .detailing {
     color: var(--primaryColor);
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-family: 'Inter', sans-serif;
     font-weight: 500;
 }
 .feedbacks-progress {
@@ -135,6 +136,7 @@
 .feedbacks-progress h3 {
     color: var(--primaryColor);
     text-align: center;
+    font-size: 24px;
 }
 .feed-box {
     width: 100%;
@@ -150,7 +152,8 @@
 .classic-feeds > div:nth-child(3) {display: flex; justify-content: space-between; padding: 15px; font-size: small;}
 .main-head {
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 500;
+    font-size: 16px;
     padding: 10px 0px;
     padding: 15px;
     box-shadow: 0px 3px 2px grey;

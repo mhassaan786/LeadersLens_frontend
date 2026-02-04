@@ -1,6 +1,6 @@
 
 // import "bootstrap-icons/font/bootstrap-icons.css";
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import "../CombinedCSS/users/overviewSec.css"
 import { Chart, ArcElement, Tooltip, Legend, DoughnutController } from "chart.js";
 import { useEffect, useRef, useState } from "react";
@@ -136,13 +136,12 @@ export default function Overview({ userData }) {
     <>
       {/* <Header userData={userData} setUserData={setUserData} /> */}
       <div>
-        <button className="nav_btn" onClick={() => nav(-1)}> <FaArrowLeft /> Back </button>
         {/* <h1>Welcome {userData.name}!</h1> */}
-        <h1>Welcome {userData.name}!</h1>
+        <h1>Overview on {userData.name}!</h1>
         <div className="ovBody">
           {/* stastics */}
           <div id="tray">
-            <h3>Stastics based on your profile</h3>
+            <h3>Statistics based on your profile</h3>
             <div className="cardov">
               <h4>Individual Feedbacks</h4>
               <p>{indFeedback} completed</p>
@@ -157,11 +156,25 @@ export default function Overview({ userData }) {
             </div>
           </div>
           {/* graph */}
-          <div>
+          {/* <div>
             <canvas ref={chartRef} id="graphSt">
             </canvas>
-          </div>
+          </div> */}
+          {
+            (indFeedback > 0) ? (
+              <div>
+                <canvas ref={chartRef} id="graphSt">
+                </canvas>
+              </div>
+            ) : (
+              <div>
+                <p id="showAnaylze">There is no enough data to analyse.</p>
+              </div>
+            )
+          }
         </div>
+
+        <button className="nav_btn" onClick={() => nav(-1)}> <FaArrowLeft /> Back </button>
       </div>
     </>
   )

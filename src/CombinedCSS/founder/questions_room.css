@@ -2,9 +2,9 @@
 .qroom {margin: 7px; padding: 7px;}
 .heading_name {display: flex; margin: 25px 7px; flex-wrap: wrap; }
 .heading_name > div {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: bold;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Inter", sans-serif;
     letter-spacing: 1.25px;
 }
 .heading_name > div:nth-child(1) {color: var(--secondaryColor)}

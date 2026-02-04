@@ -51,6 +51,7 @@
     opacity: 100%;
     background-color: var(--primaryColor);
     color: var(--textColor);
+    font-size: 16px;
 }
 
 /* Loading bar css */

@@ -1,8 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
 * {
 margin: 0%;
 padding: 0%;
 box-sizing: border-box;
-font-family: Verdana, Geneva, Tahoma, sans-serif; /* uncertain line */
+font-family: "Inter" sans-serif; /* uncertain line */
 }
 
 :root {
@@ -21,9 +23,7 @@ font-family: Verdana, Geneva, Tahoma, sans-serif; /* uncertain line */
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -34,7 +34,7 @@ body {
     gap: 7px;
     background-color: var(--primaryColor);
     color: var(--lightColor);
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
     padding: 7px 25px;
     margin: 15px;
@@ -45,7 +45,3 @@ body {
 .alert {color: var(--danger);}
 .comp {color: var(--success);}
 .warn {color: var(--warning);}
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}

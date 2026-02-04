@@ -15,7 +15,6 @@ const EMPLOYEE = {
     EMAIL: 1
 }
 
-
 export default function ViewUser(
     adminInfo   // obj: { name: string; formality: string; logo: string | null }
 ){
@@ -210,10 +209,6 @@ export default function ViewUser(
             resetDialogue();
             resetingState();
             toast.success('New user added to the company');
-        // {
-
-
-        // }
 
     }
     useEffect(() => {
@@ -228,15 +223,6 @@ export default function ViewUser(
                 setErrorN("You have not edit properly...")
                 return;
             }
-            // for (let i = 0; i < editUser.length; i++) {
-            //     for (let j = 0; j < users.length; j++) {
-            //         if( (email === users.email.trim()) || (editUser[i].name.trim() === users[i].name.trim()) ){
-            //             setErrorN("You have not edit properly...")
-            //             return;
-            //         }        
-            //     }
-                
-            // }
 
             if ((email === "") || (name === "") && isdiff) {
                 setErrorN("Kindly fill email and name fields!")
@@ -315,7 +301,7 @@ export default function ViewUser(
                             (essentialInfo.Comp_logo) ? <img alt="company logo not found!" src={essentialInfo.Comp_logo}/> : <i> <FaBuilding /> </i>
                         }
 
-                        <button className="nav_btn" style={{padding:"7px 15px", marginRight:"auto"}} onClick={()=> nav(-1)}> <BiArrowBack /> <b>Back</b> </button>
+                        <button className="nav_btn" style={{padding:"7px 15px", marginRight:"auto"}} onClick={()=> nav(-1)}> <BiArrowBack /> Back </button>
 
                         {/* admin greetings */}
                         <h2>Hey {(essentialInfo.Admin_name) ? essentialInfo.Admin_name + "," : "loading..."}</h2>
@@ -339,27 +325,7 @@ export default function ViewUser(
                                     </div>
                                 </li>
                                 ))           
-                                }
-                                {/* <li>
-                                    <div>
-                                        <p>Muhammad Sikandar</p>
-                                        <p>mzik123@gmail.com</p>
-                                    </div>
-                                    <div>
-                                        <button style={{backgroundColor:"var(--success)"}} onClick={()=>EditUsers()}>Edit</button>
-                                        <button style={{backgroundColor:"var(--danger"}} onClick={()=>DelUsers()}>Delete</button>
-                                    </div>
-                                </li>
-                                <li>
-                                    <div>
-                                        <p>Muhammad Sikandar Khan</p>
-                                        <p>mzik123@gmail.com</p>
-                                    </div>
-                                    <div>
-                                        <button style={{backgroundColor:"var(--success)"}} onClick={()=>EditUsers(1)}>Edit</button>
-                                        <button style={{backgroundColor:"var(--danger)"}} onClick={()=>DelUsers(1)}>Delete</button>
-                                    </div>
-                                </li> */}
+                                }                                
                             </ul>
                         </div>) : (
                             <div className="no-feedback">There is no display to show, add users now!</div>
@@ -388,7 +354,7 @@ export default function ViewUser(
                             e.preventDefault();
                             AddingUsers(addUser);
                         }}>
-                            <p style={{color: "#00AFB9"}}>{ErrorNoise}</p>
+                            <p style={{color: "var(--secondaryColor)"}}>{ErrorNoise}</p>
                             <div>
                                 <label htmlFor="username">User Name</label>
                                 <input type="text" id="username" placeholder="type user name i.e jhon doe" onChange={(e)=>DataInput(e, "add")} value={addUser.name} name="name"/>
@@ -420,7 +386,7 @@ export default function ViewUser(
                         )
                     }
 
-                    <button style={{marginLeft: "auto"}} className="navBtn" onClick={AddEdit} type="submit">
+                    <button style={{marginLeft: "auto"}} className="customNavbtn" onClick={AddEdit} type="submit">
                         {(dialogue.purpose==="edit")? "Edit":"Add"}
                     </button>
                 </div>
