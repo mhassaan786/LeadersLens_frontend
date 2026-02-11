@@ -105,7 +105,7 @@ export default function CompanySetup() {
             })));
         })();
 
-    }, [mode]);
+    }, [mode, companyData.length, restApi]);
 
     // making panels
     const panelLike = (category) => {
@@ -170,6 +170,9 @@ export default function CompanySetup() {
             vch = true;
         }else if(adminFormData.admin_name.length < 4){
             setError('Admin name too short');
+            vch = true;
+        }else if(adminFormData.admin_name.length > 100) {
+            setError('Admin name too long');
             vch = true;
         }else if(adminFormData.org_loc.length < 9){
             setError('Please specify organization location in detail');
